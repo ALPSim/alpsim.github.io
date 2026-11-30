@@ -1,4 +1,4 @@
-# Labels every new issue and PR "website", so their cards on the ALPS project
+# Labels every new issue and PR "Website", so their cards on the ALPS project
 # board (github.com/orgs/ALPSim/projects/5) stand out from the ALPS ones. The
 # ALPS repository's workflows put them on the board.
 name: Website label
@@ -26,4 +26,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
         # `gh issue edit` labels PRs too: they share the issue number space.
-        run: gh issue edit "$NUMBER" --add-label website
+        run: gh issue edit "$NUMBER" --add-label Website
