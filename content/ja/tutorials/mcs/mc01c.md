@@ -71,7 +71,6 @@ ALPS の master ブランチでは $\Phi^{-1}((1+c)/2)$ を使っています。
 
 ```Python
 import numpy as np
-from scipy.signal import lfilter
 from scipy.stats import norm
 
 def steady_state_z(ts):
@@ -108,9 +107,11 @@ def cutoff(c):
 
 合格率が $c$ になるのは、$N$ 個の点が互いに独立な場合だけです。
 自己相関の影響を見るため、`tutorial1c_test.py` は $x_i = a\, x_{i-1} + \text{noise}$ で生成した、ドリフトのまったくない $N = 128$ 点の合成系列 10000 本に検定を適用します。
-このような系列の積分自己相関時間は、点を単位として $\tau = (1+a)/(2(1-a))$ で、[MC-01a](../mc01a) で定義した量です。
+このような系列の積分自己相関時間は、点を単位として $\tau = a/(1-a)$ で、[MC-01a](../mc01a) の定義と同じです。$N$ 個の点はおよそ $N/(1+2\tau)$ 個の独立な標本を含み、独立な点では $\tau = 0$ です。
 
 ```Python
+from scipy.signal import lfilter
+
 rng = np.random.default_rng(2026)
 N, samples = 128, 10000
 z0 = cutoff(0.6827)
@@ -119,21 +120,55 @@ for a in [0., 0.5, 0.8, 0.95]:
     noise[:, 0] /= np.sqrt(1 - a**2)
     series = lfilter([1.], [1., -a], noise, axis=1)
     z = np.array([steady_state_z(s)[2] for s in series])
-    tau = (1 + a) / (2 * (1 - a))
-    print('%7.1f   %.3f' % (tau, np.mean(z < z0)))
+    tau = a / (1 - a)
+    print('%7.0f   %30.3f   %5.2f   %15.2f'
+          % (tau, np.mean(z < z0), np.sqrt(np.mean(z**2)), np.sqrt(1 + 2 * tau)))
 ```
 
 ```
-    tau   fraction passing at c = 0.6827 (N = 128 points)
-    0.5   0.685
-    1.5   0.441
-    4.5   0.250
-   19.5   0.124
+    tau   fraction passing at c = 0.6827   rms z   sqrt(1 + 2 tau)   (N = 128 points)
+      0                            0.685    1.00              1.00
+      1                            0.441    1.70              1.73
+      4                            0.250    2.86              3.00
+     19                            0.124    5.02              6.24
 ```
 
-独立な点（$\tau = 1/2$）は名目どおりの割合で合格します。
-相関のある点では、傾きは $\sigma_{\beta_1}$ が仮定するより大きくばらつき、$z$ はおよそ $\sqrt{2\tau}$ 倍に膨らみ、ドリフトのまったくない系列でもたいていは不合格になります。
+独立な点（$\tau = 0$）は名目どおりの割合で合格します。
+相関のある点では、傾きは $\sigma_{\beta_1}$ が仮定するより大きくばらつき、ドリフトのまったくない系列でもたいていは不合格になります。
+$\tau$ が $N$ よりずっと小さい間は、$z$ の二乗平均平方根はおよそ $\sqrt{1+2\tau}$ のように増えます。$\tau = 19$ では 6.2 ではなく 5.0 です。
 ALPS の時系列では、ここでの $\tau$ はビンを単位とした自己相関時間です。各ビンが測定の自己相関時間よりずっと長ければ小さく、そうでなければ 1 程度かそれ以上になります。
+
+### 最初のビンの過渡的な振る舞い
+
+1 ビンより短い過渡的な振る舞いは、時系列の先頭にある 1 つの外れ値として現れます。
+`tutorial1c_test.py` は、ドリフトのない系列の最初の点に、ノイズを単位として大きさ $A$ の外れ値を加えます。
+
+```Python
+for A in [5, 10, 20, 40, 100, 1e4]:
+    series = rng.normal(size=(samples, N))
+    series[:, 0] += A
+    z = np.array([steady_state_z(s)[2] for s in series])
+    print('%7g   %8.2f   %30.3f   %11.3f'
+          % (A, np.median(z), np.mean(z > z0), np.mean(z > cutoff(0.95))))
+```
+
+```
+outlier in the first point only; limit of z: sqrt(3 (N-1) / (N+1)) = 1.719
+      A   median z   fraction failing at c = 0.6827   at c = 0.95
+      5       0.82                            0.409         0.088
+     10       1.15                            0.579         0.142
+     20       1.51                            0.847         0.174
+     40       1.66                            0.992         0.132
+    100       1.71                            1.000         0.010
+  10000       1.72                            1.000         0.000
+transient 40, 20, 10 in the first three points: median z = 2.54, fraction failing at c = 0.95: 0.994
+```
+
+$A$ が大きくなると、外れ値は傾きと、傾きを割る標準偏差 $s$ の両方を支配し、$z$ は $A$ の大きさによらず $\sqrt{3(N-1)/(N+1)} \approx \sqrt 3$ に近づきます。
+したがって、最初のビンに限られた過渡的な振る舞いだけでは、$c = 0.95$（$z_0 = 1.96$）で検定が不合格になることはありません。
+中程度の外れ値はノイズに上乗せされて、ときどき $z$ を 1.96 より大きくします。これは $A = 20$ 付近で最も多く、外れ値がそれより大きいと不合格はかえって減っていきます。
+いくつかのビンに広がった過渡的な振る舞いは別で、最初の 3 点にそれぞれ 40、20、10 ノイズ単位を加えると $z$ の中央値は 2.5 になり、ほぼ常に不合格になります。
+ビンは実行が長くなるほど大きくなるので（[MC-01b](../mc01b) を参照）、長い実行では同じ過渡的な振る舞いがより少ないビンに押し込められ、検出しにくくなります。
 
 ## 模型
 
@@ -166,14 +201,16 @@ $$H = J \sum_{\langle i,j \rangle} \mathbf{S}_i \cdot \mathbf{S}_j, \qquad J > 0
 | `THERMALIZATION` | 測定前に捨てるステップ数 | `0` | `10000` | `0` | `1000` |
 | `INITIAL_CUTOFF` | 演算子列の初期長（SSE） | – | – | `40000` | – |
 | `SWEEPS` | 測定ステップ数 | `2000` | `20000` | `2000` | `4000` |
-| 実行回数 | これらのパラメータでの独立な実行の回数 | 1 | 更新方法ごとに 100 | 10 | 100 |
+| `SEED` | 各実行の乱数シード | `1`–`20` | `1001`–`1100` | `1`–`10` | `1001`–`1100` |
+| 実行回数 | これらのパラメータでの独立な実行の回数 | 20 | 更新方法ごとに 100 | 10 | 100 |
 
 局所更新では 1 ステップはすべての格子点を一巡するスイープで、クラスター更新では `SWEEPS` は 1 回の Wolff クラスター反転を数えます（[MC-01b](../mc01b) を参照）。
+各実行には固有の `SEED` があるので、スクリプトはこのページの数値を再現します。別のシードでは、個々の数値は以下で述べるばらつきの範囲で変わります。
 
 ## パラメータファイル
 
 コマンドラインでの実行には 2 つのパラメータファイルを使います。
-<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01c-steady-state/parm1c_drift" data-filename="parm1c_drift" target="_blank" rel="noopener">`parm1c_drift`</a> は、大きなイジング格子を $T_c$ で熱化なしに開始します。
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01c-steady-state/parm1c_drift" data-filename="parm1c_drift" target="_blank" rel="noopener">`parm1c_drift`</a> は、大きなイジング格子を $T_c$ で熱化なしに開始します。シードは下の図の実行と同じです。
 
 ```
 LATTICE="square lattice"
@@ -183,10 +220,11 @@ J=1
 UPDATE="local"
 THERMALIZATION=0
 SWEEPS=2000
+SEED=5
 {L=128;}
 ```
 
-<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01c-steady-state/parm1c_sse" data-filename="parm1c_sse" target="_blank" rel="noopener">`parm1c_sse`</a> は、ハイゼンベルク反強磁性体を熱化なしに開始します。
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01c-steady-state/parm1c_sse" data-filename="parm1c_sse" target="_blank" rel="noopener">`parm1c_sse`</a> は、ハイゼンベルク反強磁性体を熱化なしに開始します。シードはやはり下の図の実行と同じです。
 
 ```
 LATTICE="square lattice"
@@ -197,6 +235,7 @@ J=1
 THERMALIZATION=0
 INITIAL_CUTOFF=40000
 SWEEPS=2000
+SEED=1
 {L=32;}
 ```
 
@@ -267,37 +306,46 @@ python tutorial1c_sse.py
 
 <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01c-steady-state/tutorial1c_spinmc.py" data-filename="tutorial1c_spinmc.py" target="_blank" rel="noopener">`tutorial1c_spinmc.py`</a> と <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01c-steady-state/tutorial1c_sse.py" data-filename="tutorial1c_sse.py" target="_blank" rel="noopener">`tutorial1c_sse.py`</a> を `tutorial1c_test.py` と同じ場所にダウンロードしてください。
 どのスクリプトも上と同じように `steady_state_z` と `cutoff` を定義しているので、数値は pyalps のバージョンに依存しません（最後の注意を参照）。
-繰り返しの実行には、スクリプトごとに数分かかります。
+私たちのノートパソコン（Apple M5）では `tutorial1c_spinmc.py` に 7 分、`tutorial1c_sse.py` に 3 分かかりました。遅いマシンでは `tutorial1c_spinmc.py` に 30 分ほどかかることがあります。
 
 ## 結果：古典モンテカルロ
 
 ### まだドリフトしている実行
 
-`tutorial1c_spinmc.py` はまず `parm1c_drift` を実行し、検定を手で、また `pyalps.checkSteadyState` で計算します。
+`tutorial1c_spinmc.py` はまず `parm1c_drift` のパラメータを、シード 1 から 20 で 20 回実行します。
+各実行について検定を手で計算し、$z$ が中央値の実行については `pyalps.checkSteadyState` でも計算します。`result_files` は結果ファイルをパラメータリストの順に返します。
 
 ```Python
-files = pyalps.getResultFiles(prefix='parm1c_drift')
-ts = np.array(pyalps.loadTimeSeries(files[0], '|Magnetization|'))
-slope, error, z = steady_state_z(ts)
-print('drift run: %d bins, z = %.2f, cutoff z0 = %.2f, passes: %s'
-      % (len(ts), z, cutoff(0.6827), z < cutoff(0.6827)))
+# スケジューラは実行の開始後に SEED を変更するので、parms から取る
+files = result_files('parm1c_drift')
+seeds = [p['SEED'] for p in parms]
+series = [np.array(pyalps.loadTimeSeries(f, '|Magnetization|')) for f in files]
+z = np.array([steady_state_z(ts)[2] for ts in series])
+z0 = cutoff(0.6827)
+print('drift runs, %d bins each: z =' % len(series[0]), ' '.join('%.1f' % v for v in sorted(z)))
+print('fraction failing at c = 0.6827 (z0 = %.2f): %.2f' % (z0, np.mean(z > z0)))
 
-data = pyalps.loadMeasurements(files, '|Magnetization|')
+# z が中央値の実行を、手で、また pyalps.checkSteadyState で検定する
+i = np.argsort(z)[len(z) // 2]
+print('run with SEED = %d: z = %.2f, passes: %s' % (seeds[i], z[i], z[i] < z0))
+data = pyalps.loadMeasurements([files[i]], '|Magnetization|')
 try:
     for d in pyalps.checkSteadyState(data):
         s = d.props['checkSteadyState']
         print('pyalps.checkSteadyState: z = %.2f, z0 = %.2f, passes: %s'
               % (s['statistics']['z'], s['statistics']['z0'], s['value']))
-except AttributeError as error:
+except AttributeError as exc:
     # pyalps 3.0.0 は現在の SciPy にない scipy.linspace を呼び出す
-    print('pyalps.checkSteadyState failed with this pyalps and SciPy:', error)
+    print('pyalps.checkSteadyState failed with this pyalps and SciPy:', exc)
 ```
 
 私たちの実行では次のように出力されました。
 
 ```
-drift run: 124 bins, z = 8.45, cutoff z0 = 1.00, passes: False
-pyalps.checkSteadyState: z = 8.45, z0 = 1.00, passes: False
+drift runs, 124 bins each: z = 0.1 0.2 0.4 1.8 2.1 3.1 3.7 4.0 5.5 6.0 6.2 6.9 7.4 7.6 7.7 8.5 8.7 8.7 9.0 10.5
+fraction failing at c = 0.6827 (z0 = 1.00): 0.85
+run with SEED = 5: z = 6.20, passes: False
+pyalps.checkSteadyState: z = 6.20, z0 = 1.00, passes: False
 ```
 
 手で計算した $z$ と $z_0$ はライブラリの値と一致します。
@@ -305,9 +353,12 @@ pyalps 3.0.0 ではライブラリは代わりに $z_0 = 0.41$ を出力しま�
 
 ![](/figs/mc01c_spinmc_drift.png)
 
-`spinmc` はすべてのスピンが上向きの状態から始め、磁化はまず数百スイープのうちに 1 からおよそ 0.6 まで緩和します。
-その後もおよそ 0.35 から 0.75 の間をゆっくりとさまよい続けます。$T_c$ では、$128 \times 128$ 格子での局所更新の自己相関時間はこの実行よりはるかに長いのです。
-検定が不合格となるのは正しいことです。このゆっくりとしたさまよいを初期緩和の終わりと呼ぶにせよ臨界緩和と呼ぶにせよ、この実行の時間スケールでは磁化は定常状態にありません。
+`spinmc` はすべてのスピンが上向きの状態から始めます。
+図の実行では、磁化は 16 スイープからなる最初のビンの平均で 0.85 で、数十スイープのうちにおよそ 0.73 まで下がります。
+その後もおよそ 0.58 から 0.76 の間をゆっくりとさまよい続けます。$T_c$ では、$128 \times 128$ 格子での局所更新の自己相関時間はこの実行よりはるかに長いのです。
+このゆっくりとしたさまよいを初期緩和の終わりと呼ぶにせよ臨界緩和と呼ぶにせよ、これらの実行の時間スケールでは磁化は定常状態になく、20 回のうち 17 回が不合格になります。
+合格した 3 回（$z$ = 0.1、0.2、0.4）は、ゆっくりとしたさまよいがたまたま出発点の近くで終わり、あてはめた直線が平らになった実行です。
+検定は正味の線形な傾向しか見ないので、1 回の実行は平衡から遠くても合格することがあります。
 
 ### 平衡化済みの多数の実行
 
@@ -326,7 +377,8 @@ for update in ['local', 'cluster']:
         'UPDATE'         : update,
         'THERMALIZATION' : 10000,
         'SWEEPS'         : 20000,
-    } for run in range(NRUNS)]
+        'SEED'           : seed,
+    } for seed in range(1001, NRUNS + 1001)]
     prefix = 'parm1c_' + update
     input_file = pyalps.writeInputFiles(prefix, parms)
     pyalps.runApplication('spinmc', input_file, Tmin=1, writexml=True)
@@ -338,30 +390,31 @@ for update in ['local', 'cluster']:
 ```
 
 ```
-local   updates: 100 runs, fraction passing at c = 0.6827: 0.41 (expected 0.68)
-cluster updates: 100 runs, fraction passing at c = 0.6827: 0.72 (expected 0.68)
+local   updates: 100 runs, fraction passing at c = 0.6827: 0.40 (expected 0.68)
+cluster updates: 100 runs, fraction passing at c = 0.6827: 0.62 (expected 0.68)
 ```
 
 | 更新方法 | 実行回数 | $c = 0.6827$ での合格割合 | ビンが独立な場合の期待値 |
 |---|---|---|---|
-| 局所 | 100 | 0.41 | 0.68 |
-| クラスター | 100 | 0.72 | 0.68 |
+| 局所 | 100 | 0.40 | 0.68 |
+| クラスター | 100 | 0.62 | 0.68 |
 
 100 回の実行では、これらの割合には約 $\pm 0.05$ の統計的不確かさがあります。
-クラスター更新の実行は名目どおりの割合で合格し、その $z$ の値は標準正規変数 $Z$ の $|Z|$ の分布に従います。
+クラスター更新の実行は名目に近い割合で合格し（0.68 に対して 0.62、標準偏差 1 つ分ほど）、その $z$ の値は標準正規変数 $Z$ の $|Z|$ の分布に従います。
 局所更新の実行は、どれも平衡化済みであるにもかかわらず半分以上が不合格になります。その $z$ の分布は 2 を超えたところに長い裾をもっています。
 
 ![](/figs/mc01c_spinmc_z.png)
 
 原因はビンの間の自己相関です。
-局所更新の実行の各ビンは 256 スイープの平均で、$T_c$ ではこれは自己相関時間よりそれほど長くありません。そのため連続するビンは相関し、検定はゆっくりとした揺らぎをドリフトとみなします。
-クラスター更新は各ビンの中で相関を失い、ビンは独立な標本のように振る舞います。
+局所更新の実行の各ビンは 256 スイープの平均で、これは $|m|$ の積分自己相関時間より短いのです。この格子について ALPS はそれを 300 から 360 スイープと見積もります（400000 スイープの実行 4 回）。
+そのため連続するビンは相関し（ラグ 1 の相関係数の平均は 0.60）、検定はゆっくりとした揺らぎをドリフトとみなします。
+クラスター更新は各ビンの中で相関を失い（ラグ 1 の相関係数は $-0.01$）、ビンは独立な標本のように振る舞います。
 
 ## 結果：量子モンテカルロ
 
 ### 開始直後の短い過渡的な振る舞い
 
-`tutorial1c_sse.py` はまず `parm1c_sse` を 10 回繰り返し、各時系列について最初のビンを含めた場合と除いた場合で検定を計算します。
+`tutorial1c_sse.py` はまず `parm1c_sse` のパラメータをシード 1 から 10 で 10 回繰り返し、各時系列について最初のビンを含めた場合と除いた場合で検定を計算します。
 
 ```Python
 NSTART = 10
@@ -375,11 +428,12 @@ parms = [{
     'THERMALIZATION' : 0,
     'INITIAL_CUTOFF' : 40000,
     'SWEEPS'         : 2000,
-} for run in range(NSTART)]
+    'SEED'           : seed,
+} for seed in range(1, NSTART + 1)]
 input_file = pyalps.writeInputFiles('parm1c_start_sse', parms)
 pyalps.runApplication('dirloop_sse', input_file, Tmin=1, writexml=True)
 
-files = pyalps.getResultFiles(prefix='parm1c_start_sse')
+files = result_files('parm1c_start_sse')
 series = [np.array(pyalps.loadTimeSeries(f, 'Energy')) for f in files]
 z = np.array([steady_state_z(ts)[2] for ts in series])
 z_rest = np.array([steady_state_z(ts[1:])[2] for ts in series])
@@ -388,18 +442,21 @@ z_rest = np.array([steady_state_z(ts[1:])[2] for ts in series])
 私たちの実行では次のように出力されました。
 
 ```
-runs without thermalization: z = 1.6 2.1 1.8 2.5 1.2 2.1 1.8 1.8 2.1 1.4
-the same runs without the first bin: z = 0.3 1.4 0.3 3.1 1.6 1.8 0.4 0.4 1.5 0.6
-fraction passing at c = 0.6827 (z0 = 1.00): 0.0 with the first bin, 0.5 without
-fraction passing at c = 0.95 (z0 = 1.96): 0.6 with the first bin, 0.9 without
+runs without thermalization: z = 1.9 1.8 1.8 2.0 2.2 1.9 1.9 1.8 1.7 1.4
+the same runs without the first bin: z = 0.7 0.5 0.5 1.0 1.9 1.0 0.8 0.5 0.2 0.7
+fraction passing at c = 0.6827 (z0 = 1.00): 0.0 with the first bin, 0.7 without
+fraction passing at c = 0.95 (z0 = 1.96): 0.9 with the first bin, 1.0 without
+first bin: 307 above the mean of the other bins, 37 times their scatter
 ```
 
 ![](/figs/mc01c_sse_transient.png)
 
-エネルギーは 16 スイープからなる最初のビンの中で緩和し、その間に演算子列は空の初期状態から成長します。
-最初のビンは平衡エネルギーよりおよそ 300 高く、後のビンのばらつきの 40 倍ほどですが、図に示した実行の $z$ は 1.6 にすぎません。$z_0 = 1$ の既定の検定には不合格ですが、$c = 0.95$ では合格します。
-開始時の外れた点が 1 つだけでは、傾きはそれほど有意になりません。しかもその点は、傾きを割る標準偏差 $s$ も大きくします。
-$c = 0.6827$ では 10 回すべてが不合格で、既定の水準では検定は過渡的な振る舞いを捉えています。ただし $z$ は 1.2 から 2.5 にとどまってドリフトする実行のような大きな値にはならず、$c = 0.95$ では 10 回のうち 6 回が合格します。
+エネルギーはそれぞれ 16 スイープからなる最初の 1、2 ビンの中で緩和し、その間に演算子列は空の初期状態から成長します。
+図に示した $z$ が中央値の実行では、最初のビンは後のビンの平均より 307 高く、そのばらつきの 37 倍で、2 番目のビンもまだおよそ 30 高くなっています。
+それでも $z$ は 1.9 にすぎません。$z_0 = 1$ の既定の検定には不合格ですが、$c = 0.95$ では合格します。
+[最初のビンの過渡的な振る舞い](#最初のビンの過渡的な振る舞い)で見たように、最初のビンは残りからどれほど離れていても、それだけでは $z$ をおよそ $\sqrt 3$ より大きくできません。残りは 2 番目のビンとノイズによるものです。
+$c = 0.6827$ では 10 回すべてが不合格で、既定の水準では検定は過渡的な振る舞いを捉えています。ただし $z$ は 1.4 から 2.2 にとどまって多くのドリフトする実行よりずっと小さく、$c = 0.95$ では 10 回のうち 9 回が合格します。
+これはシードによります。別のシードでは、系列の残りの部分のノイズがあてはめた直線を逆向きに傾けて、既定の水準でもときどき合格する実行があります。
 この検定は系列全体にわたる線形な傾向を検出するためのものです。最初のいくつかのビンに限られた過渡的な振る舞いは、時系列を見て見つけるか、単に数百スイープ熱化して避けるのがよいでしょう。
 
 ### 平衡化済みの多数の実行
@@ -439,12 +496,15 @@ for name in dir(np):
 ## まとめと展望
 
 `checkSteadyState` は、ビンにまとめた時系列のあてはめの傾きを、ビンが独立だと仮定した標準誤差で割り、その比が $z_0 = \Phi^{-1}((1+c)/2)$ より小さければ合格とします。
-実行の大部分にわたって続くドリフトは検出しますが、最初のいくつかのビンに限られた過渡的な振る舞いには、それがどれほど大きくても弱くしか反応せず、連続するビンが相関しているとき（たとえば $T_c$ での局所更新）には、平衡化済みの実行を $1 - c$ よりはるかに高い頻度で不合格にします。
+実行の大部分にわたって続くドリフトは、すべてではありませんがたいていの実行で検出します。
+最初のビンの過渡的な振る舞いにはそれがどれほど大きくても弱くしか反応せず、$z$ をおよそ $\sqrt 3$ より大きくできませんが、いくつかのビンに広がった過渡的な振る舞いは検出します。
+動かなくなった実行や、上がってから下がるドリフトも合格することがあります。検定は正味の線形な傾向しか見ないからです。
+そして連続するビンが相関しているとき（たとえば $T_c$ での局所更新）には、平衡化済みの実行を $1 - c$ よりはるかに高い頻度で不合格にします。
 平衡化の証明としてではなく、時系列そのものや [MC-01a](../mc01a) のビニング解析と組み合わせた警告として使ってください。
 
 1. `tutorial1c_spinmc.py` の第 2 部を $c = 0.95$ で実行し直してください。局所更新とクラスター更新の合格割合は 0.95 にどれくらい近いでしょうか。
 2. ドリフトの実行に 50000 スイープの熱化を加えてください。今度は合格しますか。その答えは $L$ にどう依存するでしょうか。
 3. 局所更新の実行について、$z$ を計算する前に連続する 2 つのビンを足し合わせてください（ビンの数が奇数なら最後のビンは捨てます）。合格割合はどう変わりますか。それはなぜでしょうか。
 4. $T_c$ で $L = 16$、32、48 について局所更新の実験を行ってください。誤検出の頻度は $L$ にどう依存し、それは MC-01a の自己相関時間とどう関係するでしょうか。
-5. `tutorial1c_test.py` で、ドリフトのない合成系列の最初の点に外れ値を 1 つ加えてください。$c = 0.95$ で検定が不合格になるには、ノイズを単位としてどれくらいの大きさが必要でしょうか。
+5. 最初の点にある 1 つの外れ値について、外れ値が大きくなると $z$ が $\sqrt{3(N-1)/(N+1)}$ に近づくことを示してください。ヒント：$z = |r|\sqrt{N-1}$ で、$r$ は $y_t$ と $t$ の相関係数です。外れ値が系列の中央にあるとき、この極限はどう変わるでしょうか。
 6. 実行開始時の過渡的な振る舞いに対するよりよい検定を考えてください。たとえば時系列の最初の 4 分の 1 と最後の 4 分の 1 の平均を比べます。それは SSE の実行の過渡的な振る舞いを検出できるでしょうか。

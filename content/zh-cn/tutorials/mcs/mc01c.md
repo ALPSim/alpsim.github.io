@@ -68,7 +68,6 @@ ALPS 的 master 分支使用 $\Phi^{-1}((1+c)/2)$。
 
 ```Python
 import numpy as np
-from scipy.signal import lfilter
 from scipy.stats import norm
 
 def steady_state_z(ts):
@@ -105,9 +104,11 @@ def cutoff(c):
 
 只有当 $N$ 个点彼此独立时，通过率才等于 $c$。
 为了看清自关联的影响，`tutorial1c_test.py` 把检验用于 10000 条没有任何漂移、由 $x_i = a\, x_{i-1} + \text{noise}$ 生成的 $N = 128$ 点合成序列。
-这样的序列以点为单位的积分自关联时间为 $\tau = (1+a)/(2(1-a))$，即 [MC-01a](../mc01a) 中定义的量：
+这样的序列以点为单位的积分自关联时间为 $\tau = a/(1-a)$，与 [MC-01a](../mc01a) 中的定义一致：$N$ 个点大约包含 $N/(1+2\tau)$ 个独立样本，独立的点对应 $\tau = 0$。
 
 ```Python
+from scipy.signal import lfilter
+
 rng = np.random.default_rng(2026)
 N, samples = 128, 10000
 z0 = cutoff(0.6827)
@@ -116,21 +117,55 @@ for a in [0., 0.5, 0.8, 0.95]:
     noise[:, 0] /= np.sqrt(1 - a**2)
     series = lfilter([1.], [1., -a], noise, axis=1)
     z = np.array([steady_state_z(s)[2] for s in series])
-    tau = (1 + a) / (2 * (1 - a))
-    print('%7.1f   %.3f' % (tau, np.mean(z < z0)))
+    tau = a / (1 - a)
+    print('%7.0f   %30.3f   %5.2f   %15.2f'
+          % (tau, np.mean(z < z0), np.sqrt(np.mean(z**2)), np.sqrt(1 + 2 * tau)))
 ```
 
 ```
-    tau   fraction passing at c = 0.6827 (N = 128 points)
-    0.5   0.685
-    1.5   0.441
-    4.5   0.250
-   19.5   0.124
+    tau   fraction passing at c = 0.6827   rms z   sqrt(1 + 2 tau)   (N = 128 points)
+      0                            0.685    1.00              1.00
+      1                            0.441    1.70              1.73
+      4                            0.250    2.86              3.00
+     19                            0.124    5.02              6.24
 ```
 
-独立的点（$\tau = 1/2$）以名义通过率通过。
-对于相关的点，斜率的涨落比 $\sigma_{\beta_1}$ 所假设的更大，$z$ 大约被放大 $\sqrt{2\tau}$ 倍，没有任何漂移的序列在大多数情况下也通不过。
+独立的点（$\tau = 0$）以名义通过率通过。
+对于相关的点，斜率的涨落比 $\sigma_{\beta_1}$ 所假设的更大，没有任何漂移的序列在大多数情况下也通不过。
+只要 $\tau$ 远小于 $N$，$z$ 的均方根大约按 $\sqrt{1+2\tau}$ 增长；在 $\tau = 19$ 时它是 5.0，而不是 6.2。
 对于 ALPS 的时间序列，这里的 $\tau$ 是以分箱为单位的自关联时间：当每个分箱远长于测量的自关联时间时它很小，否则它为 1 的量级或更大。
+
+### 第一个分箱中的暂态
+
+持续时间不到一个分箱的暂态，在时间序列中表现为开头的单个离群点。
+`tutorial1c_test.py` 在无漂移序列的第一个点上加一个以噪声为单位、大小为 $A$ 的离群值：
+
+```Python
+for A in [5, 10, 20, 40, 100, 1e4]:
+    series = rng.normal(size=(samples, N))
+    series[:, 0] += A
+    z = np.array([steady_state_z(s)[2] for s in series])
+    print('%7g   %8.2f   %30.3f   %11.3f'
+          % (A, np.median(z), np.mean(z > z0), np.mean(z > cutoff(0.95))))
+```
+
+```
+outlier in the first point only; limit of z: sqrt(3 (N-1) / (N+1)) = 1.719
+      A   median z   fraction failing at c = 0.6827   at c = 0.95
+      5       0.82                            0.409         0.088
+     10       1.15                            0.579         0.142
+     20       1.51                            0.847         0.174
+     40       1.66                            0.992         0.132
+    100       1.71                            1.000         0.010
+  10000       1.72                            1.000         0.000
+transient 40, 20, 10 in the first three points: median z = 2.54, fraction failing at c = 0.95: 0.994
+```
+
+随着 $A$ 增大，离群点同时主导了斜率和斜率所除的标准差 $s$，$z$ 趋于 $\sqrt{3(N-1)/(N+1)} \approx \sqrt 3$，与 $A$ 的大小无关。
+因此，局限在第一个分箱中的暂态本身永远不会使检验在 $c = 0.95$（$z_0 = 1.96$）时不通过。
+中等大小的离群值仍会叠加在噪声上，偶尔把 $z$ 推到 1.96 以上，在 $A = 20$ 附近最常见；更大的离群值反而越来越少导致不通过。
+分布在几个分箱中的暂态则不同：在前三个点上分别加 40、20 和 10 个噪声单位，$z$ 的中位数为 2.5，几乎总是不通过。
+由于分箱会随模拟长度增大（见 [MC-01b](../mc01b)），更长的模拟会把同样的暂态压缩到更少的分箱中，使它更难被发现。
 
 ## 模型
 
@@ -163,14 +198,16 @@ $$H = J \sum_{\langle i,j \rangle} \mathbf{S}_i \cdot \mathbf{S}_j, \qquad J > 0
 | `THERMALIZATION` | 测量前舍弃的步数 | `0` | `10000` | `0` | `1000` |
 | `INITIAL_CUTOFF` | 算符序列的初始长度（SSE） | – | – | `40000` | – |
 | `SWEEPS` | 测量步数 | `2000` | `20000` | `2000` | `4000` |
-| 模拟次数 | 使用这些参数的独立模拟次数 | 1 | 每种更新 100 次 | 10 | 100 |
+| `SEED` | 每次模拟的随机数种子 | `1`–`20` | `1001`–`1100` | `1`–`10` | `1001`–`1100` |
+| 模拟次数 | 使用这些参数的独立模拟次数 | 20 | 每种更新 100 次 | 10 | 100 |
 
 对于局域更新，一步是对所有格点的一次扫描；对于团簇更新，`SWEEPS` 计数的是单次 Wolff 团簇翻转（见 [MC-01b](../mc01b)）。
+每次模拟都有自己的 `SEED`，因此脚本能重现本页的数值；换用其他种子时，各个数值会在下文讨论的范围内变化。
 
 ## 参数文件
 
 命令行模拟使用两个参数文件。
-<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01c-steady-state/parm1c_drift" data-filename="parm1c_drift" target="_blank" rel="noopener">`parm1c_drift`</a> 在 $T_c$ 下不经热化地启动一个大的伊辛晶格：
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01c-steady-state/parm1c_drift" data-filename="parm1c_drift" target="_blank" rel="noopener">`parm1c_drift`</a> 在 $T_c$ 下不经热化地启动一个大的伊辛晶格，使用下文图中那次模拟的种子：
 
 ```
 LATTICE="square lattice"
@@ -180,10 +217,11 @@ J=1
 UPDATE="local"
 THERMALIZATION=0
 SWEEPS=2000
+SEED=5
 {L=128;}
 ```
 
-<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01c-steady-state/parm1c_sse" data-filename="parm1c_sse" target="_blank" rel="noopener">`parm1c_sse`</a> 不经热化地启动海森堡反铁磁体：
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01c-steady-state/parm1c_sse" data-filename="parm1c_sse" target="_blank" rel="noopener">`parm1c_sse`</a> 不经热化地启动海森堡反铁磁体，同样使用下文图中那次模拟的种子：
 
 ```
 LATTICE="square lattice"
@@ -194,6 +232,7 @@ J=1
 THERMALIZATION=0
 INITIAL_CUTOFF=40000
 SWEEPS=2000
+SEED=1
 {L=32;}
 ```
 
@@ -264,37 +303,46 @@ python tutorial1c_sse.py
 
 请把 <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01c-steady-state/tutorial1c_spinmc.py" data-filename="tutorial1c_spinmc.py" target="_blank" rel="noopener">`tutorial1c_spinmc.py`</a> 和 <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01c-steady-state/tutorial1c_sse.py" data-filename="tutorial1c_sse.py" target="_blank" rel="noopener">`tutorial1c_sse.py`</a> 下载到 `tutorial1c_test.py` 所在的目录。
 每个脚本都像上面那样定义了 `steady_state_z` 和 `cutoff`，因此数值不依赖于 pyalps 的版本（见末尾的说明）。
-每个脚本中重复的模拟需要几分钟。
+在我们的笔记本电脑（Apple M5）上，`tutorial1c_spinmc.py` 用了 7 分钟，`tutorial1c_sse.py` 用了 3 分钟；在较慢的机器上，`tutorial1c_spinmc.py` 可能需要半小时。
 
 ## 结果：经典蒙特卡洛
 
 ### 仍在漂移的模拟
 
-`tutorial1c_spinmc.py` 首先运行 `parm1c_drift`，并分别手工和用 `pyalps.checkSteadyState` 计算检验：
+`tutorial1c_spinmc.py` 首先用种子 1 到 20 把 `parm1c_drift` 的参数运行 20 次。
+它对每次模拟手工计算检验，并对 $z$ 处于中位数的那次模拟再用 `pyalps.checkSteadyState` 计算；`result_files` 按参数列表的顺序返回结果文件：
 
 ```Python
-files = pyalps.getResultFiles(prefix='parm1c_drift')
-ts = np.array(pyalps.loadTimeSeries(files[0], '|Magnetization|'))
-slope, error, z = steady_state_z(ts)
-print('drift run: %d bins, z = %.2f, cutoff z0 = %.2f, passes: %s'
-      % (len(ts), z, cutoff(0.6827), z < cutoff(0.6827)))
+# 调度器在启动一次模拟后会改变 SEED，因此从 parms 中读取
+files = result_files('parm1c_drift')
+seeds = [p['SEED'] for p in parms]
+series = [np.array(pyalps.loadTimeSeries(f, '|Magnetization|')) for f in files]
+z = np.array([steady_state_z(ts)[2] for ts in series])
+z0 = cutoff(0.6827)
+print('drift runs, %d bins each: z =' % len(series[0]), ' '.join('%.1f' % v for v in sorted(z)))
+print('fraction failing at c = 0.6827 (z0 = %.2f): %.2f' % (z0, np.mean(z > z0)))
 
-data = pyalps.loadMeasurements(files, '|Magnetization|')
+# z 处于中位数的那次模拟，分别手工和用 pyalps.checkSteadyState 检验
+i = np.argsort(z)[len(z) // 2]
+print('run with SEED = %d: z = %.2f, passes: %s' % (seeds[i], z[i], z[i] < z0))
+data = pyalps.loadMeasurements([files[i]], '|Magnetization|')
 try:
     for d in pyalps.checkSteadyState(data):
         s = d.props['checkSteadyState']
         print('pyalps.checkSteadyState: z = %.2f, z0 = %.2f, passes: %s'
               % (s['statistics']['z'], s['statistics']['z0'], s['value']))
-except AttributeError as error:
+except AttributeError as exc:
     # pyalps 3.0.0 调用了当前 SciPy 中已不存在的 scipy.linspace
-    print('pyalps.checkSteadyState failed with this pyalps and SciPy:', error)
+    print('pyalps.checkSteadyState failed with this pyalps and SciPy:', exc)
 ```
 
 在我们的运行中，输出如下：
 
 ```
-drift run: 124 bins, z = 8.45, cutoff z0 = 1.00, passes: False
-pyalps.checkSteadyState: z = 8.45, z0 = 1.00, passes: False
+drift runs, 124 bins each: z = 0.1 0.2 0.4 1.8 2.1 3.1 3.7 4.0 5.5 6.0 6.2 6.9 7.4 7.6 7.7 8.5 8.7 8.7 9.0 10.5
+fraction failing at c = 0.6827 (z0 = 1.00): 0.85
+run with SEED = 5: z = 6.20, passes: False
+pyalps.checkSteadyState: z = 6.20, z0 = 1.00, passes: False
 ```
 
 手工计算的 $z$ 和 $z_0$ 与库函数的结果一致。
@@ -302,9 +350,12 @@ pyalps.checkSteadyState: z = 8.45, z0 = 1.00, passes: False
 
 ![](/figs/mc01c_spinmc_drift.png)
 
-`spinmc` 从所有自旋朝上的状态出发，磁化强度先在几百次扫描内从 1 弛豫到约 0.6。
-此后它一直在约 0.35 到 0.75 之间缓慢游荡：在 $T_c$ 处，$128 \times 128$ 晶格上局域更新的自关联时间远长于这次模拟。
-检验不通过是正确的：在这次模拟的时间尺度上，磁化强度并不处于稳态，无论把这种缓慢游荡称为初始弛豫的尾声还是临界慢化。
+`spinmc` 从所有自旋朝上的状态出发。
+在图中这次模拟里，磁化强度在包含 16 次扫描的第一个分箱上平均为 0.85，并在几十次扫描内降到约 0.73。
+此后它一直在约 0.58 到 0.76 之间缓慢游荡：在 $T_c$ 处，$128 \times 128$ 晶格上局域更新的自关联时间远长于这次模拟。
+在这些模拟的时间尺度上，磁化强度并不处于稳态，无论把这种缓慢游荡称为初始弛豫的尾声还是临界慢化；20 次模拟中有 17 次不通过。
+通过的三次（$z$ = 0.1、0.2 和 0.4）恰好在缓慢游荡结束时回到了起点附近，因此拟合的直线是平的。
+检验只看到净的线性趋势，所以单次模拟即使远离平衡也可能通过。
 
 ### 多次已平衡的模拟
 
@@ -323,7 +374,8 @@ for update in ['local', 'cluster']:
         'UPDATE'         : update,
         'THERMALIZATION' : 10000,
         'SWEEPS'         : 20000,
-    } for run in range(NRUNS)]
+        'SEED'           : seed,
+    } for seed in range(1001, NRUNS + 1001)]
     prefix = 'parm1c_' + update
     input_file = pyalps.writeInputFiles(prefix, parms)
     pyalps.runApplication('spinmc', input_file, Tmin=1, writexml=True)
@@ -335,30 +387,31 @@ for update in ['local', 'cluster']:
 ```
 
 ```
-local   updates: 100 runs, fraction passing at c = 0.6827: 0.41 (expected 0.68)
-cluster updates: 100 runs, fraction passing at c = 0.6827: 0.72 (expected 0.68)
+local   updates: 100 runs, fraction passing at c = 0.6827: 0.40 (expected 0.68)
+cluster updates: 100 runs, fraction passing at c = 0.6827: 0.62 (expected 0.68)
 ```
 
 | 更新方式 | 模拟次数 | $c = 0.6827$ 时的通过比例 | 分箱独立时的预期值 |
 |---|---|---|---|
-| 局域 | 100 | 0.41 | 0.68 |
-| 团簇 | 100 | 0.72 | 0.68 |
+| 局域 | 100 | 0.40 | 0.68 |
+| 团簇 | 100 | 0.62 | 0.68 |
 
 模拟 100 次时，这些比例的统计不确定度约为 $\pm 0.05$。
-团簇更新的模拟以名义通过率通过，它们的 $z$ 值服从标准正态变量 $Z$ 的 $|Z|$ 的分布。
+团簇更新的模拟以接近名义的通过率通过（0.62 对 0.68，约一个标准差），它们的 $z$ 值服从标准正态变量 $Z$ 的 $|Z|$ 的分布。
 局域更新的模拟虽然每一次都已平衡，却有一半以上通不过：它们的 $z$ 分布在 2 以外有一条长尾。
 
 ![](/figs/mc01c_spinmc_z.png)
 
 原因在于分箱之间的自关联。
-局域更新模拟的每个分箱平均了 256 次扫描，在 $T_c$ 处这并不比自关联时间长多少，因此相邻的分箱相互关联，检验把缓慢的涨落当成了漂移。
-团簇更新在每个分箱之内就失去关联，各分箱表现得像独立样本。
+局域更新模拟的每个分箱平均了 256 次扫描，短于 $|m|$ 的积分自关联时间；对这个晶格，ALPS 估计后者为 300 到 360 次扫描（四次各 400000 次扫描的模拟）。
+因此相邻的分箱相互关联，滞后为 1 的平均相关系数为 0.60，检验把缓慢的涨落当成了漂移。
+团簇更新在每个分箱之内就失去关联（滞后为 1 的相关系数为 $-0.01$），各分箱表现得像独立样本。
 
 ## 结果：量子蒙特卡洛
 
 ### 开始时短暂的暂态
 
-`tutorial1c_sse.py` 首先把 `parm1c_sse` 重复十次，并分别对包含和不包含第一个分箱的时间序列计算检验：
+`tutorial1c_sse.py` 首先用种子 1 到 10 把 `parm1c_sse` 的参数重复十次，并分别对包含和不包含第一个分箱的时间序列计算检验：
 
 ```Python
 NSTART = 10
@@ -372,11 +425,12 @@ parms = [{
     'THERMALIZATION' : 0,
     'INITIAL_CUTOFF' : 40000,
     'SWEEPS'         : 2000,
-} for run in range(NSTART)]
+    'SEED'           : seed,
+} for seed in range(1, NSTART + 1)]
 input_file = pyalps.writeInputFiles('parm1c_start_sse', parms)
 pyalps.runApplication('dirloop_sse', input_file, Tmin=1, writexml=True)
 
-files = pyalps.getResultFiles(prefix='parm1c_start_sse')
+files = result_files('parm1c_start_sse')
 series = [np.array(pyalps.loadTimeSeries(f, 'Energy')) for f in files]
 z = np.array([steady_state_z(ts)[2] for ts in series])
 z_rest = np.array([steady_state_z(ts[1:])[2] for ts in series])
@@ -385,18 +439,21 @@ z_rest = np.array([steady_state_z(ts[1:])[2] for ts in series])
 在我们的运行中，输出如下：
 
 ```
-runs without thermalization: z = 1.6 2.1 1.8 2.5 1.2 2.1 1.8 1.8 2.1 1.4
-the same runs without the first bin: z = 0.3 1.4 0.3 3.1 1.6 1.8 0.4 0.4 1.5 0.6
-fraction passing at c = 0.6827 (z0 = 1.00): 0.0 with the first bin, 0.5 without
-fraction passing at c = 0.95 (z0 = 1.96): 0.6 with the first bin, 0.9 without
+runs without thermalization: z = 1.9 1.8 1.8 2.0 2.2 1.9 1.9 1.8 1.7 1.4
+the same runs without the first bin: z = 0.7 0.5 0.5 1.0 1.9 1.0 0.8 0.5 0.2 0.7
+fraction passing at c = 0.6827 (z0 = 1.00): 0.0 with the first bin, 0.7 without
+fraction passing at c = 0.95 (z0 = 1.96): 0.9 with the first bin, 1.0 without
+first bin: 307 above the mean of the other bins, 37 times their scatter
 ```
 
 ![](/figs/mc01c_sse_transient.png)
 
-能量在包含 16 次扫描的第一个分箱内就弛豫下来，这期间算符序列从空的初始状态增长起来。
-第一个分箱比平衡能量高出约 300，约为后面各分箱涨落的四十倍，然而图中这次模拟的 $z$ 只有 1.6：它没有通过 $z_0 = 1$ 的默认检验，但在 $c = 0.95$ 时通过。
-开头单独一个偏离的点只会产生显著性不高的斜率，而且它还会增大斜率所除的标准差 $s$。
-在 $c = 0.6827$ 时，十次模拟全都通不过，所以在默认水平下检验确实发现了这个暂态，但 $z$ 只在 1.2 到 2.5 之间，远不如漂移模拟那样大；在 $c = 0.95$ 时，十次中有六次通过。
+能量在每个包含 16 次扫描的前一两个分箱内就弛豫下来，这期间算符序列从空的初始状态增长起来。
+在图中这次 $z$ 处于中位数的模拟里，第一个分箱比后面各分箱的平均值高出 307，是它们涨落的 37 倍，第二个分箱仍高出约 30。
+然而 $z$ 只有 1.9：它没有通过 $z_0 = 1$ 的默认检验，但在 $c = 0.95$ 时通过。
+正如[第一个分箱中的暂态](#第一个分箱中的暂态)一节所示，无论第一个分箱偏离多远，它本身都不能把 $z$ 推到约 $\sqrt 3$ 以上；其余部分来自第二个分箱和噪声。
+在 $c = 0.6827$ 时，十次模拟全都通不过，所以在默认水平下检验确实发现了这个暂态，但 $z$ 只在 1.4 到 2.2 之间，远低于大多数漂移模拟；在 $c = 0.95$ 时，十次中有九次通过。
+这与种子有关：换用其他种子时，偶尔会有一次模拟即使在默认水平下也能通过，这时序列其余部分的噪声恰好把拟合直线向相反方向倾斜。
 这个检验是为发现整个序列上的线性趋势而设计的；局限在前几个分箱中的暂态，最好通过查看时间序列来发现，或者干脆热化几百次扫描来避免。
 
 ### 多次已平衡的模拟
@@ -436,12 +493,15 @@ for name in dir(np):
 ## 总结与展望
 
 `checkSteadyState` 把分箱后时间序列的拟合斜率除以假设分箱独立时的标准误差，如果比值小于 $z_0 = \Phi^{-1}((1+c)/2)$ 就通过。
-它能发现持续了模拟大部分时间的漂移，对局限在前几个分箱中的暂态，无论其多大，都只有很弱的反应，而当相邻分箱相互关联时（例如 $T_c$ 处的局域更新），它让已平衡模拟不通过的频率远高于 $1 - c$。
+它能在大多数（但不是全部）模拟中发现持续了模拟大部分时间的漂移。
+它对第一个分箱中的暂态只有很弱的反应，无论这个暂态多大，都不能把 $z$ 推到约 $\sqrt 3$ 以上；而分布在几个分箱中的暂态能被发现。
+停滞不动的模拟，或先向上再向下漂移的模拟，也可能通过，因为检验只看到净的线性趋势。
+而当相邻分箱相互关联时（例如 $T_c$ 处的局域更新），它让已平衡模拟不通过的频率远高于 $1 - c$。
 请把它当作一种警告，与时间序列本身以及 [MC-01a](../mc01a) 中的分箱分析一起使用，而不是当作已经平衡的证明。
 
 1. 用 $c = 0.95$ 重新运行 `tutorial1c_spinmc.py` 的第二部分。局域更新和团簇更新的通过比例与 0.95 有多接近？
 2. 给漂移模拟加上 50000 次扫描的热化。现在它能通过吗？答案如何依赖于 $L$？
 3. 对局域更新的模拟，先把相邻的两个分箱相加（如果分箱数为奇数，就舍去最后一个），再计算 $z$。通过比例如何变化？为什么？
 4. 在 $T_c$ 下对 $L = 16$、32 和 48 进行局域更新的实验。误报率如何依赖于 $L$？这与 MC-01a 中的自关联时间有什么关系？
-5. 在 `tutorial1c_test.py` 中，给一条无漂移合成序列的第一个点加上一个离群值。以噪声为单位，它要多大才能使检验在 $c = 0.95$ 时不通过？
+5. 证明对于第一个点上的单个离群值，随着离群值增大，$z$ 趋于 $\sqrt{3(N-1)/(N+1)}$。提示：$z = |r|\sqrt{N-1}$，其中 $r$ 是 $y_t$ 与 $t$ 之间的相关系数。如果离群值位于序列中间，这个极限会怎样变化？
 6. 设计一个更好的检验来发现模拟开始时的暂态，例如比较时间序列前四分之一和后四分之一的平均值。它能发现 SSE 模拟中的暂态吗？
