@@ -1,0 +1,29 @@
+# Labels every new issue and PR "Website", so their cards on the ALPS project
+# board (github.com/orgs/ALPSim/projects/5) stand out from the ALPS ones. The
+# ALPS repository's workflows put them on the board.
+name: Website label
+
+on:
+  issues:
+    types: [opened, reopened]
+  # pull_request_target so PRs from forks get a token that can label. Nothing
+  # from the PR is checked out or run.
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Add the website label
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+        # `gh issue edit` labels PRs too: they share the issue number space.
+        run: gh issue edit "$NUMBER" --add-label Website
