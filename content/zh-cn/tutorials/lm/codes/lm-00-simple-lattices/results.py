@@ -2,13 +2,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 import pyalps
 
-# Part 1: lowest energies on the custom and the built-in lattices
+# 第 1 部分：自定义晶格与内置晶格上的最低能量
 for prefix in ('parm_square', 'parm_cubic'):
     for task in pyalps.loadSpectra(pyalps.getResultFiles(prefix=prefix)):
         energies = np.sort(np.concatenate([sector.y for sector in task]))
         print('%-22s E0 = %.8f' % (task[0].props['LATTICE'], energies[0]))
 
-# Part 2a: the single-particle spectrum in the two phases
+# 第 2a 部分：两个相的单粒子谱
 plt.figure()
 for task in pyalps.loadSpectra(pyalps.getResultFiles(prefix='parm_ssh_spectrum')):
     v, w = task[0].props['t0'], task[0].props['t1']
@@ -19,7 +19,7 @@ plt.xlabel('level')
 plt.ylabel('single-particle energy')
 plt.legend()
 
-# Part 2b: where the 11th particle goes at half filling
+# 第 2b 部分：半满时第 11 个粒子的去向
 density, energy = {}, {}
 for task in pyalps.loadEigenstateMeasurements(pyalps.getResultFiles(prefix='parm_ssh_edge'),
                                               ['Density', 'Energy']):

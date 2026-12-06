@@ -1,6 +1,6 @@
 <LATTICES>
 
-  <!-- 1. The Bravais lattice: two primitive vectors of length 1 -->
+  <!-- 1. Bravais 格子：两个长度为 1 的原始格矢 -->
   <LATTICE name="square" dimension="2">
     <BASIS>
       <VECTOR>1 0</VECTOR>
@@ -8,14 +8,14 @@
     </BASIS>
   </LATTICE>
 
-  <!-- 2. The unit cell: one site and two bonds, one along each primitive vector -->
+  <!-- 2. 原胞：一个格点和两条键，沿每个原始格矢各一条 -->
   <UNITCELL name="one site, two bonds" dimension="2" vertices="1">
     <VERTEX id="1" type="0"><COORDINATE>0 0</COORDINATE></VERTEX>
     <EDGE type="0"><SOURCE vertex="1"/><TARGET vertex="1" offset="1 0"/></EDGE>
     <EDGE type="0"><SOURCE vertex="1"/><TARGET vertex="1" offset="0 1"/></EDGE>
   </UNITCELL>
 
-  <!-- 3. The finite lattice: L x W unit cells, periodic in both directions -->
+  <!-- 3. 有限晶格：L x W 个原胞，两个方向均为周期边界 -->
   <LATTICEGRAPH name="my square lattice">
     <FINITELATTICE>
       <LATTICE ref="square"/>
@@ -27,7 +27,7 @@
     <UNITCELL ref="one site, two bonds"/>
   </LATTICEGRAPH>
 
-  <!-- The same three steps in three dimensions: the simple cubic lattice -->
+  <!-- 同样的三步用于三维：简单立方晶格 -->
   <LATTICE name="cubic" dimension="3">
     <BASIS>
       <VECTOR>1 0 0</VECTOR>
