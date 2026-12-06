@@ -18,8 +18,10 @@ ALPS 是一款用于模拟关联系统的软件包。它提供了经典蒙特卡
 使用 `ALPS` 最简单的方式是安装预构建的 Python 包：
 
 ```ShellSession
-$ pip install pyalps
+$ pip install pyalps matplotlib
 ```
+
+`matplotlib` 不会随 `pyalps` 一起安装，但入门示例使用它绘图。
 
 如需更多安装选项（例如支持高性能计算环境），请选择以下安装方式：
 

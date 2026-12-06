@@ -1,6 +1,6 @@
 
 ---
-title: MC-09 量子モンテカルロ
+title: 量子モンテカルロ
 math: true
 toc: true
 weight: 12
@@ -8,7 +8,7 @@ weight: 12
 
 ```
 import numpy as np
-matplotlib inline
+%matplotlib inline
 import matplotlib as mpl
 mpl.rc("savefig", dpi=120)
 import matplotlib.pyplot as plt
@@ -21,7 +21,7 @@ from pyalps.plot import plot
 
 この最初の節では、 $S=1/2$  ハイゼンベルク鎖の磁化曲線を計算します。
 $$
-H=\sum_{i}^{L}\vec{S}_i\cdot\vec{S}_{i+1}+h\sum_{i=1}^LS_i^z
+H=\sum_{i}^{L}\vec{S}_i\cdot\vec{S}_{i+1}-h\sum_{i=1}^LS_i^z
 $$
 ここでは周期境界条件を用います。すなわち $\vec{S}_{L+1}=\vec{S}_1$ と同一視します。
 本来は基底状態における磁化曲線を計算したいところですが、ここで選ぶ手法は有限温度で動作する経路積分量子モンテカルロ法です。そのため熱的アンサンブルをシミュレートし、問題の他のエネルギースケールに比べて十分に低い温度を選びます。

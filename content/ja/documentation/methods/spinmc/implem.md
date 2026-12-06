@@ -27,7 +27,7 @@ ALPS スケジューラライブラリの一般的な入力パラメータに加
 | :---- | :----   | :----       |
 | LATTICE_LIBRARY | lattices.xml | 格子の記述を含むファイルへのパス |
 | LATTICE | | 格子の名前 |
-| MODEL | | Ising、XY、Heisenberg、Potts のいずれか |
+| MODEL | | Ising、XY、Heisenberg、O(4)、Potts のいずれか |
 | q | | ポッツモデルにおける異なる状態の数 |
 | UPDATE | | 更新の種類。local または cluster のいずれか |
 | ERROR_VARIABLE | | ALPS に誤差を監視させたい観測量の名前（ERROR_LIMIT と併用する必要があります） |
@@ -64,11 +64,11 @@ spinmc アプリケーションは次の観測量を測定します。
 | Energy | 系の全エネルギー |
 | Energy Density | 系のエネルギー密度（サイトあたりのエネルギー） |
 | Specific Heat | 系のサイトあたりの比熱 |
-| Magnetization | 磁化の z 成分 |
 | \|Magnetization\| | 磁化の z 成分の絶対値 |
 | Magnetization^2 | 磁化の z 成分の 2 乗 |
+| Magnetization^4 | 磁化の z 成分の 4 乗 |
 | Magnetization along Field | 外部磁場の方向に沿った磁化の成分 |
-| Staggered Magnetization | 交替（スタガード）磁化の z 成分（二部格子の場合のみ） |
+| \|Staggered Magnetization\| | 交替（スタガード）磁化の z 成分の絶対値（二部格子の場合のみ） |
 | Staggered Magnetization^2 | 交替磁化の z 成分の 2 乗（二部格子の場合のみ） |
 | Susceptibility | 一様磁化率。因子 $g^2$ を含みます |
 | Cluster size | 格子の体積に対する割合で表した平均クラスターサイズ（クラスター更新の場合のみ） |

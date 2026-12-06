@@ -26,9 +26,9 @@ Two things are being separated.
 Two conventions matter and are handled here.
 
 *   The model is entered as `hardcore boson`, not `spinless fermions`.  The
-    legacy `dmrg` binary returns energies far below the true ground state for
-    the fermionic model; the boson form is exactly the XXZ chain by the local
-    Matsubara-Matsuda mapping, and `dmrg` handles it correctly.
+    boson form is exactly the XXZ chain by the local Matsubara-Matsuda
+    mapping, on the open chain and on the ring alike.  On the ring the
+    fermionic model differs by the Jordan-Wigner sign on the boundary bond.
 
 *   Writing Sz = n - 1/2 in the Jz Sz Sz term shifts the energy by Jz*Nb/4,
     with Nb = L-1 bonds on an open chain and Nb = L on a ring.  That constant is

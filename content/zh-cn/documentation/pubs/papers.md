@@ -5,7 +5,22 @@ description: "ALPS 论文"
 weight: 1
 ---
 
-以下论文介绍了 ALPS 库及其各个发布版本。在研究中使用 ALPS 时，请将 2011 年的论文（Bauer et al.）作为主要参考文献引用；一篇更新的论文目前（2026 年）正在撰写中。
+以下论文介绍了 ALPS 库及其各个发布版本。在研究中使用 ALPS 时，请将最新的发布论文，即 2026 年的 ALPS 3.0 版论文（Alet et al., arXiv:2610.03884），作为主要参考文献引用。
+
+---
+
+### ALPS 项目 3.0 版（2026）
+
+**The ALPS project release 3.0: open source software for strongly correlated systems**
+
+F. Alet, T. Chen, A. Feiguin, E. Gull, S. Iskakov, J. P. F. LeBlanc, F. Lin, A. Mirmira, G. Möller, L. Pollet, M. Rosales, V. W. Scarola, H. Shinaoka, H. Terletska, S. Todo, M. Troyer, M. Wallerberger, P. Werner, T. M. R. Wolf
+
+*arXiv 预印本* arXiv:2610.03884（2026）
+
+<div class="btn-grid-4">
+{{< cta-button text="arXiv" link="https://arxiv.org/abs/2610.03884" icon="science" >}}
+{{< cta-button text="DOI" link="https://doi.org/10.48550/arXiv.2610.03884" icon="article" >}}
+</div>
 
 ---
 

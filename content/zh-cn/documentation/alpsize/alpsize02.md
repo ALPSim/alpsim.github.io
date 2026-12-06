@@ -17,7 +17,7 @@ weight: 3
 |       |          |
 | :---- | :------- |
 | ALPS  | 构建时需启用 `ALPS_BUILD_FORTRAN` 这一 CMake 选项（见下文[安装](#安装)）。一般的运行环境要求请参见 [ALPS 安装页面](https://alps.comp-phys.org/install/)。 |
-| CMake | 3.18 或更高版本，用于编译 ALPS 本身以及您的 Fortran 客户端代码。 |
+| CMake | 3.22 或更高版本，用于编译 ALPS 本身以及您的 Fortran 客户端代码。 |
 | Fortran 编译器（GNU/Intel/Fujitsu） | 需要与构建 ALPS 时使用的相同编译器，因为不同编译器之间 Fortran 的名称修饰（name mangling）和运行时库并不兼容。各编译器的安装方法请参阅其对应手册。 |
 
 ## 安装

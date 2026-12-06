@@ -11,7 +11,7 @@ weight: 3
 
 ## 启动 Python
 
-Python 只允许某个扩展模块与编译它时所用的**完全相同**版本的 Python 一起使用。如果你从源码构建 ALPS（例如在 Linux 上就是必须的），可以在配置 ALPS 时指定要使用的 Python 解释器。之后 ALPS 会创建一个名为
+Python 只允许某个扩展模块与编译它时所用的**完全相同**版本的 Python 一起使用。如果你从源码构建 ALPS（而不是用 pip 安装预构建的 `pyalps` 包），可以在配置 ALPS 时指定要使用的 Python 解释器。之后 ALPS 会创建一个名为
 
 ```bash
 alpspython

@@ -24,9 +24,9 @@ In addition to the common input parameters discussed here the `qwl` application 
 | **Name** | **Default** | **Description** |
 | :------- | :---------- | :-------------- |
 | CUTOFF | 500 | maximum expansion order kept during the simulation |
-| T_MIN | 0.1 | lowest temperature for which obervables are calculated by `qwl_evaluate` (overwritten by its commandline option \[-T_MIN ...\]) |
-| T_MAX | 10 | highest temperature for which obervables are calculated by `qwl_evaluate` (overwritten by its commandline option \[-T_MAX ...\]) |
-| DELTA_T | 0.1 | temperature step width used by `qwl_evaluate` (overwritten by its commandline option \[-DELTA_T ...\]) |
+| T_MIN | 0.1 | lowest temperature for which obervables are calculated by `qwl_evaluate` (overwritten by its commandline option \[--T_MIN ...\]) |
+| T_MAX | 10 | highest temperature for which obervables are calculated by `qwl_evaluate` (overwritten by its commandline option \[--T_MAX ...\]) |
+| DELTA_T | 0.1 | temperature step width used by `qwl_evaluate` (overwritten by its commandline option \[--DELTA_T ...\]) |
 | MEASURE_MAGNETIC_PROPERTIES | 1 | turns on (1) or off (0) the measurement of uniform and, if LATTICE is bipartite, staggered magnetic properties (listed below) |
 
 ### Parameters for experts
@@ -50,7 +50,7 @@ In addition, the following parameters can be assigned to the algorithm, in parti
 The `qwl_evaluate` program takes an XML output file of a qwl simulation,
 
 ```bash
-qwl_evaluate [-T_MIN ...] [-T_MAX ...] [-DELTA_T ...] prefix.out.xml
+qwl_evaluate [--T_MIN ...] [--T_MAX ...] [--DELTA_T ...] prefix.out.xml
 ```
 
 and produces XML plot files (`prefix.plot.energy.xml` etc.) for the following quantities vs. temperature:

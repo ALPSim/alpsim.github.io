@@ -39,7 +39,7 @@ where $z_j$ is the coordination number of site $j$ ($z=2$ in the bulk, $z=1$ at 
 ### Running fermions in the boson basis
 
 {{< callout type="info" >}}
-On an open chain, all Jordan–Wigner strings cancel in nearest-neighbor terms, so the fermionic $t$–$V$ chain, the XXZ spin chain, and the **hardcore-boson** $t$–$V$ chain have *identical* energy spectra, sector by sector in the particle number $N$. The ALPS model library defines `hardcore boson` with exactly the same parameters (`t`, `V`, `mu#`) and the same conserved quantum number `N` as `spinless fermions`, so every parameter file below sets `MODEL="hardcore boson"`. This is not just a convenience: the classic `dmrg` application does not treat the fermionic sign bookkeeping of `MODEL="spinless fermions"` reliably. [DMRG-10](../dmrg10) makes the case in full, with the energies and convergence of the two models side by side.
+On an open chain, all Jordan–Wigner strings cancel in nearest-neighbor terms, so the fermionic $t$–$V$ chain, the XXZ spin chain, and the **hardcore-boson** $t$–$V$ chain have *identical* energy spectra, sector by sector in the particle number $N$. The ALPS model library defines `hardcore boson` with exactly the same parameters (`t`, `V`, `mu#`) and the same conserved quantum number `N` as `spinless fermions`, so every parameter file below sets `MODEL="hardcore boson"`. This is a convenience, not a necessity: on an open chain `dmrg` gives the same energies for `MODEL="spinless fermions"` to machine precision, as [DMRG-10](../dmrg10) shows against the exact free-fermion result.
 {{< /callout >}}
 
 ## Choice of method

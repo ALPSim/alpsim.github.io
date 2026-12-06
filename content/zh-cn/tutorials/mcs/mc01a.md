@@ -100,7 +100,7 @@ convert2xml parm1a.task*.out.run1
 
 `pyalps` 包是 ALPS 的一个封装：它所做的只是像在终端里那样调用上一节介绍的命令。它在作图方面更有优势，因为模拟的输出可以直接读入 Python 数据结构，并由 `matplotlib` 访问。它还为某些 matplotlib 函数提供了封装 `pyalps.plot`，可以整洁地绘制由 `pyalps` 生成的数据。
 
-要在 Python 中设置并运行模拟，我们创建一个名为 <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01-autocorrelations/tutorial1a.py" data-filename="tutorial1a.py" target="_blank" rel="noopener">`tutorial1a.py`</a> 的脚本。脚本的第一部分必须导入所需的模块，并准备输入作业文件和任务文件。我们不再编写参数文件并使用 `convert2xml`，而是把每个任务的参数以字典的形式存放在一个列表中，如下所示：
+要在 Python 中设置并运行模拟，我们创建一个名为 <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01-autocorrelations/tutorial1a.py" data-filename="tutorial1a.py" target="_blank" rel="noopener">`tutorial1a.py`</a> 的脚本。脚本的第一部分必须导入所需的模块，并准备输入作业文件和任务文件。我们不再编写参数文件并使用 `parameter2xml`，而是把每个任务的参数以字典的形式存放在一个列表中，如下所示：
 
 ```Python
 import pyalps

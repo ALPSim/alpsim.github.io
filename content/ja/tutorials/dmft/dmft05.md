@@ -96,7 +96,7 @@ for p in parms:
     res = pyalps.runDMFT(input_file)
 ```
 
-同じサンプルパラメータを用いた論文は [de' Medici, Georges, Biermann (2005)](https://doi.org/10.1103/PhysRevB.72.081103) にあります。これまでのチュートリアルと同様に、`pyalps.runDMFT` は生成された各パラメータファイルに対して、反復ごとに `dmft` アプリケーションを直接呼び出します。
+同じサンプルパラメータを用いた論文は [de' Medici, Georges, Biermann (2005)](https://doi.org/10.1103/PhysRevB.72.081103) にあります。これまでのチュートリアルと同様に、`pyalps.runDMFT` は生成された各パラメータファイルに対して、それぞれ一度だけ `dmft` アプリケーションを直接呼び出します（DMFT の自己無撞着反復はすべて `dmft` の内部で行われます）。
 
 ```
 /path-to-alps-installation/bin/dmft parm_u_1.8_j_0.45

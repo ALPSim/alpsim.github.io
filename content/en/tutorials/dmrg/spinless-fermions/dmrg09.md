@@ -47,7 +47,7 @@ Both are independent of $V$. This is the sharpest single check in the module: ru
 | Parameter | Meaning | Value |
 |---|---|---|
 | `LATTICE` | built-in open chain, no lattice file needed (see the [ALPS lattice library](../../../../documentation/intro/latticehowtos)) | `open chain lattice` |
-| `MODEL` | hardcore-boson $t$–$V$ model, the usable form of the fermion chain (see [DMRG-10](../dmrg10)) | `hardcore boson` |
+| `MODEL` | hardcore-boson $t$–$V$ model, identical to the fermion chain on an open chain (see [DMRG-10](../dmrg10)) | `hardcore boson` |
 | `CONSERVED_QUANTUMNUMBERS` | quantum number held fixed; this is what builds the fixed-$N$ blocks | `N` |
 | `N_total` | the block selected — one DMRG run per value | 0, 1, 2 |
 | `L` | chain length | 32 |
@@ -87,7 +87,7 @@ The dilute sectors are tiny by the standards of this series:
 | $N=2$ | 496 |
 | $N=16$ (half filling, for contrast) | $6.0\times10^{8}$ |
 
-Six orders of magnitude separate $N=2$ from the half-filled sector that forced DMRG on us in [DMRG-08](../dmrg08). That is what makes these blocks a calibration: the answers are known in advance, so the run is being measured rather than trusted. The energies below come from `dmrg`, each run taking a few seconds at $D=100$; the density profiles come from `sparsediag`, for the reason given under [Running the simulation](#running-the-simulation).
+Six orders of magnitude separate $N=2$ from the half-filled sector that forced DMRG on us in [DMRG-08](../dmrg08). That is what makes these blocks a calibration: the answers are known in advance, so the run is being measured rather than trusted. The energies below come from `dmrg`, each run taking a few seconds at $D=100$; the density profiles are taken from a cross-check run of `sparsediag` (the `dmrg` profiles are available too), as described under [Running the simulation](#running-the-simulation).
 
 ## Parameter files
 
@@ -111,7 +111,7 @@ MEASURE_LOCAL[Local density]=n
 { V=0; N_total=2 }
 ```
 
-or equivalently from Python, with `sectors.py`:
+or equivalently from Python:
 
 ```python
 import pyalps
@@ -146,7 +146,7 @@ dmrg --write-xml parm_sectors.in.xml
 
 This produces six output files `parm_sectors.task1.out.xml` … `parm_sectors.task6.out.xml`, one per block, in the order the blocks appear in the file.
 
-The density profiles need a second run of the same parameters through `sparsediag`. The legacy ALPS `dmrg` application measures `MEASURE_LOCAL` observables only on the final two-site window of the sweep and returns zero on every other site, so it gives energies but not whole-chain profiles. These sectors hold 1, 32 and 496 states, so sparse diagonalization returns the exact profile in under a second — and its energies agree with the DMRG ones to twelve digits, which is the check that licenses mixing the two. Copy the file to a second stem first, so the DMRG results are not overwritten:
+The `dmrg` output already contains the whole-chain `Local density` profile from `MEASURE_LOCAL`. As an independent check, the script also runs the same parameters through `sparsediag` and takes the profiles from there. These sectors hold 1, 32 and 496 states, so sparse diagonalization returns the exact profile in under a second — and its energies agree with the DMRG ones to twelve digits. Copy the file to a second stem first, so the DMRG results are not overwritten:
 
 ```bash
 cp parm_sectors parm_sectors_ed

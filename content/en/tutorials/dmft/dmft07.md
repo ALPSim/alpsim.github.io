@@ -104,7 +104,7 @@ plt.legend()
 plt.show()
 ```
 
-Internally, `pyalps.runDMFT` invokes the `dmft` application directly on the generated parameter file, once per iteration:
+Internally, `pyalps.runDMFT` invokes the `dmft` application directly on the generated parameter file, once per parameter file; the DMFT self-consistency iterations all run inside that single `dmft` call:
 
 ```
 /path-to-alps-installation/bin/dmft parm_beta_6.0

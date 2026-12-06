@@ -33,7 +33,7 @@ loads ALPS measurements from ALPS HDF5 result files
 - Returns:    
   a list of list of DataSet objects – loaded measurements. The elements of the outer list each correspond to the file names specified as input. The elements of the inner list are each for a different observable. The y-values of the DataSet objects are the measurements and the x-values optionally the labels (indices) of array-valued measurements
 
-`pyalps.loadBinningAnalysis(files, what=None, verbose=False)`
+`pyalps.loadBinningAnalysis(files, what=None, verbose=False, respath='/simulation/results')`
 loads MC binning analysis from ALPS HDF5 result files
 
 - this function loads results of a MC binning analysis from ALPS HDF5 result files

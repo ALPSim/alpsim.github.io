@@ -92,7 +92,9 @@ MEASURE_LOCAL[Local magnetization]=Sz
 { Sz_total=0 }
 { Sz_total=1 }
 { Sz_total=2 }
+```
 
+```bash
 parameter2xml spin_one_uniform
 dmrg --write-xml spin_one_uniform.in.xml
 ```
@@ -210,7 +212,9 @@ MEASURE_LOCAL[Local magnetization]=Sz
 { Sz_total=0 }
 { Sz_total=1 }
 { Sz_total=2 }
+```
 
+```bash
 parameter2xml spin_one_capped
 dmrg --write-xml spin_one_capped.in.xml
 ```
@@ -290,7 +294,9 @@ MAXSTATES=100
 { Sz_total=0 }
 { Sz_total=1 }
 { Sz_total=2 }
+```
 
+```bash
 parameter2xml spin_one_half
 dmrg --write-xml spin_one_half.in.xml
 ```

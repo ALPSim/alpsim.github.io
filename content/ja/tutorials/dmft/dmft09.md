@@ -29,8 +29,10 @@ $$
 | :-------- | :------ | :----------------------------- | :----------------------------- | :---------------------------------- |
 | `SOLVER` | 不純物ソルバー | `"hybridization"` | `"Interaction Expansion"` | `"hirschfye"` |
 | `N` | 虚時間離散化数 | $250$ | $500$ | $16$（意図的に小さい。[DMFT-07](../dmft07#手法の選択) 参照） |
+| `NMATSUBARA` | 松原周波数の数 | $250$ | $500$ | $500$ |
+| `H_INIT` | 反強磁性解の種となる初期の交替磁場 | $0.03\beta/8$ | $0.05$ | $0.05$ |
 | ソルバー固有 | 追加パラメータ | `N_MEAS`、`N_HISTOGRAM_ORDERS`、`SC_WRITE_DELTA` | `ALPHA`、`HISTOGRAM_MEASUREMENT` | `TOLERANCE` |
-| 共通 | `U`、`t`、`BETA`、`MU`、`H`、`FLAVORS`、`ANTIFERROMAGNET`、`SYMMETRIZATION`、`NMATSUBARA`、`OMEGA_LOOP`、`SITES`、`SEED` | 3つのソルバーすべてで共通（上の「模型」を参照） | | |
+| 共通 | `U`、`t`、`BETA`、`MU`、`H`、`FLAVORS`、`ANTIFERROMAGNET`、`SYMMETRIZATION`、`OMEGA_LOOP`、`SITES`、`SEED` | 3つのソルバーすべてで共通（上の「模型」を参照） | | |
 
 ### シミュレーションの実行
 

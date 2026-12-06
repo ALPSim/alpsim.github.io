@@ -5,7 +5,22 @@ description: "ALPS Papers"
 weight: 1
 ---
 
-The following papers describe the ALPS library and its releases. When using ALPS in your research, please cite the 2011 paper (Bauer et al.) as the primary reference, and an updated paper is currently (2026) in the works.
+The following papers describe the ALPS library and its releases. When using ALPS in your research, please cite the most recent release paper, the 2026 ALPS release 3.0 paper (Alet et al., arXiv:2610.03884), as the primary reference.
+
+---
+
+### The ALPS project release 3.0 (2026)
+
+**The ALPS project release 3.0: open source software for strongly correlated systems**
+
+F. Alet, T. Chen, A. Feiguin, E. Gull, S. Iskakov, J. P. F. LeBlanc, F. Lin, A. Mirmira, G. Möller, L. Pollet, M. Rosales, V. W. Scarola, H. Shinaoka, H. Terletska, S. Todo, M. Troyer, M. Wallerberger, P. Werner, T. M. R. Wolf
+
+*arXiv preprint* arXiv:2610.03884 (2026)
+
+<div class="btn-grid-4">
+{{< cta-button text="arXiv" link="https://arxiv.org/abs/2610.03884" icon="science" >}}
+{{< cta-button text="DOI" link="https://doi.org/10.48550/arXiv.2610.03884" icon="article" >}}
+</div>
 
 ---
 

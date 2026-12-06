@@ -56,7 +56,7 @@ pip install numpy scipy
 python3 -m pip install numpy scipy
 ```
 
-> **请勿通过 `apt` 安装 Boost。** ALPS 必须从源码编译 Boost，原因有二：
+> **请勿通过 `apt` 安装 Boost。** ALPS 默认从源码编译 Boost（推荐做法），原因有二（也可以传入 `-DALPS_USE_SYSTEM_BOOST=ON` 使用已安装的 Boost ≥ 1.69，但此时需自行处理下面两点；针对 NumPy ≥ 2.0 构建时需要 Boost ≥ 1.87）：
 > 1. **自定义编译器标志** — ALPS 需要 `-DBOOST_NO_AUTO_PTR` 和 `-DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF` 以兼容 C++17/20；`libboost-dev` 软件包不设置这些标志，会导致链接错误。
 > 2. **Python ABI 匹配** — `Boost.Python` 组件必须针对 ALPS 使用的同一 Python 解释器进行编译。预构建软件包针对系统 Python，若使用其他解释器则会出现不匹配。
 >
@@ -75,7 +75,7 @@ brew install cmake hdf5 \
 pip3 install numpy scipy
 ```
 
-> **请勿通过 Homebrew 安装 Boost。** ALPS 必须从源码编译 Boost，原因有二：
+> **请勿通过 Homebrew 安装 Boost。** ALPS 默认从源码编译 Boost（推荐做法），原因有二（也可以传入 `-DALPS_USE_SYSTEM_BOOST=ON` 使用已安装的 Boost ≥ 1.69，但此时需自行处理下面两点；针对 NumPy ≥ 2.0 构建时需要 Boost ≥ 1.87）：
 > 1. **自定义编译器标志** — ALPS 需要 `-DBOOST_NO_AUTO_PTR` 和 `-DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF` 以兼容 C++17/20；Homebrew 的 `boost` formula 不设置这些标志，会导致链接错误。
 > 2. **Python ABI 匹配** — `Boost.Python` 组件必须针对 ALPS 使用的同一 Python 解释器进行编译。Homebrew Boost 针对 Homebrew 自带的 Python，与其他解释器会出现不匹配。
 >
@@ -105,7 +105,7 @@ pip3 install numpy scipy
 >
 > `port select` 步骤是必须的：若不执行此步骤，CMake 搜索的裸 `mpirun`、`mpicc`、`mpicxx` 包装器将不存在。
 
-> **请勿通过 MacPorts 安装 Boost。** ALPS 必须从源码编译 Boost，原因有二：
+> **请勿通过 MacPorts 安装 Boost。** ALPS 默认从源码编译 Boost（推荐做法），原因有二（也可以传入 `-DALPS_USE_SYSTEM_BOOST=ON` 使用已安装的 Boost ≥ 1.69，但此时需自行处理下面两点；针对 NumPy ≥ 2.0 构建时需要 Boost ≥ 1.87）：
 > 1. **自定义编译器标志** — ALPS 需要 `-DBOOST_NO_AUTO_PTR` 和 `-DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF` 以兼容 C++17/20；MacPorts 的 `boost` 端口不设置这些标志，会导致链接错误。
 > 2. **Python ABI 匹配** — `Boost.Python` 组件必须针对 ALPS 使用的同一 Python 解释器进行编译。MacPorts Boost 针对 MacPorts 自带的 Python，与其他解释器会出现不匹配。
 >
@@ -143,9 +143,7 @@ python3 -c "import numpy, scipy; print('numpy', numpy.__version__, 'scipy', scip
 ```ShellSession
 git clone --branch v3.0.0 https://github.com/alpsim/ALPS alps-src
 cmake -S alps-src -B alps-build                                     \
-     -DCMAKE_INSTALL_PREFIX=</path/to/install/dir>                  \
-     -DCMAKE_CXX_FLAGS="-DBOOST_NO_AUTO_PTR                         \
-     -DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF"
+     -DCMAKE_INSTALL_PREFIX=</path/to/install/dir>
 # ^ Boost（约 130 MB）在此处下载；1–3 分钟内无输出属正常
 cmake --build alps-build -j$(nproc 2>/dev/null || sysctl -n hw.logicalcpu)
 cmake --build alps-build -t test
@@ -157,9 +155,7 @@ cmake --build alps-build -t test
 > ```ShellSession
 > cmake -S alps-src -B alps-build                                     \
 >      -DCMAKE_INSTALL_PREFIX=</path/to/install/dir>                  \
->      -DBoost_SRC_DIR=</path/to/boost_1_87_0>                        \
->      -DCMAKE_CXX_FLAGS="-DBOOST_NO_AUTO_PTR                         \
->      -DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF"
+>      -DBoost_SRC_DIR=</path/to/boost_1_87_0>
 > ```
 
 ### 故障排除

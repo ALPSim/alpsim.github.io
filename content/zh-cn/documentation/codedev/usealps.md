@@ -11,7 +11,7 @@ weight: 1
 ALPS 库还在 `/opt/alps/share/alps/ALPSConfig.cmake` 中为 CMake 提供了一个 ALPS 配置文件。包含该文件将设置构建 ALPS 时所用的全部配置变量。此外，在你的 CMake 文件中包含文件 `/opt/alps/share/alps/UseALPS.cmake`，将自动设置使用 ALPS 所需的编译器和链接器选项。下面是一个示例 `CMakeLists.txt`：
  
 ```cmake
-cmake_minimum_required(VERSION 2.8 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.22 FATAL_ERROR)
 project(alpsize NONE)
 
 # find ALPS Library

@@ -5,6 +5,10 @@ description: "BGL 扩展：图"
 weight: 2
 ---
 
+{{< callout type="warning" >}}
+本页介绍的 `embedding_iterator` 类和 `embedding()` 函数（以及头文件 `embedding.hpp`）并不包含在 ALPS 3.0.0 中。ALPS 实际提供的图功能位于头文件 `alps/graph/canonical_properties.hpp`、`alps/graph/is_embeddable.hpp`、`alps/graph/subgraph_generator.hpp`、`alps/graph/lattice_constant.hpp` 中。
+{{< /callout >}}
+
 ## Manual
 
 ### Introduction

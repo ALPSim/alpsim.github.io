@@ -10,7 +10,7 @@ weight: 2
 
 CMake はクロスプラットフォームのビルド構成ツールです。Makefile を手書きすると、すぐにプラットフォーム固有のコンパイラ・リンカオプションが絡み合った代物になってしまいますが、その代わりに **CMakeLists.txt** という短く可搬性のあるファイルで「何をビルドするか」を記述すれば、CMake がお使いのプラットフォーム向けの実際のビルドファイル（Linux/macOS なら Makefile、Windows なら Visual Studio プロジェクトなど）を生成してくれます。その後は `cmake` に続けて `make` を実行するだけでコンパイルできます。
 
-ALPS 自体も CMake でビルドされており、ALPS を見つけてリンクする方法を記述した CMake 設定ファイル一式が付属しています。自分のプログラムにも CMake を使うことで、正しいコンパイラ・リンカオプションを自分で調べることなく、この基盤をそのまま再利用できます。ALPS は **CMake 3.18 以降**を必要とします——インストールや更新が必要な場合は[インストールガイド](https://alps.comp-phys.org/install/)を参照してください。
+ALPS 自体も CMake でビルドされており、ALPS を見つけてリンクする方法を記述した CMake 設定ファイル一式が付属しています。自分のプログラムにも CMake を使うことで、正しいコンパイラ・リンカオプションを自分で調べることなく、この基盤をそのまま再利用できます。ALPS は **CMake 3.22 以降**を必要とします——インストールや更新が必要な場合は[インストールガイド](https://alps.comp-phys.org/install/)を参照してください。
 
 このページでは、[Integration-00](../alpsize00) で使われている `CMakeLists.txt` を 1 行ずつ解説します。動作するサンプルをコピーしてすぐ先に進みたい場合は下のコードブロックだけを見れば十分です。各行が何をしているのか理解したい場合は、このまま読み進めてください。
 
@@ -19,7 +19,7 @@ ALPS 自体も CMake でビルドされており、ALPS を見つけてリンク
 `CMakeLists.txt` はいくつかの部分で構成されています：ヘッダー、ALPS 環境のインポート、ビルドするターゲットの記述、そして（任意で）テストの定義です。以下は [Integration-00](../alpsize00) のステップ 1 で使われている完全なファイルです。完全なソースファイル一式は [ALPS リポジトリ](https://github.com/ALPSim/ALPS)で入手できます。
 
 ```cmake
-cmake_minimum_required(VERSION 3.18 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.22 FATAL_ERROR)
 project(alpsize NONE)
 
 # find ALPS Library

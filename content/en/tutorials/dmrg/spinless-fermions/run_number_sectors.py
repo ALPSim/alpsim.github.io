@@ -23,12 +23,12 @@ one- and two-magnon states built on it.  <n_i> is the magnon density.
 E = 0 at N = 0, and the free-fermion level sum at N = 1 (exact for any V) and
 at N = 2, V = 0.
 
-The density profiles come from `sparsediag` instead.  The legacy ALPS `dmrg`
-application measures MEASURE_LOCAL observables only on the final two-site
-window of the sweep and reports zero on every other site, so it cannot give a
-whole-chain profile.  These sectors are tiny -- 1, 32 and 496 states -- so
-sparse diagonalisation returns the exact profile in well under a second, and
-its energies agree with the DMRG ones to twelve digits, which is checked below.
+The density profiles are taken from a cross-check run of `sparsediag`.  (The
+`dmrg` output also holds the whole-chain MEASURE_LOCAL profile; the exact
+diagonalisation serves as an independent check.)  These sectors are tiny --
+1, 32 and 496 states -- so sparse diagonalisation returns the exact profile in
+well under a second, and its energies agree with the DMRG ones to twelve
+digits, which is checked below.
 
 Usage:
     python3 run_number_sectors.py [--L 32] [--sectors 0 1 2] [--plot fig.png]
@@ -145,7 +145,7 @@ def main():
                args.sweeps, args.maxstates)
     dmrg = run(exe, "dmrg", stem, workdir, ntasks)
 
-    # Profiles: sparsediag, because `dmrg` only measures the final sweep window.
+    # Profiles: sparsediag, as an independent exact cross-check of `dmrg`.
     ed_stem = "parm_sectors_ed"
     write_parm(os.path.join(workdir, ed_stem), L, t, sectors, couplings,
                args.sweeps, args.maxstates)

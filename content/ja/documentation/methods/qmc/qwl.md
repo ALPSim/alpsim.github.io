@@ -24,9 +24,9 @@ weight: 7
 | **名前** | **デフォルト値** | **説明** |
 | :------- | :---------- | :-------------- |
 | CUTOFF | 500 | シミュレーション中に保持される最大の展開次数 |
-| T_MIN | 0.1 | `qwl_evaluate` で観測量を計算する最低温度（コマンドラインオプション \[-T_MIN ...\] で上書きされます） |
-| T_MAX | 10 | `qwl_evaluate` で観測量を計算する最高温度（コマンドラインオプション \[-T_MAX ...\] で上書きされます） |
-| DELTA_T | 0.1 | `qwl_evaluate` で使われる温度の刻み幅（コマンドラインオプション \[-DELTA_T ...\] で上書きされます） |
+| T_MIN | 0.1 | `qwl_evaluate` で観測量を計算する最低温度（コマンドラインオプション \[--T_MIN ...\] で上書きされます） |
+| T_MAX | 10 | `qwl_evaluate` で観測量を計算する最高温度（コマンドラインオプション \[--T_MAX ...\] で上書きされます） |
+| DELTA_T | 0.1 | `qwl_evaluate` で使われる温度の刻み幅（コマンドラインオプション \[--DELTA_T ...\] で上書きされます） |
 | MEASURE_MAGNETIC_PROPERTIES | 1 | 一様な磁気的性質、および LATTICE が二部格子の場合には交替（スタガード）磁気的性質（以下に列挙）の測定を有効 (1) または無効 (0) にします |
 
 ### 上級者向けパラメータ
@@ -50,7 +50,7 @@ weight: 7
 `qwl_evaluate` プログラムは qwl シミュレーションの XML 出力ファイルを受け取り、
 
 ```bash
-qwl_evaluate [-T_MIN ...] [-T_MAX ...] [-DELTA_T ...] prefix.out.xml
+qwl_evaluate [--T_MIN ...] [--T_MAX ...] [--DELTA_T ...] prefix.out.xml
 ```
 
 次の量の温度依存性を表す XML プロットファイル（`prefix.plot.energy.xml` など）を生成します。

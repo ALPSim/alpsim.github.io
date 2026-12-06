@@ -50,6 +50,8 @@ Leaving `N_total` unset runs the calculation grand canonically over the full $2^
 
 ## Parameter file
 
+The parameter file `parm_sf`, shown for $L=64$; the other rows of the results table set `L` to 8, 16 or 32 and `N_total` to $L/2$:
+
 ```
 LATTICE="open chain lattice"
 MODEL="spinless fermions"
@@ -146,7 +148,7 @@ The intensive energy per site at $L=64$ is $E_0/L = -0.631005$, against the ther
 
 ## Summary
 
-The ALPS `spinless fermions` model reproduces the exact free-fermion ground state energy of the open chain to machine precision at $L \le 32$ and to $1.4\times10^{-9}$ at $L=64$, with $D=100$ and four sweeps. The `sparse_ed` module would be hopelessly overwhelmed at these system sizes, showcasing the utility of `dmrg` in 1D systems.
+The ALPS `spinless fermions` model reproduces the exact free-fermion ground state energy of the open chain to machine precision at $L \le 32$ and to $1.4\times10^{-9}$ at $L=64$, with $D=100$ and four sweeps. The `sparsediag` application would be hopelessly overwhelmed at these system sizes, showcasing the utility of `dmrg` in 1D systems.
 
 ## Questions
 

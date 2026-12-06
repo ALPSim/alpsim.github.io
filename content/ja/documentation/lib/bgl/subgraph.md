@@ -5,6 +5,10 @@ description: "BGL 拡張：グラフ"
 weight: 2
 ---
 
+{{< callout type="warning" >}}
+このページで説明している `embedding_iterator` クラスと `embedding()` 関数（およびヘッダ `embedding.hpp`）は ALPS 3.0.0 には含まれていません。ALPS が実際に提供するグラフ機能は、ヘッダ `alps/graph/canonical_properties.hpp`、`alps/graph/is_embeddable.hpp`、`alps/graph/subgraph_generator.hpp`、`alps/graph/lattice_constant.hpp` にあります。
+{{< /callout >}}
+
 ## Manual
 
 ### Introduction

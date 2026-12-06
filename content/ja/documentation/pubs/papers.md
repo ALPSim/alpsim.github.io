@@ -5,7 +5,22 @@ description: "ALPS の論文"
 weight: 1
 ---
 
-以下の論文は、ALPS ライブラリとそのリリースについて記述したものです。研究で ALPS を使用する際には、主要な文献として 2011 年の論文（Bauer et al.）を引用してください。なお、現在（2026 年）、更新版の論文を準備中です。
+以下の論文は、ALPS ライブラリとそのリリースについて記述したものです。研究で ALPS を使用する際には、主要な文献として最新のリリース論文である 2026 年の ALPS リリース 3.0 論文（Alet et al., arXiv:2610.03884）を引用してください。
+
+---
+
+### ALPS プロジェクト リリース 3.0（2026 年）
+
+**The ALPS project release 3.0: open source software for strongly correlated systems**
+
+F. Alet, T. Chen, A. Feiguin, E. Gull, S. Iskakov, J. P. F. LeBlanc, F. Lin, A. Mirmira, G. Möller, L. Pollet, M. Rosales, V. W. Scarola, H. Shinaoka, H. Terletska, S. Todo, M. Troyer, M. Wallerberger, P. Werner, T. M. R. Wolf
+
+*arXiv プレプリント* arXiv:2610.03884（2026）
+
+<div class="btn-grid-4">
+{{< cta-button text="arXiv" link="https://arxiv.org/abs/2610.03884" icon="science" >}}
+{{< cta-button text="DOI" link="https://doi.org/10.48550/arXiv.2610.03884" icon="article" >}}
+</div>
 
 ---
 

@@ -37,7 +37,7 @@ $$
 ## はじめる前に
 
 {{< callout type="info" >}}
-本チュートリアルは、ALPS が既にインストール済みであり、コマンドラインで C/C++ コードをある程度コンパイルできることを前提としています。まだ ALPS をインストールしていない場合は、[インストールガイド](https://alps.comp-phys.org/install/)を参照してください。ステップ 1 以降では CMake 3.18 以降も必要になります。
+本チュートリアルは、ALPS が既にインストール済みであり、コマンドラインで C/C++ コードをある程度コンパイルできることを前提としています。まだ ALPS をインストールしていない場合は、[インストールガイド](https://alps.comp-phys.org/install/)を参照してください。ステップ 1 以降では CMake 3.22 以降も必要になります。
 {{< /callout >}}
 
 各ステップのソースファイルは ALPS 本体と一緒に配布されており、`tutorials/alpsize-00-make` から `tutorials/alpsize-09-scheduler` までの名前を持つ、独立したサンプルディレクトリとして [ALPS リポジトリ](https://github.com/ALPSim/ALPS)に含まれています。各ディレクトリは単独でビルドできます。以下のコマンドを実行する前に、該当するステップのディレクトリに `cd` してください。
@@ -205,7 +205,7 @@ binder = m2 * m2 / m4;
 ```bash
 $ cmake .
 $ make
-$ ./wolff wolff.ip
+$ ./wolff <wolff.ip
 Binder Ratio of Magnetization: 0.959454 +/- 0.000919
 Magnetization: -0.000368834 +/- 0.00213; tau = -0.381
     bin #1   : 32768    entries: error = 0.004371

@@ -57,7 +57,7 @@ pip install numpy scipy
 python3 -m pip install numpy scipy
 ```
 
-> **`apt`でBoostをインストールしないでください。** ALPSはBoostをソースからコンパイルする必要があります。理由は2つあります：
+> **`apt`でBoostをインストールしないでください。** ALPSはデフォルトでBoostをソースからコンパイルします（推奨）。理由は2つあります（`-DALPS_USE_SYSTEM_BOOST=ON` を指定すればインストール済みのBoost ≥ 1.69 を使うこともできますが、その場合は以下の2点に自分で対処する必要があります。NumPy ≥ 2.0 に対してビルドする場合は Boost ≥ 1.87 が必要です）：
 > 1. **カスタムコンパイラフラグ** — ALPSはC++17/20互換性のために`-DBOOST_NO_AUTO_PTR`と`-DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF`を必要としますが、`libboost-dev`パッケージはこれらを設定しないため、リンクエラーが発生します。
 > 2. **Python ABIの一致** — `Boost.Python`コンポーネントはALPSが使用するPythonインタープリタと全く同じものに対してコンパイルされる必要があります。パッケージマネージャーのビルドはシステムPythonを対象としており、別のインタープリタを使うと、警告なしにABIが一致しなくなることがあります。
 >
@@ -76,7 +76,7 @@ brew install cmake hdf5 \
 pip3 install numpy scipy
 ```
 
-> **HomebrewでBoostをインストールしないでください。** ALPSはBoostをソースからコンパイルする必要があります。理由は2つあります：
+> **HomebrewでBoostをインストールしないでください。** ALPSはデフォルトでBoostをソースからコンパイルします（推奨）。理由は2つあります（`-DALPS_USE_SYSTEM_BOOST=ON` を指定すればインストール済みのBoost ≥ 1.69 を使うこともできますが、その場合は以下の2点に自分で対処する必要があります。NumPy ≥ 2.0 に対してビルドする場合は Boost ≥ 1.87 が必要です）：
 > 1. **カスタムコンパイラフラグ** — ALPSはC++17/20互換性のために`-DBOOST_NO_AUTO_PTR`と`-DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF`を必要としますが、Homebrewの`boost`フォーミュラはこれらを設定しないため、リンクエラーが発生します。
 > 2. **Python ABIの一致** — `Boost.Python`コンポーネントはALPSが使用するPythonインタープリタと全く同じものに対してコンパイルされる必要があります。HomebrewのBoostはHomebrew独自のPythonを対象としており、別のインタープリタを使うと、警告なしにABIが一致しなくなることがあります。
 >
@@ -106,7 +106,7 @@ pip3 install numpy scipy
 >
 > `port select`ステップは必須です：これを実行しないと、CMakeが探す`mpirun`、`mpicc`、`mpicxx`を名前だけでは実行できません。
 
-> **MacPortsでBoostをインストールしないでください。** ALPSはBoostをソースからコンパイルする必要があります。理由は2つあります：
+> **MacPortsでBoostをインストールしないでください。** ALPSはデフォルトでBoostをソースからコンパイルします（推奨）。理由は2つあります（`-DALPS_USE_SYSTEM_BOOST=ON` を指定すればインストール済みのBoost ≥ 1.69 を使うこともできますが、その場合は以下の2点に自分で対処する必要があります。NumPy ≥ 2.0 に対してビルドする場合は Boost ≥ 1.87 が必要です）：
 > 1. **カスタムコンパイラフラグ** — ALPSはC++17/20互換性のために`-DBOOST_NO_AUTO_PTR`と`-DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF`を必要としますが、MacPortsの`boost`ポートはこれらを設定しないため、リンクエラーが発生します。
 > 2. **Python ABIの一致** — `Boost.Python`コンポーネントはALPSが使用するPythonインタープリタと全く同じものに対してコンパイルされる必要があります。MacPortsのBoostはMacPorts独自のPythonを対象としており、別のインタープリタを使うと、警告なしにABIが一致しなくなることがあります。
 >
@@ -145,9 +145,7 @@ ALPS v3.0.0リリースのダウンロードとビルドを開始します。
 ```ShellSession
 git clone --branch v3.0.0 https://github.com/alpsim/ALPS alps-src
 cmake -S alps-src -B alps-build                                     \
-       -DCMAKE_INSTALL_PREFIX=</path/to/install/dir>                  \
-       -DCMAKE_CXX_FLAGS="-DBOOST_NO_AUTO_PTR                         \
-       -DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF"
+       -DCMAKE_INSTALL_PREFIX=</path/to/install/dir>
 # ^ Boost（約130 MB）がここでダウンロードされます。1〜3分間出力がないのは正常です
 cmake --build alps-build -j$(nproc 2>/dev/null || sysctl -n hw.logicalcpu)
 cmake --build alps-build -t test
@@ -159,9 +157,7 @@ cmake --build alps-build -t test
 > ```ShellSession
 > cmake -S alps-src -B alps-build                                     \
 >      -DCMAKE_INSTALL_PREFIX=</path/to/install/dir>                  \
->      -DBoost_SRC_DIR=</path/to/boost_1_87_0>                        \
->      -DCMAKE_CXX_FLAGS="-DBOOST_NO_AUTO_PTR                         \
->      -DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF"
+>      -DBoost_SRC_DIR=</path/to/boost_1_87_0>
 > ```
 
 ### トラブルシューティング

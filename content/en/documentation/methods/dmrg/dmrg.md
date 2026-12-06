@@ -15,10 +15,10 @@ The DMRG is particularly suitable for one-dimensional systems, where it is defin
 | **Name** | **Description** |
 | :------- | :-------------- |
 | NUMBER_EIGENVALUES | Number of eigenstates and energies to calculate. Default is 1, should be set to 2 to calculate gaps. |
-| SWEEPS | Number of DMRG sweeps. Each sweep involves a left-to-right half-sweep, and a right-to-left half-sweep. |
+| SWEEPS | Number of DMRG sweeps. Each sweep involves a left-to-right half-sweep, and a right-to-left half-sweep. Default: 4. |
 | NUM_WARMUP_STATES | Number of initial states to grow the DMRG blocks. If not specified, the algorithm will use default value used of 20. |
 | STATES | Number of DMRG states kept on each half sweep. The user should specify either 2\*SWEEPS different values of STATES or one MAXSTATES or NUMSTATES value. |
-| MAXSTATES | Maximum number of DMRG states kept. The user should choose to specify either STATES values for each half-sweep, or a MAXSTATES or NUMSTATES that the program will use to grow the basis. The program will automatically determine how many states to use for each sweep, growing in steps of STATES/(2\*SWEEPS) until reaching MAXSTATES. |
+| MAXSTATES | Maximum number of DMRG states kept. The user should choose to specify either STATES values for each half-sweep, or a MAXSTATES or NUMSTATES that the program will use to grow the basis. The program will automatically determine how many states to use for each sweep, growing in steps of MAXSTATES/(2\*SWEEPS) until reaching MAXSTATES. |
 | NUMSTATES | Constant number of DMRG states kept for all sweeps. |
 | TRUNCATION_ERROR | The user can choose to set the tolerance for the simulation, instead of the number of states. The program will automagically determine how many states to keep in order to satisfy this tolerance. Care must be taken, since this could lead to an uncontrollable growth in the basis size, and a crash as a consequence. It is therefore advisable to also specify the maximum number of states as a constraint, using either MAXSTATES or NUMSTATES, as explained before. |
 | LANCZOS_TOLERANCE | Tolerance for the exact diagonalization (Davidson/Lanczos) piece of the simulation. The default value is 10^-7. |

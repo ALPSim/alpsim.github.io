@@ -8,7 +8,7 @@ weight: 3
 
 `fulldiag` パッケージは、LAPACK ライブラリを用いてハミルトニアンの完全対角化を行います。そのため、ALPS ライブラリを用いて定義できるあらゆるモデルの熱力学的性質の計算に使用できます。主な制約はサイズです。すなわち、他のより特化したアプリケーションがまだ問題なく動作するサイズでも、メモリや CPU 時間が許容できないほど大きくなることがあります。
 
-リリース 1.3 では、$-hS_z$ または $-\mu N$ の形の保存量への結合、すなわち SITETERM $-h S_z(i)$ または $-\mu n(i)$ を持つモデルについて、磁気的性質または電荷的性質を計算できるようになりました。実際、保存量への結合を持つ他の状況への適用も、ソースファイル fulldiag.h の数行を変更することで比較的簡単に行えるはずです（ただし、ユーザーが少なくとも 5 つの文字列を変更する必要があるため、現時点ではサポートしていません）。保存量が存在しない場合は、評価される量が 2 つ少なくなります（下記参照）。
+`fulldiag` では、$-hS_z$ または $-\mu N$ の形の保存量への結合、すなわち SITETERM $-h S_z(i)$ または $-\mu n(i)$ を持つモデルについて、磁気的性質または電荷的性質を計算できるようになりました。実際、保存量への結合を持つ他の状況への適用も、ソースファイル fulldiag.h の数行を変更することで比較的簡単に行えるはずです（ただし、ユーザーが少なくとも 5 つの文字列を変更する必要があるため、現時点ではサポートしていません）。保存量が存在しない場合は、評価される量が 2 つ少なくなります（下記参照）。
 
 **警告：** 保存量とされる量が実際にはハミルトニアンと交換しない場合、誤った結果が得られることがあります。また、係数が上記の形でない場合や、磁場 $h$ または化学ポテンシャル $\mu$ を `fulldiag_evaluate` で変更した場合にも、一般に誤った結果が得られます。
 
@@ -60,11 +60,11 @@ fulldiag_evaluate --couple mu [--T_MIN ...] [--T_MAX ...] [--DELTA_T ...]
 - エネルギー（Energy）[密度]
 - 自由エネルギー（Free Energy）[密度]
 - エントロピー（Entropy）[密度]
-- 比熱（Specific Heat）[密度]
-- 磁化（Magnetization）[密度]（MEASURE_MAGNETIC_PROPERTIES=1 で、couple mu を指定しない場合）
-- 一様磁化率（Uniform Susceptibility）[密度]（MEASURE_MAGNETIC_PROPERTIES=1 で、couple mu を指定しない場合）
-- 粒子数（Particle number）[密度]（MEASURE_CHARGE_PROPERTIES=1 で、couple mu を指定した場合）
-- 圧縮率（Compressibility）[密度]（MEASURE_CHARGE_PROPERTIES=1 で、couple mu を指定した場合）
+- 比熱（Specific Heat）[per Site]
+- 磁化（Magnetization）[per Site]（MEASURE_MAGNETIC_PROPERTIES=1 で、couple mu を指定しない場合）
+- 一様磁化率（Uniform Susceptibility）[per Site]（MEASURE_MAGNETIC_PROPERTIES=1 で、couple mu を指定しない場合）
+- 粒子数（Particle number）[per Site]（MEASURE_CHARGE_PROPERTIES=1 で、couple mu を指定した場合）
+- 圧縮率（Compressibility）[per Site]（MEASURE_CHARGE_PROPERTIES=1 で、couple mu を指定した場合）
 
 パラメータ DENSITIES=1 の場合、量は密度として、すなわちサイト数で規格化されて出力され、DENSITIES=0 の場合は系全体の値が出力されることに注意してください。デフォルトでは、温度を $x$ 軸にとったプロットが作成されます。磁場（化学ポテンシャル）を $x$ 軸にとったプロットを得るには、引数 --versus h（--versus mu）を使用してください。
 

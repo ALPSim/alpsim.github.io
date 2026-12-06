@@ -8,7 +8,7 @@ cascade:
     type: docs
 ---
 
-In this tutorial we will learn how to use the sparse diagonalization program (Lanczos algorithm) to calculate the energy gaps of a 1D spin-1 Heisenberg chain for various lattice sizes ($L=4, 6, 8$, and 10). The obtained finite-lattice gaps are then used to extrapolate the energy gap in the thermodynamic limit ($L=\infty$).
+In this tutorial we will learn how to use the sparse diagonalization program (Lanczos algorithm) to calculate the energy gaps of a 1D spin-1 Heisenberg chain for various lattice sizes ($L=4, 6, 8, 10, 12$, and 14). The obtained finite-lattice gaps are then used to extrapolate the energy gap in the thermodynamic limit ($L=\infty$).
 
 The Hamiltonian for the spin-1 Heisenberg chain is given by
 

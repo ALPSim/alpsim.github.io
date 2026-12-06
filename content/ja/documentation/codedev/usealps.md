@@ -11,7 +11,7 @@ weight: 1
 ALPS ライブラリには、CMake 用の ALPS 設定ファイル `/opt/alps/share/alps/ALPSConfig.cmake` も用意されています。このファイルをインクルードすると、ALPS のビルド時に使われたすべての設定変数が設定されます。さらにファイル `/opt/alps/share/alps/UseALPS.cmake` を CMake ファイルにインクルードすると、ALPS を使うためのコンパイラとリンカのオプションが自動的に設定されます。以下は `CMakeLists.txt` の例です。
  
 ```cmake
-cmake_minimum_required(VERSION 2.8 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.22 FATAL_ERROR)
 project(alpsize NONE)
 
 # find ALPS Library

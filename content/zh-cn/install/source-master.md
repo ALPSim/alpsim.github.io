@@ -23,7 +23,7 @@ cascade:
 | | 正式版 v3.0.0（[源码安装](../source)） | `master` |
 |---|---|---|
 | Boost | CMake 自动下载并编译 Boost 1.87（离线时使用 `Boost_SRC_DIR`）；请勿自行安装 Boost | **请通过包管理器自行安装 Boost ≥ 1.76**。只需要头文件和 CMake 包配置文件。`Boost_SRC_DIR` 会被忽略 |
-| 额外编译器标志 | `-DBOOST_NO_AUTO_PTR -DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF` | 不需要 |
+| 额外编译器标志 | 不需要（发布版的 CMake 会自动添加 `-DBOOST_NO_AUTO_PTR -DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF`） | 不需要 |
 | CMake | ≥ 3.22 | ≥ 3.27 |
 | Eigen | 不需要 | Eigen ≥ 3.3（应用程序中的 MaxEnt 需要） |
 | MPI | 默认开启（找到时使用） | 默认关闭；使用 `-DALPS_ENABLE_MPI=ON` 开启 |

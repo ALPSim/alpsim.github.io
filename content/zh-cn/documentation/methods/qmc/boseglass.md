@@ -27,7 +27,7 @@ THERMALIZATION=10000;
 { DISORDERSEED = 82529; mu=delta*2*(random()-0.5); }
 ```
 
-为了使用周期性边界条件，需要在 `lattice.xml` 文件中修改 inhomogeneous square lattice 的边界类型：
+为了使用周期性边界条件，需要在 `lattices.xml` 文件中修改 inhomogeneous square lattice 的边界类型：
 
 ```xml
 <LATTICEGRAPH name = "inhomogeneous square lattice">

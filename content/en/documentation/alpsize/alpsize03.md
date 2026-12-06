@@ -278,7 +278,7 @@ Reads data from the restart file. Called inside `alps_load`. Data must be restor
 User programs are built with CMake, just like ALPS itself — see [Integration-01](../alpsize01) for a general explanation of how ALPS's CMake integration works. Below is a sample `CMakeLists.txt`, following the same pattern used throughout [Integration-00](../alpsize00) and [Integration-02](../alpsize02), extended with `Fortran` support. Replace `myproject`, `main.C`, and `myprogram_impl.f90` with the actual names for your project:
 
 ```cmake
-cmake_minimum_required(VERSION 3.18 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.22 FATAL_ERROR)
 project(myproject NONE)
 
 # find ALPS Library
@@ -701,7 +701,7 @@ The `ising.C` file provides the program entry point, exactly as described in [En
 Update `CMakeLists.txt` to match your own source file names, following the same pattern shown in [Editing the CMakeLists.txt](#editing-the-cmakeliststxt) above — this is, in fact, exactly the real `CMakeLists.txt` used to build this tutorial:
 
 ```cmake
-cmake_minimum_required(VERSION 3.18 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.22)
 project(alpsize NONE)
 
 # find ALPS Library
@@ -711,6 +711,7 @@ include(${ALPS_USE_FILE})
 
 # enable C, C++, and Fortran compilers
 enable_language(C CXX Fortran)
+set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} ${OpenMP_C_FLAGS}")
 
 # rule for generating ising program
 add_executable(ising ising.C ising_impl.f90)
