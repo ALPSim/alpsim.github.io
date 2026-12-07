@@ -9,7 +9,7 @@ weight: 9
 
 ## [Integration-00：简介与概览](alpsize00)
 
-介绍 ALPS 调度程序及其优势，然后逐步讲解一个包含九个步骤的教程包（从 `00_cmake` 到 `08_scheduler`），它将 Wolff 团簇蒙特卡洛算法的一个普通 C 实现逐步迁移为一个完全集成 ALPS 的程序。每一步都是一个独立的、可构建的目录：验证 CMake + ALPS 工具链，将代码转换为地道的 C++，采用 STL 容器和 Boost 库，通过 `ALPS/parameters` 读取模拟参数，用 `ALPS/alea` 累积测量结果，用 `ALPS/lattice` 描述模拟的几何结构，最后将整个程序封装进一个在 ALPS/Parapack 调度程序下运行的 `Worker` 类中。
+介绍 ALPS 调度程序及其优势，然后逐步讲解一个包含十个步骤的教程包（从 `alpsize-00-make` 到 `alpsize-09-scheduler`），它将 Wolff 团簇蒙特卡洛算法的一个普通 C 实现逐步迁移为一个完全集成 ALPS 的程序。每一步都是一个独立的、可构建的目录：用普通 Makefile 编译，验证 CMake + ALPS 工具链，将代码转换为地道的 C++，采用 STL 容器和 Boost 库，通过 `ALPS/parameters` 读取模拟参数，用 `ALPS/alea` 累积测量结果，用 `ALPS/lattice` 描述模拟的几何结构，最后将整个程序封装进一个在 ALPS/Parapack 调度程序下运行的 `Worker` 类中。
 
 ## [Integration-01：使用 CMake 打包](alpsize01)
 
@@ -17,7 +17,7 @@ weight: 9
 
 ## [Integration-02：Fortran 简介](alpsize02)
 
-介绍 ALPS Fortran 的安装和基本用法。ALPS Fortran 是一个封装库，使 Fortran 程序能够在 ALPS 调度程序下运行。本节说明所需的构建环境，如何应用 ALPS Fortran 补丁并将其与 ALPS 一起构建，并逐步演示如何在线程级并行和 MPI 并行两种方式下编译和运行随附的 `hello` 示例应用程序。
+介绍 ALPS Fortran 的安装和基本用法。ALPS Fortran 是一个封装库，使 Fortran 程序能够在 ALPS 调度程序下运行。本节说明所需的构建环境，如何在构建 ALPS 时启用 ALPS Fortran（已内置于 ALPS 源码树中），并逐步演示如何在线程级并行和 MPI 并行两种方式下编译和运行随附的 `hello` 示例应用程序。
 
 ## [Integration-03：Fortran 应用程序开发](alpsize03)
 

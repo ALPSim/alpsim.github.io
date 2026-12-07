@@ -1,6 +1,6 @@
 
 ---
-title: MC-09 量子蒙特卡洛
+title: 量子蒙特卡洛
 math: true
 toc: true
 weight: 12
@@ -8,7 +8,7 @@ weight: 12
 
 ```
 import numpy as np
-matplotlib inline
+%matplotlib inline
 import matplotlib as mpl
 mpl.rc("savefig", dpi=120)
 import matplotlib.pyplot as plt
@@ -21,7 +21,7 @@ from pyalps.plot import plot
 
 在第一部分中，我们计算 $S=1/2$ 海森堡链的磁化曲线：
 $$
-H=\sum_{i}^{L}\vec{S}_i\cdot\vec{S}_{i+1}+h\sum_{i=1}^LS_i^z
+H=\sum_{i}^{L}\vec{S}_i\cdot\vec{S}_{i+1}-h\sum_{i=1}^LS_i^z
 $$
 其中我们采用周期性边界条件，即令 $\vec{S}_{L+1}=\vec{S}_1$。
 我们希望计算基态下的磁化曲线。然而，这里选用的方法是在有限温度下工作的路径积分量子蒙特卡洛方法。因此我们模拟的是一个热系综，并选取一个相对于问题中其他能量尺度而言足够低的温度。

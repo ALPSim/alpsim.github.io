@@ -87,7 +87,7 @@ for p in parms:
     res = pyalps.runDMFT(input_file)
 ```
 
-内部的には、`pyalps.runDMFT` は生成されたパラメータファイルに対して、反復ごとに `dmft` アプリケーションを直接呼び出します。
+内部的には、`pyalps.runDMFT` は生成されたパラメータファイルに対して、それぞれ一度だけ `dmft` アプリケーションを直接呼び出します（DMFT の自己無撞着反復はすべて `dmft` の内部で行われます）。
 
 ```
 /path-to-alps-installation/bin/dmft parm_beta_6.0

@@ -19,5 +19,5 @@ The series builds on the spin-chain tutorials, so it assumes familiarity with th
 
 - [DMRG-08 Ground State Energies](dmrg08) — computes ground state energies of the spinless-fermion chain with the `dmrg` application, benchmarked against exact free fermions and the Heisenberg result of DMRG-03.
 - [DMRG-09 Particle-Number Sectors](dmrg09) — the fixed-$N$ blocks built by `CONSERVED_QUANTUMNUMBERS="N"`: energies and density profiles of the $N=0$, $1$ and $2$ sectors, checked against closed-form answers.
-- [DMRG-10 Model](dmrg10) — spinless fermions against hardcore bosons: why the two are the same Hamiltonian on an open chain, and why only the boson form is usable with the `dmrg` binary.
+- [DMRG-10 Model](dmrg10) — spinless fermions against hardcore bosons: why the two are the same Hamiltonian on an open chain, checked by running `spinless fermions` through `dmrg` against the exact free-fermion energies.
 - [DMRG-11 Boundary Conditions](dmrg11) — open against periodic chains at equal bond dimension: the $1/L$ surface term of the open chain against the ring's conformal $1/L^2$, and the bond dimension the ring costs in exchange.

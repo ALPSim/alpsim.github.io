@@ -29,8 +29,10 @@ $$
 | :-------- | :------ | :----------------------------- | :----------------------------- | :---------------------------------- |
 | `SOLVER` | 杂质求解器 | `"hybridization"` | `"Interaction Expansion"` | `"hirschfye"` |
 | `N` | 虚时间离散化数 | $250$ | $500$ | $16$（刻意取小值，见 [DMFT-07](../dmft07#方法选择)） |
+| `NMATSUBARA` | 松原频率数目 | $250$ | $500$ | $500$ |
+| `H_INIT` | 用于引出反铁磁解的初始交错场 | $0.03\beta/8$ | $0.05$ | $0.05$ |
 | 求解器专属 | 附加参数 | `N_MEAS`、`N_HISTOGRAM_ORDERS`、`SC_WRITE_DELTA` | `ALPHA`、`HISTOGRAM_MEASUREMENT` | `TOLERANCE` |
-| 共有 | `U`、`t`、`BETA`、`MU`、`H`、`FLAVORS`、`ANTIFERROMAGNET`、`SYMMETRIZATION`、`NMATSUBARA`、`OMEGA_LOOP`、`SITES`、`SEED` | 三个求解器完全相同（见上文“模型”） | | |
+| 共有 | `U`、`t`、`BETA`、`MU`、`H`、`FLAVORS`、`ANTIFERROMAGNET`、`SYMMETRIZATION`、`OMEGA_LOOP`、`SITES`、`SEED` | 三个求解器完全相同（见上文“模型”） | | |
 
 ### 运行模拟
 

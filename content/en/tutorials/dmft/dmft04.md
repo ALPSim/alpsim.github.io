@@ -89,7 +89,7 @@ for p in parms:
     res = pyalps.runDMFT(input_file)
 ```
 
-As in the earlier tutorials, `pyalps.runDMFT` invokes the `dmft` application directly on each generated parameter file, once per iteration:
+As in the earlier tutorials, `pyalps.runDMFT` invokes the `dmft` application directly on each generated parameter file, once per parameter file; the DMFT self-consistency iterations all run inside that single `dmft` call:
 
 ```
 /path-to-alps-installation/bin/dmft parm_u_4.0

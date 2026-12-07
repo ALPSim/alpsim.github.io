@@ -35,10 +35,10 @@ toc: true
 | 参数 | 含义 | 默认值 |
 |---|---|---|
 | `NUMBER_EIGENVALUES` | 要计算的本征态和能量数目；设为 2 可计算能隙 | 1 |
-| `SWEEPS` | 有限系统算法的 DMRG 扫描次数（一次扫描 = 一次从左到右的半扫描 + 一次从右到左的半扫描） | — |
+| `SWEEPS` | 有限系统算法的 DMRG 扫描次数（一次扫描 = 一次从左到右的半扫描 + 一次从右到左的半扫描） | 4 |
 | `NUM_WARMUP_STATES` | 用于增长 DMRG 块的初始态数目 | 20 |
 | `STATES` | 每次半扫描保留的 DMRG 态数目；可指定 `2*SWEEPS` 个 `STATES` 值，或指定单个 `MAXSTATES`/`NUMSTATES` 值代替 | — |
-| `MAXSTATES` | 保留的最大 DMRG 态数目；基组以 `STATES/(2*SWEEPS)` 为步长增长，直至达到该值 | — |
+| `MAXSTATES` | 保留的最大 DMRG 态数目；基组以 `MAXSTATES/(2*SWEEPS)` 为步长增长，直至达到该值 | — |
 | `NUMSTATES` | 每次扫描保留的固定 DMRG 态数目 | — |
 | `TRUNCATION_ERROR` | 模拟的容差，用于代替固定态数目；建议与 `MAXSTATES`/`NUMSTATES` 结合使用以限制基组增长，因为无约束的容差可能导致基组无限制增长 | — |
 | `LANCZOS_TOLERANCE` | Davidson/Lanczos 对角化步骤的容差 | $10^{-7}$ |

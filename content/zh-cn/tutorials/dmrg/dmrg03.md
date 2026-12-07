@@ -204,7 +204,7 @@ python build_lattice.py 6
 ```python
 <LATTICES>
 <GRAPH name = "open chain lattice with special edges" dimension="1" vertices="6" edges="5">
-<VERTEX id="1" type="0"><COORDINATE>0</COORDINATE></VERTEX>
+<VERTEX id="1" type="0"><COORDINATE>1</COORDINATE></VERTEX>
 <VERTEX id="2" type="1"><COORDINATE>2</COORDINATE></VERTEX>
 <VERTEX id="3" type="1"><COORDINATE>3</COORDINATE></VERTEX>
 <VERTEX id="4" type="1"><COORDINATE>4</COORDINATE></VERTEX>

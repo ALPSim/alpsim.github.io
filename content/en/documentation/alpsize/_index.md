@@ -9,7 +9,7 @@ Many research groups already have a working simulation code — often years of a
 
 ## [Integration-00: Introduction and Overview](alpsize00)
 
-Introduces the ALPS scheduler and its benefits, then walks through a nine-step tutorial package (`00_cmake` through `08_scheduler`) that incrementally migrates a plain C implementation of the Wolff cluster Monte Carlo algorithm into a fully ALPS-integrated program. Each step is a self-contained, buildable directory: verifying the CMake + ALPS toolchain, converting the code to idiomatic C++, adopting STL containers and the Boost libraries, reading simulation parameters through `ALPS/parameters`, accumulating measurements with `ALPS/alea`, describing the simulation geometry with `ALPS/lattice`, and finally wrapping the whole program in a `Worker` class that runs under the ALPS/Parapack scheduler.
+Introduces the ALPS scheduler and its benefits, then walks through a ten-step tutorial package (`alpsize-00-make` through `alpsize-09-scheduler`) that incrementally migrates a plain C implementation of the Wolff cluster Monte Carlo algorithm into a fully ALPS-integrated program. Each step is a self-contained, buildable directory: compiling with a plain Makefile, verifying the CMake + ALPS toolchain, converting the code to idiomatic C++, adopting STL containers and the Boost libraries, reading simulation parameters through `ALPS/parameters`, accumulating measurements with `ALPS/alea`, describing the simulation geometry with `ALPS/lattice`, and finally wrapping the whole program in a `Worker` class that runs under the ALPS/Parapack scheduler.
 
 ## [Integration-01: Packaging with CMake](alpsize01)
 
@@ -17,7 +17,7 @@ A closer look at the CMake build system used throughout the tutorial series. Exp
 
 ## [Integration-02: Fortran Introduction](alpsize02)
 
-Covers installation and basic use of ALPS Fortran, the wrapper library that lets Fortran programs run under the ALPS scheduler. Describes the required build environment, how to apply the ALPS Fortran patch and build it alongside ALPS, and walks through compiling and running the bundled `hello` sample application under both thread-level and MPI parallelization.
+Covers installation and basic use of ALPS Fortran, the wrapper library that lets Fortran programs run under the ALPS scheduler. Describes the required build environment, how to enable ALPS Fortran (built into the ALPS source tree) when building ALPS, and walks through compiling and running the bundled `hello` sample application under both thread-level and MPI parallelization.
 
 ## [Integration-03: Fortran Application Development](alpsize03)
 

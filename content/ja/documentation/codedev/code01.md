@@ -156,10 +156,11 @@ for i in range(len(m2)):
 ビンダーキュムラントは次のコマンドでプロットできます。
 
 ```python
-import pyalps.plot as plt 
+import matplotlib.pyplot as plt
+import pyalps.plot
 plt.figure()
-plt.plot(u)
-plt.xlabel('Inverse Temperature $\beta$')
+pyalps.plot.plot(u)
+plt.xlabel(r'Inverse Temperature $\beta$')
 plt.ylabel('Binder Cumulant U4 $g$')
 plt.title('2D Ising model')
 plt.legend()

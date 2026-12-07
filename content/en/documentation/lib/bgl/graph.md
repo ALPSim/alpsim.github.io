@@ -5,6 +5,10 @@ description: "BGL Extension Graph"
 weight: 1
 ---
 
+{{< callout type="warning" >}}
+The `nisy<>` class and the `isomorphism()` function described on this page (and the header `nisy.hpp`) are not part of ALPS 3.0.0. The graph functionality that ALPS does provide is in the headers `alps/graph/canonical_properties.hpp`, `alps/graph/is_embeddable.hpp`, `alps/graph/subgraph_generator.hpp` and `alps/graph/lattice_constant.hpp`.
+{{< /callout >}}
+
 ## Manual
 
 ### Introduction

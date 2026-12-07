@@ -36,7 +36,7 @@ In order to facilitate the switching of random number engines at runtime, we her
 
 We provide an abstract class template buffered_generator<ResultType> and a concrete derived class template basic_buffered_generator<GeneratorType,ResultType> which uses a given generator to fill the buffer.
 
-Since generators can have different ranges, we additionally provide, for convenience, a buffered_uniform_01<GeneratorType,ResultType> random number generator class template. This template models a uniform random number generator by providing `min()` and `max()` functions and can thus be used with any of the distributions of `Boost.Random`.
+Since generators can have different ranges, we additionally provide, for convenience, a buffered_uniform_01<RealType> random number generator class template (with the concrete derived template basic_buffered_uniform_01<Engine,RealType>). This template models a uniform random number generator by providing `min()` and `max()` functions and can thus be used with any of the distributions of `Boost.Random`.
 
 ### Example 1: a buffered generator
 
@@ -192,7 +192,7 @@ The ALPS Random library includes a 64-bit linear congruential generator and the 
 
 The 64-bit linear congruential generator template `alps::random::parallel::lcg64` comes with three predfined instantiations [`lcg64a`](../../random/reference), [`lcg64b`](../../random/reference), and [`lcg64c`](../../random/reference), using three well-tested choices of multipliers. As for other linear congruential generators, the recursion relation x(n+1) := (a * x(n) + c) mod m is used. In this implementation, m=2^64 and the multiplier a, which is given as template parameter is different for the three generators . The prime additive constant c is chosen depending on the stream number, thus giving independent sequences for each stream.
 
-The WELL generators provided by two instantiations [`well512a`](../../random/reference) and [`well1024a`](../../random/reference) of the class template `alps::random::parallel::well` model a parallel uniform pseude random number generator, whose algorithm is described in [Improved Long-Period Generators Based on Linear Recurrences Modulo 2, F. Panneton, P. L'Ecuyer and M. Matsumoto, submitted to ACM TOMS](https://doi.org/10.1145/1132973.1132974). The parallel seeding is based on stochastic cycle division: \* The single seed method calls a pseudo-random number generator (default: `boost::mt19937`), which provides the random seeds for `total_streams` WELL generators. \* In the iterator method the state vector of all `total_streams` WELL generators is filled from a buffer.
+The WELL generators provided by two instantiations [`well512a`](../../random/reference) and [`well1024a`](../../random/reference) of the class template `alps::random::parallel::well` model a parallel uniform pseude random number generator, whose algorithm is described in [Improved Long-Period Generators Based on Linear Recurrences Modulo 2, F. Panneton, P. L'Ecuyer and M. Matsumoto, submitted to ACM TOMS](https://doi.org/10.1145/1132973.1132974). The parallel seeding is based on stochastic cycle division: \* The single seed method calls a pseudo-random number generator (default: `alps::lcg64a`), which provides the random seeds for `total_streams` WELL generators. \* In the iterator method the state vector of all `total_streams` WELL generators is filled from a buffer.
 
 ## Wrappers to the SPRNG parallel random number library
 
@@ -240,16 +240,6 @@ The class members and their semantics are the same as those defined in the paral
 
 The SPRNG wrappers are a header-only library but executables will need to be linked with the SPRNG library, which can be downloaded in source form from the [SPRNG web page](https://web.archive.org/web/20260213000904/http://sprng.org/).
 
-The path to the SPRNG library needs to be specified by either a statement
+ALPS is built with CMake and does not build SPRNG or search for it; only the wrapper headers in `alps/random/sprng/` are installed. To use them, build SPRNG yourself and add its include directory and library to your own project's build (for example with `target_include_directories` and `target_link_libraries` in CMake).
 
-```
-using sprng : path-to-sprng-library ;
-```
-    
-in the `user-config.jam` file or by setting the environment variable `SPRNG_ROOT`. The path can point either to a compiled library or alternatively to the source distribution. In the latter case the SPRNG library is built from source when needed.
-
-The PMLCG generator additionally needs the [GMP](https://gmplib.org/) library. To use this generator the GMP library needs to be installed, and its path specified as the optional second argument to
-
-```
-using sprng : path-to-sprng-library : path-to-gmp-library ;
-```
+The PMLCG generator additionally needs the [GMP](https://gmplib.org/) library, which then also has to be linked.

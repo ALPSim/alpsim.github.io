@@ -10,7 +10,7 @@ weight: 2
 
 CMake is a cross-platform build-configuration tool. Rather than writing a Makefile by hand — which quickly becomes a tangle of platform-specific compiler and linker flags — you describe *what* to build in a short, portable file called **CMakeLists.txt**, and CMake generates the actual build files for your platform (a Makefile on Linux/macOS, a Visual Studio project on Windows, and so on). You then compile with `cmake` followed by `make`.
 
-ALPS itself is built with CMake, and it ships a set of CMake configuration files that describe how to find and link against it. Using CMake for your own program lets you reuse that infrastructure directly, instead of working out the correct compiler and linker flags yourself. ALPS requires **CMake 3.18 or later** — see the [installation guide](https://alps.comp-phys.org/install/) if you need to install or upgrade it.
+ALPS itself is built with CMake, and it ships a set of CMake configuration files that describe how to find and link against it. Using CMake for your own program lets you reuse that infrastructure directly, instead of working out the correct compiler and linker flags yourself. ALPS requires **CMake 3.22 or later** — see the [installation guide](https://alps.comp-phys.org/install/) if you need to install or upgrade it.
 
 This page walks through the `CMakeLists.txt` used in [Integration-00](../alpsize00) line by line. If you just want to copy a working example and move on, see the code block below; if you want to understand what each line does, read on.
 
@@ -19,7 +19,7 @@ This page walks through the `CMakeLists.txt` used in [Integration-00](../alpsize
 `CMakeLists.txt` consists of several parts: a header, importing the ALPS environment, a description of the targets to build, and (optionally) test definitions. Here is the complete file used in Step 1 of [Integration-00](../alpsize00); a full set of source files is available in the [ALPS repository](https://github.com/ALPSim/ALPS):
 
 ```cmake
-cmake_minimum_required(VERSION 3.18 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.22 FATAL_ERROR)
 project(alpsize NONE)
 
 # find ALPS Library

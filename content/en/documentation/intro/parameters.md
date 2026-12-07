@@ -27,9 +27,9 @@ ALPS quantum lattice models can be specified using the following parameters (see
 | **Parameter** | **Default** | **Meaning** |
 | :------------ | :---------- | :---------- |
 | MODEL_LIBRARY | models.xml | path to a file containing model descriptions |
-| MODEL | | name of the model (for example "spin" or "boson") |
+| MODEL | | name of the model (for example "spin" or "boson Hubbard") |
 
-The model description can also require further parameters (e.g. S=1/2 or S=1, h=0.5 for spin models, t=1.5 or mu=0.5 for boson models) as specified in the model description file.
+The model description can also require further parameters (e.g. local_S=1/2 or local_S=1, h=0.5 for spin models, t=1.5 or mu=0.5 for boson models) as specified in the model description file.
 
 Parameter values can also be expressions in other parameters. On an inhomogeneous lattice they can depend on the position of each site or bond, for example `mu="mu_left - slope*x"` for a tilted chemical potential, or be random; see [Position-Dependent Couplings](../modeldef/inhomogeneous).
 
@@ -62,7 +62,7 @@ These parameters are specific to the [sparsediag](../../methods/ed/sparsediag) a
 | N_total, Sz_total, ... | | fixes the corresponding quantum number to a specific value, provided a `<CONSTRAINT>` for it is defined in the model (see [Lattice Basis](../modeldef/latticebasis)). Such a constraint is applied only when the parameter is given a value and the quantum number is also listed in CONSERVED_QUANTUMNUMBERS. |
 | TRANSLATION_SYMMETRY | true | fulldiag and sparsediag exploit translational symmetry and classify eigenstates by their momentum quantum numbers when possible. This symmetry reduction can be switched off with TRANSLATION_SYMMETRY=false. |
 | TOTAL_MOMENTUM | | fixes the value of the total momentum. Further explanations can be found below. |
-| MEASURE_ENERGY | false | fulldiag and sparsediag do not store any information on eigenstates by default unless measurements are explicitly specified. The energy can always be computed for any eigenstate, however; set MEASURE_ENERGY=true to include it in the output even when no other measurements are requested. |
+| MEASURE_ENERGY | true | fulldiag and sparsediag store the energy of each eigenstate by default, even when no other measurements are requested; set MEASURE_ENERGY=false to omit it. |
 
 **Note:** Instead of true and false, you can also specify 1 and 0, respectively.
 

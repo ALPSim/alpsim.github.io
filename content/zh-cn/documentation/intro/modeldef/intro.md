@@ -16,14 +16,14 @@ weight: 1
 
 ## 默认模型库文件
 
-模型库文件定义了问题的希尔伯特空间和哈密顿量。默认的模型库位于 `$ALPSPATH/lib/xml/models.xml`，其中包含许多常用模型：
+模型库文件定义了问题的希尔伯特空间和哈密顿量。默认的模型库是文件 `models.xml`，位于已安装的 `pyalps` 包（pip）的 `xml/` 目录中，或源码安装的 `lib/xml/` 中，其中包含许多常用模型：
 
 | **模型名称** | **可用参数列表** | **备注** |
 | :------------- | :-------------------------------- | :--------- |
 | spin（自旋） | J Jz Jxy J0 Jz0 Jxy0 J1 Jz1 Jxy1 h Gamma D K K0 K1 | 各向异性（XXZ）交换耦合，可选带有外场、单离子各向异性和双二次项 |
 | boson Hubbard（玻色子 Hubbard） | mu t V U t0 t1 V0 V1 | |
-| hardcore boson（硬核玻色子） | 同上 | 格点占据数被限制为 0 或 1 的玻色子 Hubbard 模型，等价于 `U → ∞` 的极限 |
-| fermion Hubbard（费米子 Hubbard） | 同上 | 有自旋的费米子；`U` 耦合同一格点上相反自旋的占据数 |
+| hardcore boson（硬核玻色子） | mu t V t0 t1 V0 V1 | 格点占据数被限制为 0 或 1 的玻色子 Hubbard 模型，等价于 `U → ∞` 的极限 |
+| fermion Hubbard（费米子 Hubbard） | mu t V U t0 t1 V0 V1 | 有自旋的费米子；`U` 耦合同一格点上相反自旋的占据数 |
 | spinless fermions（无自旋费米子） | mu t V t0 t1 V0 V1 | 没有 `U`，因为两个无自旋费米子不能占据同一格点 |
 | Kondo lattice（Kondo 晶格） | mu t J | 巡游电子（`mu`、`t`）与局域自旋通过交换耦合（`J`）相互作用 |
 | t-J | mu t J V t0 t1 t2 V0 V1 V2 J0 J1 J2 | Hubbard 模型在大 `U` 极限下的有效低能模型 |

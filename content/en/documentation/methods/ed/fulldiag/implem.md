@@ -9,7 +9,7 @@ weight: 3
 
 The `fulldiag` package uses LAPACK library for a complete diagonalization of the Hamiltonian. Hence, it can be used for computing thermodynamic properties of any model that can be defined using the ALPS libraries. The main limitation is one of size, i.e., memory and CPU time may become unacceptable at sizes where other, more specialized applications still work well.
 
-Release 1.3 allows the computation of magnetic or charge properties properties for models with a coupling to a conserved quantity of the form $-hS_z$ or $-\mu N$, i.e., a SITETERM $-h S_z(i)$ or $-\mu n(i)$. In fact, adaptation to other situations with a coupling to a conserved quantity should be relatively straightforward by changing a few lines in the source file fulldiag.h (this is just not supported at the moment, since it requires the modification of at least 5 strings by the user). If the conserved quantity is not present, two quantities less will be evaluated (see below).
+`fulldiag` allows the computation of magnetic or charge properties properties for models with a coupling to a conserved quantity of the form $-hS_z$ or $-\mu N$, i.e., a SITETERM $-h S_z(i)$ or $-\mu n(i)$. In fact, adaptation to other situations with a coupling to a conserved quantity should be relatively straightforward by changing a few lines in the source file fulldiag.h (this is just not supported at the moment, since it requires the modification of at least 5 strings by the user). If the conserved quantity is not present, two quantities less will be evaluated (see below).
 
 **Warning:** Incorrect results may be obtained if the supposed conserved quantity does actually not commute with the Hamiltonian. Incorrect results will also in general be obtained if the coefficients are not of the above form, and the magnetic field $h$ or chemical potential $\mu$ are changed by `fulldiag_evaluate`.
 
@@ -61,11 +61,11 @@ Two optional ranges for temperature (T_MIN, T_MAX, DELTA_T) and magnetic field (
 - Energy [Density]
 - Free Energy [Density]
 - Entropy [Density]
-- Specific Heat [Density]
-- Magnetization [Density] (if MEASURE_MAGNETIC_PROPERTIES=1, and without couple mu)
-- Uniform Susceptibility [Density] (if MEASURE_MAGNETIC_PROPERTIES=1, and without couple mu)
-- Particle number [Density] (if MEASURE_CHARGE_PROPERTIES=1, and with couple mu)
-- Compressibility [Density] (if MEASURE_CHARGE_PROPERTIES=1, and with couple mu)
+- Specific Heat [per Site]
+- Magnetization [per Site] (if MEASURE_MAGNETIC_PROPERTIES=1, and without couple mu)
+- Uniform Susceptibility [per Site] (if MEASURE_MAGNETIC_PROPERTIES=1, and without couple mu)
+- Particle number [per Site] (if MEASURE_CHARGE_PROPERTIES=1, and with couple mu)
+- Compressibility [per Site] (if MEASURE_CHARGE_PROPERTIES=1, and with couple mu)
 
 Note that quantities are output as densities, i.e., normalized to the number of sites if the parameter DENSITIES=1, while output is for the total system if DENSITIES=0. By default, plots are produced with temperature on the $x$-axis. Use the argument --versus h (--versus mu) in order to obtain plots with magnetic field (chemical potential) on the $x$-axis
 

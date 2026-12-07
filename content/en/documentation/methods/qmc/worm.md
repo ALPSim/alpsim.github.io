@@ -34,7 +34,8 @@ In addition, specific simulations parameters can be assigned (use only if you se
 | RESTRICT_MEASUREMENTS[N] | | if defined this restricts measurements to configurations where the quantum number N (particle number) has the value given as this parameter. Note that the simulation will still be performed in the grand canonical ensemble and the chemical potential needs to be tuned to the right range, to actually sample configurations with the desired particle number. |
 | RESTRICT_MEASUREMENTS[Sz] | | if defined this restricts measurements to configurations where the quantum number Sz (magnetization) has the value given as this parameter. Note that the simulation will still be performed in the grand canonical ensemble and the magnetic field needs to be tuned to the right range, to actually sample configurations with the desired magnetization. |
 | WORMS_PER_KINK | 1 | determines how often a worm should visit a kink on average per sweep. |
-| MEASURE_GREEN | false | flag that indicates whether the Green's function should be measured. Don't use - this is untested! |
+| MEASURE[Green Function] | false | flag that indicates whether the Green's function should be measured. Don't use - this is untested! (Rejected with an error by the worm application on the current ALPS master.) |
+| NONLOCAL | true | set to 0 (false) to speed up the code for local interactions. |
 
 ## Compile time parameters
 
@@ -42,7 +43,6 @@ Furthermore, at compile time you can define the following variables in the file 
 
 | **Parameter** | **Meaning** |
 | :------------ | :---------- |
-| NONLOCAL | undefine to speed up the code for local interactions. |
 | USE_VECTOR | define to use a `std::vector` instead of a `std::list` as data structure. |
 | USE_SET | define to use a `std::set` instead of a `std::list` as data structure. |
 
@@ -57,7 +57,7 @@ The following observables are measured by the worm code application:
 | Density | particle number (for bosonic models) |
 | Density^2 | square of the particle number (for bosonic models) |
 | Stiffness | stiffness of the system (for bosonic models) |
-| Green's function | Green's function (works only for local interactions) |
+| Green's Function | Green's function, measured only if `MEASURE[Green Function]` is set (works only for local interactions) |
 
 ## Contributors
 

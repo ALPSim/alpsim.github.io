@@ -41,7 +41,7 @@ weight: 1
 
 ### 晶格（图）的完整存档
 
-晶格（图）的完整存档可以在 XML 文件 `$ALPSPATH/lib/xml/lattices.xml` 中找到。
+晶格（图）的完整存档可以在 XML 文件 `lattices.xml` 中找到，该文件位于已安装的 `pyalps` 包（pip）的 `xml/` 目录中，或源码安装的 `lib/xml/` 中。
 
 ---
 

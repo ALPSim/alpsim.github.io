@@ -33,7 +33,7 @@ ALPS の HDF5 結果ファイルから ALPS の測定結果を読み込みます
 - 戻り値：
   DataSet オブジェクトのリストのリスト – 読み込まれた測定結果。外側のリストの各要素は、入力として指定した各ファイル名に対応します。内側のリストの各要素は、それぞれ異なる観測量に対応します。DataSet オブジェクトの y 値は測定値であり、x 値は（省略可能ですが）配列値の測定のラベル（インデックス）です
 
-`pyalps.loadBinningAnalysis(files, what=None, verbose=False)`
+`pyalps.loadBinningAnalysis(files, what=None, verbose=False, respath='/simulation/results')`
 ALPS の HDF5 結果ファイルから MC のビニング解析を読み込みます
 
 - この関数は、MC のビニング解析の結果を ALPS の HDF5 結果ファイルから読み込みます

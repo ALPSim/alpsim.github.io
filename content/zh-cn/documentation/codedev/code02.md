@@ -12,7 +12,7 @@ weight: 3
 
 你的任务同样是完成 `step()` 和 `measure()` 方法：`step()` 应从晶格中随机选取一个自旋，并以 Metropolis 概率 $p_{accept} = min(1,e^{-\beta \Delta E})$ 将其翻转，其中 $\Delta E$ 是该自旋翻转所引起的能量变化。`measure()` 计算自旋构型的能量和磁化强度，并将该样本添加到观测量对象中。
 
-将所有省略号替换为代码后，你可以使用这个 `Makefile` 编译模拟：将 `Makefile` 保存到与 `.cpp` 文件相同的目录中，编辑第二行使其指向你的 ALPS 安装路径（如果你尚未设置环境变量 ALPS_ROOT），然后输入 `make`。这将生成一个可执行文件 `ising`。运行它，你将看到对 $\beta = 1/k_B T$ 不同取值的扫描。
+将所有省略号替换为代码后，你可以使用这个 `Makefile` 编译模拟：将 `Makefile` 保存到与 `.cpp` 文件相同的目录中，编辑 `ALPS_ROOT?=` 这一行使其指向你的 ALPS 安装路径（如果你尚未设置环境变量 ALPS_ROOT），然后输入 `make`。这将生成一个可执行文件 `ising`。运行它，你将看到对 $\beta = 1/k_B T$ 不同取值的扫描。
 
 你可以以完全相同的方式复用上一个教程中计算 Binder 累积量的 python 脚本：
 

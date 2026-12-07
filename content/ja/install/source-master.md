@@ -25,7 +25,7 @@ ALPSへの貢献や、リリース前の修正を試す場合などが該当し�
 | | リリース v3.0.0（[ソースインストール](../source)） | `master` |
 |---|---|---|
 | Boost | CMakeがBoost 1.87を自動でダウンロード・ビルド（オフラインでは`Boost_SRC_DIR`）。Boostを自分でインストールしない | **Boost 1.76以上をパッケージマネージャーで自分でインストール**。必要なのはヘッダーとCMakeパッケージファイルのみ。`Boost_SRC_DIR`は無視される |
-| 追加のコンパイラフラグ | `-DBOOST_NO_AUTO_PTR -DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF` | 不要 |
+| 追加のコンパイラフラグ | 不要（リリース版のCMakeが`-DBOOST_NO_AUTO_PTR -DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF`を自動で追加） | 不要 |
 | CMake | 3.22以上 | 3.27以上 |
 | Eigen | 不要 | Eigen 3.3以上（アプリケーションのMaxEntに必要） |
 | MPI | デフォルトで有効（見つかれば使用） | デフォルトで無効。`-DALPS_ENABLE_MPI=ON`で有効化 |

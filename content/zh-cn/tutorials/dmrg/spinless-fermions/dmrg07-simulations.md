@@ -39,7 +39,7 @@ $$
 ### 在玻色子基下运行费米子
 
 {{< callout type="info" >}}
-在开链上，所有 Jordan–Wigner 弦在最近邻项中相互抵消，因此费米子 $t$–$V$ 链、XXZ 自旋链和**硬核玻色子** $t$–$V$ 链在粒子数 $N$ 的每个扇区中都具有*完全相同*的能谱。ALPS 模型库定义的 `hardcore boson` 与 `spinless fermions` 具有完全相同的参数（`t`、`V`、`mu#`）和相同的守恒量子数 `N`。我们使用 `MODEL="hardcore boson"` 运行模拟：经典的 `dmrg` 应用程序不能可靠地处理 `MODEL="spinless fermions"` 的费米子符号记账（扫描无法变分收敛），而 Jordan–Wigner 等价性保证了在玻色子基下工作不会损失任何一般性。诸如 `sparsediag` 之类的精确对角化应用程序可以直接处理 `MODEL="spinless fermions"`，可用于在小链上验证这一等价性（见文末的思考题）。
+在开链上，所有 Jordan–Wigner 弦在最近邻项中相互抵消，因此费米子 $t$–$V$ 链、XXZ 自旋链和**硬核玻色子** $t$–$V$ 链在粒子数 $N$ 的每个扇区中都具有*完全相同*的能谱。ALPS 模型库定义的 `hardcore boson` 与 `spinless fermions` 具有完全相同的参数（`t`、`V`、`mu#`）和相同的守恒量子数 `N`。我们使用 `MODEL="hardcore boson"` 运行模拟。这是出于方便而非必要：在开链上，`dmrg` 对 `MODEL="spinless fermions"` 给出的能量在机器精度内相同，而 Jordan–Wigner 等价性保证了在玻色子基下工作不会损失任何一般性。诸如 `sparsediag` 之类的精确对角化应用程序可以直接处理 `MODEL="spinless fermions"`，可用于在小链上验证这一等价性（见文末的思考题）。
 {{< /callout >}}
 
 ## 方法选择

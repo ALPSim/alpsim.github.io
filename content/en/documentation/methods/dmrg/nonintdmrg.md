@@ -5,6 +5,10 @@ math: true
 weight: 10
 ---
 
+{{< callout type="warning" >}}
+The `simple_dmrg` program described on this page is not part of ALPS 3.0.0 (neither the source nor the `pyalps` package contains it), and its parameters `OUTPUT_LEVEL`, `WAVEFUNCTION_FILE` and `PRECISION` are not used by any ALPS application. For DMRG calculations use the [`dmrg`](../dmrg) application.
+{{< /callout >}}
+
 ## ALPS application: noninteracting DMRG
 
 The noninteracting DMRG package is one of the applications of the ALPS project. It provides a generic implementation of a simplified DMRG program for noninteracting quantum systems, basing on the example program presented in [^Preschel].

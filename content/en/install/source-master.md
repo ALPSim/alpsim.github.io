@@ -25,7 +25,7 @@ lists what differs from the release.
 | | Release v3.0.0 ([source install](../source)) | `master` |
 |---|---|---|
 | Boost | CMake downloads and builds Boost 1.87 itself (`Boost_SRC_DIR` for offline builds); do not install Boost yourself | **Install Boost ≥ 1.76 yourself** from your package manager. Only its headers and CMake package files are needed. `Boost_SRC_DIR` is ignored |
-| Extra compiler flags | `-DBOOST_NO_AUTO_PTR -DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF` | None |
+| Extra compiler flags | None (the release CMake adds `-DBOOST_NO_AUTO_PTR -DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF` itself) | None |
 | CMake | ≥ 3.22 | ≥ 3.27 |
 | Eigen | Not needed | Eigen ≥ 3.3, needed for the applications (MaxEnt) |
 | MPI | On by default, used when found | Off by default; pass `-DALPS_ENABLE_MPI=ON` |

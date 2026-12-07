@@ -23,9 +23,9 @@ QWL 方法的当前实现基于对原始方案的一种扩展，即 C. Zhou 和 
 | **名称** | **默认值** | **描述** |
 | :------- | :---------- | :-------------- |
 | CUTOFF | 500 | 模拟过程中保留的最大展开阶数 |
-| T_MIN | 0.1 | `qwl_evaluate` 计算观测量的最低温度（会被其命令行选项 \[-T_MIN ...\] 覆盖） |
-| T_MAX | 10 | `qwl_evaluate` 计算观测量的最高温度（会被其命令行选项 \[-T_MAX ...\] 覆盖） |
-| DELTA_T | 0.1 | `qwl_evaluate` 使用的温度步长（会被其命令行选项 \[-DELTA_T ...\] 覆盖） |
+| T_MIN | 0.1 | `qwl_evaluate` 计算观测量的最低温度（会被其命令行选项 \[--T_MIN ...\] 覆盖） |
+| T_MAX | 10 | `qwl_evaluate` 计算观测量的最高温度（会被其命令行选项 \[--T_MAX ...\] 覆盖） |
+| DELTA_T | 0.1 | `qwl_evaluate` 使用的温度步长（会被其命令行选项 \[--DELTA_T ...\] 覆盖） |
 | MEASURE_MAGNETIC_PROPERTIES | 1 | 开启（1）或关闭（0）对均匀磁性性质以及（若 LATTICE 为二分晶格）交错磁性性质（见下文）的测量 |
 
 ### 专家参数
@@ -49,7 +49,7 @@ QWL 方法的当前实现基于对原始方案的一种扩展，即 C. Zhou 和 
 `qwl_evaluate` 程序读取一次 qwl 模拟的 XML 输出文件，
 
 ```bash
-qwl_evaluate [-T_MIN ...] [-T_MAX ...] [-DELTA_T ...] prefix.out.xml
+qwl_evaluate [--T_MIN ...] [--T_MAX ...] [--DELTA_T ...] prefix.out.xml
 ```
 
 并为以下物理量随温度的变化生成 XML 绘图文件（`prefix.plot.energy.xml` 等）：

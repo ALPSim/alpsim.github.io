@@ -37,7 +37,7 @@ $$
 ## 准备工作
 
 {{< callout type="info" >}}
-本教程假设您已经安装好 ALPS，并且能够较为熟练地在命令行中编译 C/C++ 代码。如果尚未安装 ALPS，请参阅[安装指南](https://alps.comp-phys.org/install/)。从第 1 步开始，您还需要 CMake 3.18 或更高版本。
+本教程假设您已经安装好 ALPS，并且能够较为熟练地在命令行中编译 C/C++ 代码。如果尚未安装 ALPS，请参阅[安装指南](https://alps.comp-phys.org/install/)。从第 1 步开始，您还需要 CMake 3.22 或更高版本。
 {{< /callout >}}
 
 每一步所需的源文件都随 ALPS 一起发布，是一组独立的示例目录，名称从 `tutorials/alpsize-00-make` 到 `tutorials/alpsize-09-scheduler`，位于 [ALPS 代码仓库](https://github.com/ALPSim/ALPS)中。每个目录都可以独立编译——在运行下面的命令之前，请先 `cd` 进入相应步骤的目录。
@@ -205,7 +205,7 @@ binder = m2 * m2 / m4;
 ```bash
 $ cmake .
 $ make
-$ ./wolff wolff.ip
+$ ./wolff <wolff.ip
 Binder Ratio of Magnetization: 0.959454 +/- 0.000919
 Magnetization: -0.000368834 +/- 0.00213; tau = -0.381
     bin #1   : 32768    entries: error = 0.004371

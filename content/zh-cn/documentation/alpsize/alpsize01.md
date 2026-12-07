@@ -10,7 +10,7 @@ weight: 2
 
 CMake 是一个跨平台的构建配置工具。与其手写 Makefile——那很快就会变成一堆平台相关的编译器和链接器选项——不如用一个简短、可移植的文件 **CMakeLists.txt** 来描述*要构建什么*，由 CMake 为您所在的平台生成实际的构建文件（在 Linux/macOS 上生成 Makefile，在 Windows 上生成 Visual Studio 工程等）。然后您只需依次运行 `cmake` 和 `make` 进行编译。
 
-ALPS 本身就是用 CMake 构建的，并且随附了一套 CMake 配置文件，描述了如何查找并链接到它。为您自己的程序使用 CMake，可以直接复用这套基础设施，而无需自己去摸索正确的编译器和链接器选项。ALPS 要求 **CMake 3.18 或更高版本**——如果您需要安装或升级 CMake，请参阅[安装指南](https://alps.comp-phys.org/install/)。
+ALPS 本身就是用 CMake 构建的，并且随附了一套 CMake 配置文件，描述了如何查找并链接到它。为您自己的程序使用 CMake，可以直接复用这套基础设施，而无需自己去摸索正确的编译器和链接器选项。ALPS 要求 **CMake 3.22 或更高版本**——如果您需要安装或升级 CMake，请参阅[安装指南](https://alps.comp-phys.org/install/)。
 
 本页将逐行讲解 [Integration-00](../alpsize00) 中使用的 `CMakeLists.txt`。如果您只想复制一份可用的示例然后继续往下走，请直接看下面的代码块；如果想理解每一行的作用，请继续阅读。
 
@@ -19,7 +19,7 @@ ALPS 本身就是用 CMake 构建的，并且随附了一套 CMake 配置文件�
 `CMakeLists.txt` 由几个部分组成：头部声明、导入 ALPS 环境、目标（target）依赖描述，以及（可选的）测试定义。以下是 [Integration-00](../alpsize00) 第 1 步中使用的完整文件；完整的源文件可在 [ALPS 仓库](https://github.com/ALPSim/ALPS)中获取：
 
 ```cmake
-cmake_minimum_required(VERSION 3.18 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.22 FATAL_ERROR)
 project(alpsize NONE)
 
 # find ALPS Library

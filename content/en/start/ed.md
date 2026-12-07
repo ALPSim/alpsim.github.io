@@ -72,7 +72,7 @@ Before looking at the code, it is worth understanding why we run two separate di
 
 The Heisenberg Hamiltonian commutes with the total magnetization $S_z^{\text{total}} = \sum_i S_z^i$, meaning total $S_z$ is conserved: $[H, S_z^{\text{total}}] = 0$. The full Hilbert space therefore block-diagonalizes into independent sectors labelled by $S_z^{\text{total}} = -SL, \ldots, SL$. We can diagonalize each block independently.
 
-This is the key to making ED tractable. For $L = 16$, $S = 1$, the full Hilbert space has dimension $3^{16} \approx 43$ million; the $S_z = 0$ sector has dimension roughly $14$ million — smaller, but crucially, ALPS also exploits translational symmetry and parity, reducing the effective dimension by another factor of $2L$. Working in sectors rather than the full space is essential.
+This is the key to making ED tractable. For $L = 16$, $S = 1$, the full Hilbert space has dimension $3^{16} \approx 43$ million; the $S_z = 0$ sector has dimension roughly $14$ million — smaller, but crucially, ALPS also exploits translational symmetry, reducing the effective dimension by roughly another factor of $L$. Working in sectors rather than the full space is essential.
 
 The **singlet ground state** of the antiferromagnet lies in $S_z = 0$. The **lowest triplet excited state** — the first state with total spin 1 — appears as the ground state of the $S_z = 1$ sector. Their energy difference is the triplet gap.
 

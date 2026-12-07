@@ -43,34 +43,46 @@ cascade:
 Γ   4 ---J1--- 3   Γ
 ```
 
-この格子構成には2種類の頂点があり、サイト1と3は "0"、サイト2と4は "1" とラベル付けされています。各量子ビットサイトには強さ Gamma の横磁場が働きます。また2種類のボンドがあり、サイト (1,2)、(2,3)、(3,4)、(4,1) 間のボンドは "0"、サイト (1,3) と (2,4) 間のボンドは "1" とラベル付けされています。ボンドタイプ "0" には相互作用 J1 を、ボンドタイプ "1" には J2 を割り当てます。これらはすべてモデル構成ファイル `models.xml` の中で行われます:
-```
+この格子構成には2種類の頂点があり、サイト1と3は "0"、サイト2と4は "1" とラベル付けされています。各量子ビットサイトには強さ Gamma の横磁場が働きます。また2種類のボンドがあり、サイト (1,2)、(2,3)、(3,4)、(4,1) 間のボンドは "0"、サイト (1,3) と (2,4) 間のボンドは "1" とラベル付けされています。ボンドタイプ "0" には相互作用 J1 を、ボンドタイプ "1" には J2 を割り当てます。これらはすべてモデルライブラリファイル `qbit_models.xml` の中で行われ、このファイルは `MODEL_LIBRARY` パラメータで ALPS に渡します。`qbit operation` は ALPS 組み込みの `models.xml` にはないモデルであり、`MODEL_LIBRARY` ファイルは組み込みライブラリを置き換えるため、このファイルでは `spin` 基底と `Sx` 演算子も定義します。シミュレーションを実行するディレクトリに次の内容を `qbit_models.xml` として保存してください:
+```xml
+<MODELS>
+<SITEBASIS name="spin">
+  <PARAMETER name="local_S" default="1/2"/>
+  <QUANTUMNUMBER name="S" min="local_S" max="local_S"/>
+  <QUANTUMNUMBER name="Sz" min="-S" max="S"/>
+  <OPERATOR name="Splus" matrixelement="sqrt(S*(S+1)-Sz*(Sz+1))">
+    <CHANGE quantumnumber="Sz" change="1"/>
+  </OPERATOR>
+  <OPERATOR name="Sminus" matrixelement="sqrt(S*(S+1)-Sz*(Sz-1))">
+    <CHANGE quantumnumber="Sz" change="-1"/>
+  </OPERATOR>
+  <OPERATOR name="Sz" matrixelement="Sz"/>
+</SITEBASIS>
+
+<BASIS name="spin">
+  <SITEBASIS ref="spin"/>
+</BASIS>
+
+<SITEOPERATOR name="Sx" site="x">
+  1/2*(Splus(x)+Sminus(x))
+</SITEOPERATOR>
+
 <HAMILTONIAN name="qbit operation">
   <PARAMETER name="J1" default="1"/>
   <PARAMETER name="J2" default="0.5"/>
+  <PARAMETER name="Gamma" default="0"/>
   <BASIS ref="spin"/>
   <SITETERM site="i">
     -Gamma*Sx(i)
   </SITETERM>
-  <BONDTERM source="1" target="2">
-    J1*Sz(1)*Sz(2)
+  <BONDTERM type="0" source="i" target="j">
+    J1*Sz(i)*Sz(j)
   </BONDTERM>
-  <BONDTERM source="2" target="3">
-    J1*Sz(2)*Sz(3)
-  </BONDTERM>
-  <BONDTERM source="3" target="4">
-    J1*Sz(3)*Sz(4)
-  </BONDTERM>
-  <BONDTERM source="4" target="1">
-    J1*Sz(4)*Sz(1)
-  </BONDTERM>
-  <BONDTERM source="1" target="3">
-    J2*Sz(1)*Sz(3)
-  </BONDTERM>
-  <BONDTERM source="2" target="4">
-    J2*Sz(2)*Sz(4)
+  <BONDTERM type="1" source="i" target="j">
+    J2*Sz(i)*Sz(j)
   </BONDTERM>
 </HAMILTONIAN>
+</MODELS>
 ```
 以上の設定により、4サイト量子ビットのハミルトニアンは次式で与えられます
 $$
@@ -84,6 +96,7 @@ $$
 | パラメータ | 意味 | 値 |
 |---|---|---|
 | `GRAPH` | カスタム格子グラフ(上で定義) | `4-site mixed` |
+| `MODEL_LIBRARY` | カスタムハミルトニアンを定義するファイル | `qbit_models.xml` |
 | `MODEL` | カスタムハミルトニアン(上で定義) | `qbit operation` |
 | `local_S` | サイトごとのスピン量子数 | `0.5` |
 | `Gamma` | 横磁場の強さ $\Gamma$ | `0.5` |
@@ -115,6 +128,7 @@ parms = []
 for J2 in [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6]:
     parms.append({
         'GRAPH'      : "4-site mixed",
+        'MODEL_LIBRARY' : "qbit_models.xml",
         'MODEL'      : "qbit operation",
         'local_S'    : 0.5,
         'Gamma'      : 0.5,
@@ -165,21 +179,21 @@ plt.show()
 
 | $J_2$ | $E_0$ |
 |---|---|
-| 0.0 | -1.00000 |
-| 0.2 | -1.01245 |
-| 0.4 | -1.04246 |
-| 0.6 | -1.08341 |
-| 0.8 | -1.13192 |
+| 0.0 | -1.30656 |
+| 0.2 | -1.25158 |
+| 0.4 | -1.20952 |
+| 0.6 | -1.18356 |
+| 0.8 | -1.17577 |
 | 1.0 | -1.18614 |
-| 1.2 | -1.24496 |
-| 1.4 | -1.30764 |
-| 1.6 | -1.37365 |
+| 1.2 | -1.21265 |
+| 1.4 | -1.25237 |
+| 1.6 | -1.30246 |
 
-$J_2=0$ のとき(正方形の辺のボンドのみが有効)、$E_0=-1$ が厳密に成り立ち、これは弱い横磁場を持つ孤立4サイトリングと一致します。$J_2$ が大きくなるにつれて、対角ボンドがさらなる反強磁性フラストレーションを加え、基底状態エネルギーは単調に減少します。
+$J_2=0$ のときは正方形の辺のボンドのみが有効で、横磁場により $E_0$ は古典的なネール状態の値 $-J_1$ より低くなります。ネール配置では対角の組 (1,3) と (2,4) が平行なので、$J_2$ を導入するとフラストレーションが生じて $E_0$ は上昇します。$J_2 > J_1$ では対角の組が反平行な配置が有利になり、$E_0$ は再び下がります。$J_2 \approx 0.8$ 付近の $E_0$ の極大は、$J_2 = J_1$ における古典的な準位交差が横磁場によってなめらかになった名残です。
 
 ### まとめと展望
 
-このカスタムな4サイト混合グラフのハミルトニアンを対角化すると、対角結合 $J_2$ を導入するにつれて基底状態エネルギーが滑らかかつ単調に減少し、このパラメータ範囲では準位交差の兆候は見られないことがわかります。
+このカスタムな4サイト混合グラフのハミルトニアンを対角化すると、対角結合 $J_2$ を導入するにつれて基底状態エネルギーはまず上昇してから減少し、$J_2 \approx 0.8$ 付近の極大は正方形の辺のボンドと対角ボンドの競合を反映していることがわかります。
 
 1. $J_2$ を増加させると、基底状態と第一励起状態の間のギャップはどうなるでしょうか——どこかで閉じるでしょうか?
 2. この `lattices.xml`/`models.xml` の組を、同じ混合グラフの8サイト版をシミュレートするようにどのように拡張しますか?

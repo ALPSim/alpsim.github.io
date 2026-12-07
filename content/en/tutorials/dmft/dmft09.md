@@ -29,8 +29,10 @@ Full annotated parameter files for each solver are given in the corresponding tu
 | :-------- | :------ | :----------------------------- | :----------------------------- | :---------------------------------- |
 | `SOLVER` | impurity solver | `"hybridization"` | `"Interaction Expansion"` | `"hirschfye"` |
 | `N` | imaginary-time discretization | $250$ | $500$ | $16$ (small by construction, see [DMFT-07](../dmft07#method-choice)) |
+| `NMATSUBARA` | number of Matsubara frequencies | $250$ | $500$ | $500$ |
+| `H_INIT` | initial staggered field that seeds the antiferromagnetic solution | $0.03\beta/8$ | $0.05$ | $0.05$ |
 | solver-specific | additional parameters | `N_MEAS`, `N_HISTOGRAM_ORDERS`, `SC_WRITE_DELTA` | `ALPHA`, `HISTOGRAM_MEASUREMENT` | `TOLERANCE` |
-| shared | `U`, `t`, `BETA`, `MU`, `H`, `FLAVORS`, `ANTIFERROMAGNET`, `SYMMETRIZATION`, `NMATSUBARA`, `OMEGA_LOOP`, `SITES`, `SEED` | identical across all three solvers (see Model above) | | |
+| shared | `U`, `t`, `BETA`, `MU`, `H`, `FLAVORS`, `ANTIFERROMAGNET`, `SYMMETRIZATION`, `OMEGA_LOOP`, `SITES`, `SEED` | identical across all three solvers (see Model above) | | |
 
 ### Running the simulations
 

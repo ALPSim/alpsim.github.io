@@ -21,7 +21,7 @@ weight: 3
 
 ### Tools
 
-`pyalps.collectXY(sets, x, y, foreach=, []ignoreProperties=False)`
+`pyalps.collectXY(sets, x, y, foreach=[], ignoreProperties=False)`
   collects specified data from a list of DataSet objects
 
 - this function is used to collect data from a list of DataSet objects, to prepare plots or evaluation. 
@@ -55,7 +55,7 @@ weight: 3
 
 ### Fit wrapper
 
-`pyalps.fit_wrapper.Parameter()`
+`pyalps.fit_wrapper.Parameter(value)`
 
 `pyalps.fit_wrapper.fit(self, function, parameters, y, x=None)`
 

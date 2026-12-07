@@ -4,6 +4,10 @@ math: true
 weight: 10
 ---
 
+{{< callout type="warning" >}}
+このページで説明している `simple_dmrg` プログラムは ALPS 3.0.0 には含まれていません（ソースにも `pyalps` パッケージにもありません）。また、そのパラメータ `OUTPUT_LEVEL`、`WAVEFUNCTION_FILE`、`PRECISION` はどの ALPS アプリケーションでも使われていません。DMRG 計算には [`dmrg`](../dmrg) アプリケーションを使ってください。
+{{< /callout >}}
+
 ## ALPS アプリケーション：相互作用のない DMRG
 
 相互作用のない DMRG パッケージは、ALPS プロジェクトのアプリケーションの一つです。[^Preschel] で示されたサンプルプログラムに基づき、相互作用のない量子系に対する簡略化された DMRG プログラムの汎用的な実装を提供します。

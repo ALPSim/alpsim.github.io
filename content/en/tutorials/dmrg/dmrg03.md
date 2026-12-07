@@ -237,11 +237,12 @@ Regular open chain (5 sites, all spin S=1):
   S=1     S=1     S=1     S=1     S=1
 
 
-Open chain with the two special edges added for the S=1 tutorial (7 sites):
+Open chain with special edges from build_lattice.py 7 (7 sites, the two end
+vertices retyped to S=1/2):
 
       J       J       J       J       J       J
   o-------o-------o-------o-------o-------o-------o
-  0       1       2       3       4       5       6
+  1       2       3       4       5       6       7
   S=1/2   S=1     S=1     S=1     S=1     S=1     S=1/2
 ```
 
@@ -256,7 +257,7 @@ we shall obtain the output:
 ```python
 <LATTICES>
 <GRAPH name = "open chain lattice with special edges" dimension="1" vertices="6" edges="5">
-<VERTEX id="1" type="0"><COORDINATE>0</COORDINATE></VERTEX>
+<VERTEX id="1" type="0"><COORDINATE>1</COORDINATE></VERTEX>
 <VERTEX id="2" type="1"><COORDINATE>2</COORDINATE></VERTEX>
 <VERTEX id="3" type="1"><COORDINATE>3</COORDINATE></VERTEX>
 <VERTEX id="4" type="1"><COORDINATE>4</COORDINATE></VERTEX>
@@ -334,7 +335,7 @@ parms = [ {
 
 Apart from parameter and file name changes, it is the same as the `spin_one_half.py` script explained above.
 
-For this S=1 single run (L=32, MAXSTATES=100, J=1), the ground state energy warms up during the infinite-system growth and settles to its converged value $E_0=-42.6513851\cdot J$ within about 30 iterations. Dividing by the 31 bonds gives the intensive per-bond energy $e_0/J = E_0/(31J)\approx-1.3759$, close to the numerical thermodynamic-limit value $e_0/J=-1.401484039$ quoted in [DMRG-02](../dmrg02), as expected for a finite chain — even with the special edges added to suppress boundary effects. The truncation error shows the same sawtooth convergence pattern as the spin-1/2 case above, bottoming out near machine precision at the end of each half-sweep and rising again as the next half-sweep begins:
+For this S=1 single run (L=32, MAXSTATES=100, J=1), the ground state energy warms up during the infinite-system growth and settles to its converged value $E_0=-42.6513851\cdot J$ within about 30 iterations. Dividing by the 31 bonds gives the intensive per-bond energy $e_0/J = E_0/(31J)\approx-1.3759$, close to the numerical thermodynamic-limit value $e_0/J=-1.401484039$ quoted in [DMRG-02](../dmrg02), as expected for a finite chain — even with the S=1/2 end sites that absorb the edge states. The truncation error shows the same sawtooth convergence pattern as the spin-1/2 case above, bottoming out near machine precision at the end of each half-sweep and rising again as the next half-sweep begins:
 
 ![](/figs/dmrg/spin_one_energy_iteration.png)
 

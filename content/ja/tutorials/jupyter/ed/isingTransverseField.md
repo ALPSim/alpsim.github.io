@@ -15,7 +15,7 @@ cascade:
 ここで扱うモデルは臨界イジング鎖であり、そのハミルトニアンは次のように与えられます
 
 $$
-H=J_{z} \sum_{\langle i,j \rangle} S^i_z S^j_z + \Gamma \sum_i S^i_x
+H=J_{z} \sum_{\langle i,j \rangle} S^i_z S^j_z - \Gamma \sum_i S^i_x
 $$
 
 ここで、最初の和は最近接格子点対について取られます。$\Gamma$ は横磁場と呼ばれ、系は $\Gamma/J=\frac{1}{2}$ で臨界的になります。$\Gamma=0$ の場合、基底状態は $J\gt 0$ では反強磁性、$J \lt 0$ では強磁性になります。この系は厳密に解くことができます（[P. Pfeuty, Annals of Physics 57, 79-90 (1970)](https://doi.org/10.1016/0003-4916(70)90270-8)）。

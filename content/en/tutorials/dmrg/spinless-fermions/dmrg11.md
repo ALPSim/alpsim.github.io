@@ -76,12 +76,12 @@ Both `open chain lattice` and `chain lattice` are built in, so no lattice file i
 
 ## Parameters
 
-As stated above, we use $J = 1$, so $t = J/2$, $V = J$, $\mu = J$. We also elect to use `hardcore boson` form for the reason given in [DMRG-08](../dmrg08):
+As stated above, we use $J = 1$, so $t = J/2$, $V = J$, $\mu = J$. We use the `hardcore boson` form, which is exactly the XXZ chain on both the open chain and the ring; on the ring, `spinless fermions` differs by the Jordan–Wigner sign on the boundary bond (see question 5 of [DMRG-10](../dmrg10)):
 
 | Parameter | Meaning | Value |
 |---|---|---|
 | `LATTICE` | the boundary condition under study | `open chain lattice` / `chain lattice` |
-| `MODEL` | the boson form, established in [DMRG-10](../dmrg10) | `hardcore boson` |
+| `MODEL` | the boson form, equal to the XXZ chain on open and periodic chains | `hardcore boson` |
 | `L` | chain length | 16, 24, 32, 48, 64 |
 | `CONSERVED_QUANTUMNUMBERS` | quantum numbers held fixed | `N` |
 | `N_total` | particle-number sector; $L/2$ is half filling $\Leftrightarrow S^z_{\text{tot}} = 0$ | $L/2$ |

@@ -16,7 +16,7 @@ math: true
 
 ## パッケージのインポート
 
-`pyalps` はシミュレーションフレームワークと解析ツールを提供します。`matplotlib` と `pyalps.plot` は可視化に使用します。
+`pyalps` はシミュレーションフレームワークと解析ツールを提供します。`matplotlib` と `pyalps.plot` は可視化に使用します（`matplotlib` は別途 `pip install matplotlib` でインストールしてください）。
 
 ```python
 import pyalps
@@ -68,7 +68,7 @@ for l in [4, 8, 16]:
 
 ## シミュレーションの実行
 
-`writeInputFiles` はパラメータリストを ALPS が要求する XML 入力形式に変換してディスクに書き込みます。`runApplication` はその後 `spinmc` 実行ファイルを起動します。`Tmin=5` 引数は各実行に少なくとも5秒の CPU 時間を使用するよう指定します。
+`writeInputFiles` はパラメータリストを ALPS が要求する XML 入力形式に変換してディスクに書き込みます。`runApplication` はその後 `spinmc` 実行ファイルを起動します。`Tmin=5` 引数は、実行が終了したかどうかを確認する間隔の最小値（秒）を指定します。
 
 ```python
 input_file = pyalps.writeInputFiles('parm7a', parms)

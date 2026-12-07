@@ -13,9 +13,8 @@ truncation error itself and nothing else.
 
 The model is entered as `hardcore boson`, not `spinless fermions`.  On an open
 chain with nearest-neighbour hopping the two are the same Hamiltonian, because
-the Jordan-Wigner strings cancel between adjacent sites (see DMRG-07).  The
-legacy `dmrg` binary returns energies far below the exact ground state for the
-fermionic model; the boson form it handles correctly.
+the Jordan-Wigner strings cancel between adjacent sites (see DMRG-07), and
+`dmrg` gives the same energies for both to machine precision.
 
 Usage:
     python3 run_free_theory.py [--L 32] [--maxstates 20 50 100 200]

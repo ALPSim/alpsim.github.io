@@ -21,7 +21,7 @@ weight: 3
 
 ### ツール
 
-`pyalps.collectXY(sets, x, y, foreach=, []ignoreProperties=False)`
+`pyalps.collectXY(sets, x, y, foreach=[], ignoreProperties=False)`
   DataSet オブジェクトのリストから指定したデータを収集します
 
 - この関数は、プロットや評価の準備のために、DataSet オブジェクトのリストからデータを収集するのに使います。
@@ -55,7 +55,7 @@ weight: 3
 
 ### フィットのラッパー
 
-`pyalps.fit_wrapper.Parameter()`
+`pyalps.fit_wrapper.Parameter(value)`
 
 `pyalps.fit_wrapper.fit(self, function, parameters, y, x=None)`
 

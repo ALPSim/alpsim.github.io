@@ -270,7 +270,7 @@ h4 {
 
 ### Overview 
 
-The ALPS software suite (Applications and Libraries for Physics Simulations), provides an open source ecosystem of algorithms with applications in condensed matter, quantum computing, quantum information, and related fields. This project supports the scientific community of users by providing a maintainable and sustainable open source infrastructure for ALPS, along with community building efforts.
+The ALPS software suite (Algorithms and Libraries for Physics Simulations), provides an open source ecosystem of algorithms with applications in condensed matter, quantum computing, quantum information, and related fields. This project supports the scientific community of users by providing a maintainable and sustainable open source infrastructure for ALPS, along with community building efforts.
 ALPS is governed by [a self elected council](#alps-community-steering-committee).  ALPS releases will be under the open source MIT License.  To become involved with the development of the project, [email a member of the governing council](#alps-community-steering-committee).
 
 ### Roles and Responsibilities 

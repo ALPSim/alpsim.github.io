@@ -35,10 +35,10 @@ toc: true
 | パラメータ | 意味 | デフォルト |
 |---|---|---|
 | `NUMBER_EIGENVALUES` | 計算する固有状態とエネルギーの数。ギャップを計算する場合は 2 に設定 | 1 |
-| `SWEEPS` | 有限系アルゴリズムの DMRG 掃引数（一回の掃引 = 左から右への半掃引一回 + 右から左への半掃引一回） | — |
+| `SWEEPS` | 有限系アルゴリズムの DMRG 掃引数（一回の掃引 = 左から右への半掃引一回 + 右から左への半掃引一回） | 4 |
 | `NUM_WARMUP_STATES` | DMRG ブロックを成長させるために使用する初期状態の数 | 20 |
 | `STATES` | 各半掃引で保持する DMRG 状態の数。`2*SWEEPS` 個の `STATES` 値、または代わりに単一の `MAXSTATES`/`NUMSTATES` 値を指定 | — |
-| `MAXSTATES` | 保持する DMRG 状態の最大数。基底はこの値に達するまで `STATES/(2*SWEEPS)` のステップで成長 | — |
+| `MAXSTATES` | 保持する DMRG 状態の最大数。基底はこの値に達するまで `MAXSTATES/(2*SWEEPS)` のステップで成長 | — |
 | `NUMSTATES` | すべての掃引で保持する一定の DMRG 状態数 | — |
 | `TRUNCATION_ERROR` | 固定状態数の代わりに使用するシミュレーションの許容誤差。制約なしの許容誤差では基底が制御できないほど成長する可能性があるため、`MAXSTATES`/`NUMSTATES` と組み合わせて使用することが最善 | — |
 | `LANCZOS_TOLERANCE` | Davidson/Lanczos 対角化ステップの許容誤差 | $10^{-7}$ |
