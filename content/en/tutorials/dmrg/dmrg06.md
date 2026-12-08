@@ -83,7 +83,9 @@ MAXSTATES=100
 { Sz_total=0 }
 { Sz_total=1 }
 { Sz_total=2 }
+```
 
+```bash
 parameter2xml spin_one_half
 dmrg --write-xml spin_one_half.in.xml
 ```
@@ -136,8 +138,8 @@ for run in data:
             d.x = np.arange(L)
        
             # sites with increasing distance l symmetric to the chain center
-            site1 = np.array([int(-(l+1)/2.0) for l in range(0,L)]) + L/2
-            site2 = np.array([int(  l   /2.0) for l in range(0,L)]) + L/2
+            site1 = np.array([int(-(l+1)/2.0) for l in range(0,L)]) + L//2
+            site2 = np.array([int(  l   /2.0) for l in range(0,L)]) + L//2
             indices = L*site1 + site2
             d.y = abs(s.y[0][indices])
        
@@ -225,7 +227,9 @@ MEASURE_LOCAL[Local magnetization]=Sz
 MEASURE_CORRELATIONS[Diagonal spin correlations]=Sz
 MEASURE_CORRELATIONS[Offdiagonal spin correlations]="Splus:Sminus"
 MAXSTATES=100
+```
 
+```bash
 parameter2xml spin_one
 dmrg --write-xml spin_one.in.xml
 ```

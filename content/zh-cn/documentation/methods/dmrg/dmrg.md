@@ -15,10 +15,10 @@ DMRG 特别适用于一维体系；如果只关心基态性质和低能本征态
 | **名称** | **说明** |
 | :------- | :-------------- |
 | NUMBER_EIGENVALUES | 要计算的本征态和能量的数目。默认为 1；若要计算能隙，应设为 2。 |
-| SWEEPS | DMRG 扫描次数。每次扫描包括一次从左到右的半扫描和一次从右到左的半扫描。 |
+| SWEEPS | DMRG 扫描次数。每次扫描包括一次从左到右的半扫描和一次从右到左的半扫描。默认值：4。 |
 | NUM_WARMUP_STATES | 用于增长 DMRG 块的初始态数目。若未指定，算法将使用默认值 20。 |
 | STATES | 每次半扫描中保留的 DMRG 态数目。用户应当指定 2\*SWEEPS 个不同的 STATES 值，或者指定一个 MAXSTATES 或 NUMSTATES 值。 |
-| MAXSTATES | 保留的 DMRG 态的最大数目。用户应选择为每次半扫描指定 STATES 值，或者指定一个 MAXSTATES 或 NUMSTATES，由程序据此增长基。程序会自动确定每次扫描使用多少个态，以 STATES/(2\*SWEEPS) 为步长增长，直到达到 MAXSTATES。 |
+| MAXSTATES | 保留的 DMRG 态的最大数目。用户应选择为每次半扫描指定 STATES 值，或者指定一个 MAXSTATES 或 NUMSTATES，由程序据此增长基。程序会自动确定每次扫描使用多少个态，以 MAXSTATES/(2\*SWEEPS) 为步长增长，直到达到 MAXSTATES。 |
 | NUMSTATES | 所有扫描中保留的固定 DMRG 态数目。 |
 | TRUNCATION_ERROR | 用户可以选择设定模拟的容差，而不是态的数目。程序会自动确定需要保留多少个态以满足该容差。需要注意的是，这可能导致基的大小失控增长，进而导致程序崩溃。因此建议同时用 MAXSTATES 或 NUMSTATES 指定态的最大数目作为约束，如前所述。 |
 | LANCZOS_TOLERANCE | 模拟中精确对角化（Davidson/Lanczos）部分的容差。默认值为 10^-7。 |

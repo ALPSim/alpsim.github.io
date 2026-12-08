@@ -57,7 +57,7 @@ $$
 
 ### シミュレーションの実行
 
-パラメータファイルと python スクリプトは、ALPS のインストールディレクトリ内の `tutorials/dmft-06-paramagnet` ディレクトリのサブディレクトリ `hyb` と `int` にあります。以下を実行することでシミュレーションを実行できます（ハイブリダイゼーション展開版の場合）。
+python スクリプト `hyb/tutorial6a.py` と `int/tutorial6b.py` は、ALPS リポジトリの [`tutorials/dmft-06-paramagnet`](https://github.com/ALPSim/ALPS/tree/master/tutorials/dmft-06-paramagnet) ディレクトリにあります（`pyalps` パッケージはチュートリアルをインストールしません）。パラメータファイルは各スクリプトの実行時に生成されます。以下を実行することでシミュレーションを実行できます（ハイブリダイゼーション展開版の場合）。
 
 ```
 python tutorial6a.py
@@ -161,7 +161,7 @@ input_file = pyalps.writeParameterFile('parm_int',parms[0])
 res = pyalps.runDMFT(input_file)
 ```
 
-内部的には、`pyalps.runDMFT` は生成された各パラメータファイルに対して、反復ごとに `dmft` アプリケーションを直接呼び出します。
+内部的には、`pyalps.runDMFT` は生成された各パラメータファイルに対して、それぞれ一度だけ `dmft` アプリケーションを直接呼び出します（DMFT の自己無撞着反復はすべて `dmft` の内部で行われます）。
 
 ```
 /path-to-alps-installation/bin/dmft parm_hyb

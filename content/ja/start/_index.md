@@ -18,8 +18,10 @@ ALPSは相関システムのシミュレーション向けソフトウェアパ�
 `ALPS`を使用する最も簡単な方法は、プリビルド済みのPythonパッケージをインストールすることです：
 
 ```ShellSession
-$ pip install pyalps
+$ pip install pyalps matplotlib
 ```
+
+`matplotlib` は `pyalps` と一緒にはインストールされませんが、入門例ではプロットに使用します。
 
 HPC環境でのビルドなど、より詳細なインストール方法については以下をご覧ください：
 

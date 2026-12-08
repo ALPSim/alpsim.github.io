@@ -27,9 +27,9 @@ ALPS 量子格点模型可以通过以下参数指定（关于模型库本身如
 | **参数** | **默认值** | **含义** |
 | :------------ | :---------- | :---------- |
 | MODEL_LIBRARY | models.xml | 包含模型描述的文件路径 |
-| MODEL | | 模型的名称（例如 "spin" 或 "boson"） |
+| MODEL | | 模型的名称（例如 "spin" 或 "boson Hubbard"） |
 
-模型描述可能还需要模型描述文件中指定的其他参数（例如自旋模型的 S=1/2 或 S=1、h=0.5，玻色子模型的 t=1.5 或 mu=0.5）。
+模型描述可能还需要模型描述文件中指定的其他参数（例如自旋模型的 local_S=1/2 或 local_S=1、h=0.5，玻色子模型的 t=1.5 或 mu=0.5）。
 
 参数的值也可以是包含其他参数的表达式。在非均匀晶格上，参数值可以随每个格点或每条键的位置变化，例如用 `mu="mu_left - slope*x"` 表示倾斜的化学势，也可以是随机的；参见[随位置变化的耦合](../modeldef/inhomogeneous)。
 
@@ -62,7 +62,7 @@ ALPS 量子格点模型可以通过以下参数指定（关于模型库本身如
 | N_total、Sz_total 等 | | 只要模型中为相应量子数定义了 `<CONSTRAINT>`（参见[晶格基](../modeldef/latticebasis)），就可以用这些参数将其固定为某个具体值。只有当该参数被赋值，且相应量子数也出现在 CONSERVED_QUANTUMNUMBERS 中时，这一约束才会生效。 |
 | TRANSLATION_SYMMETRY | true | fulldiag 和 sparsediag 会利用平移对称性，并在可能的情况下按动量量子数对本征态进行分类。可以通过 TRANSLATION_SYMMETRY=false 关闭这种对称性约化。 |
 | TOTAL_MOMENTUM | | 固定总动量的取值。更多说明见下文。 |
-| MEASURE_ENERGY | false | 如果没有显式指定任何测量，fulldiag 和 sparsediag 默认不会存储关于本征态的任何信息；不过任何本征态的能量总是可以计算的——如果希望在未指定其他测量的情况下仍将能量包含在输出中，可以设置 MEASURE_ENERGY=true。 |
+| MEASURE_ENERGY | true | 即使没有指定其他测量，fulldiag 和 sparsediag 默认也会存储每个本征态的能量；如不需要，可设置 MEASURE_ENERGY=false。 |
 
 **注意：** 除了 true 和 false，你也可以分别用 1 和 0 来表示。
 

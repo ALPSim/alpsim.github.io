@@ -104,7 +104,7 @@ plt.legend()
 plt.show()
 ```
 
-在内部，`pyalps.runDMFT` 会针对生成的参数文件，在每次迭代中直接调用 `dmft` 应用程序：
+在内部，`pyalps.runDMFT` 会针对生成的参数文件，各直接调用一次 `dmft` 应用程序（DMFT 自洽迭代全部在 `dmft` 内部完成）：
 
 ```
 /path-to-alps-installation/bin/dmft parm_beta_6.0

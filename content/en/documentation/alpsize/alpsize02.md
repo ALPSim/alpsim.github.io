@@ -17,7 +17,7 @@ The following are required:
 |       |          |
 | :---- | :------- |
 | ALPS  | Built with the `ALPS_BUILD_FORTRAN` CMake option enabled (see [Installation](#installation) below). See the [ALPS installation page](https://alps.comp-phys.org/install/) for general operating environment requirements. |
-| CMake | Version 3.18 or later. Used to compile both ALPS itself and your Fortran client code. |
+| CMake | Version 3.22 or later. Used to compile both ALPS itself and your Fortran client code. |
 | Fortran compiler (GNU/Intel/Fujitsu) | Must be the same compiler used to build ALPS, since Fortran name-mangling and runtime libraries are not compatible across compilers. Refer to each compiler's manual for installation instructions. |
 
 ## Installation

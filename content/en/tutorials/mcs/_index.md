@@ -39,7 +39,7 @@ These tutorials cover susceptibilities of Heisenberg chains and ladders, magneti
 - [MC-02 Calculating magnetic susceptibilities by the classical MC and looper QMC codes](mc02)
 - [MC-03 Calculating magnetization curves by the directed loop QMC code](mc03)
 - [MC-08 Quantum phase transition in a quantum spin model](mc08)
-- [MC-09 Quantum Monte Carlo](qmc)
+- [Quantum Monte Carlo](qmc)
 
 ## Worm QMC (`worm`)
 

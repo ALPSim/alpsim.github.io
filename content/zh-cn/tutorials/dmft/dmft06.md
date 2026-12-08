@@ -57,7 +57,7 @@ $$
 
 ### 运行模拟
 
-参数文件和 python 脚本位于 ALPS 安装目录下 `tutorials/dmft-06-paramagnet` 目录的子目录 `hyb` 和 `int` 中。你可以通过执行以下命令来运行模拟（杂化展开版本）：
+python 脚本 `hyb/tutorial6a.py` 和 `int/tutorial6b.py` 位于 ALPS 代码仓库的 [`tutorials/dmft-06-paramagnet`](https://github.com/ALPSim/ALPS/tree/master/tutorials/dmft-06-paramagnet) 目录中（`pyalps` 软件包不会安装这些教程）；参数文件由各脚本运行时生成。你可以通过执行以下命令来运行模拟（杂化展开版本）：
 
 ```
 python tutorial6a.py
@@ -161,7 +161,7 @@ input_file = pyalps.writeParameterFile('parm_int',parms[0])
 res = pyalps.runDMFT(input_file)
 ```
 
-在内部，`pyalps.runDMFT` 会针对每个生成的参数文件，在每次迭代中直接调用 `dmft` 应用程序：
+在内部，`pyalps.runDMFT` 会针对每个生成的参数文件，各直接调用一次 `dmft` 应用程序（DMFT 自洽迭代全部在 `dmft` 内部完成）：
 
 ```
 /path-to-alps-installation/bin/dmft parm_hyb

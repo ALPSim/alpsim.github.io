@@ -41,7 +41,7 @@ The inhomogeneous lattices (7 and 9) let couplings such as `mu` depend on the po
 
 ### Entire archive of lattices (graphs)
 
-The entire archive of the ALPS lattice library can be found in the XML file `$ALPSPATH/lib/xml/lattices.xml`.
+The entire archive of the ALPS lattice library can be found in the XML file `lattices.xml`, located in the `xml/` directory of the installed `pyalps` package (pip) or in `lib/xml/` of a source installation.
 
 ---
 

@@ -16,7 +16,7 @@ math: true
 
 ## 导入包
 
-`pyalps` 提供模拟框架和分析工具，`matplotlib` 与 `pyalps.plot` 用于可视化。
+`pyalps` 提供模拟框架和分析工具，`matplotlib` 与 `pyalps.plot` 用于可视化（`matplotlib` 需另行安装：`pip install matplotlib`）。
 
 ```python
 import pyalps
@@ -68,7 +68,7 @@ for l in [4, 8, 16]:
 
 ## 运行模拟
 
-`writeInputFiles` 将参数列表转换为 ALPS 所需的 XML 输入格式并写入磁盘，`runApplication` 随后启动 `spinmc` 可执行程序。参数 `Tmin=5` 指定每次运行至少使用 5 秒的 CPU 时间。
+`writeInputFiles` 将参数列表转换为 ALPS 所需的 XML 输入格式并写入磁盘，`runApplication` 随后启动 `spinmc` 可执行程序。参数 `Tmin=5` 设置检查运行是否结束的最小时间间隔（秒）。
 
 ```python
 input_file = pyalps.writeInputFiles('parm7a', parms)

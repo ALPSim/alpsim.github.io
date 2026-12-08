@@ -66,7 +66,7 @@ The 1D transverse field Ising model is exactly solvable ([Pfeuty (1970)](https:/
 | Method | Strengths | Limitations | Applications |
 |---|---|---|---|
 | **ED** — see [sparsediag](../../methods/ed/sparsediag) | Exact results for small systems; captures the full quantum spectrum, including entanglement | Limited to small systems, since the Hilbert space grows as $2^N$ | Finite-size spectra and critical/CFT data; benchmarking other methods |
-| **QMC** — see [Stochastic Series Expansion](../../methods/qmc/sse) | Handles much larger systems; gives access to finite-temperature properties | Requires a QMC code that supports an external field (e.g. `dirloop_sse`, not `looper`); statistical rather than systematic errors | Phase diagrams; finite-temperature properties; large 2D/3D systems |
+| **QMC** — see [Stochastic Series Expansion](../../methods/qmc/sse) | Handles much larger systems; gives access to finite-temperature properties | Requires a QMC code that supports a transverse field (e.g. `loop`; `dirloop_sse` rejects off-diagonal site terms); statistical rather than systematic errors | Phase diagrams; finite-temperature properties; large 2D/3D systems |
 
 Two tutorials work through the critical transverse field Ising chain directly:
 

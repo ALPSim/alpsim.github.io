@@ -39,7 +39,7 @@ The full workflow is documented in [CONTRIBUTING.md](https://github.com/ALPSim/A
 3. **Create a branch** for your change (`fix/`, `feat/`, or `docs/` prefix by convention).
 4. **Make your change**, adding or updating tests as appropriate.
 5. **Open a pull request** against the `master` branch. Fill in the pull request template — in particular, describe how the change was tested and, for simulation code, how results were validated against known reference values.
-6. **Respond to review comments.** Core maintainers will review your PR; acceptance requires either consensus approval or no objections within six weeks.
+6. **Respond to review comments.** Core maintainers will review your PR. Changes that cannot alter results (documentation, tutorials, CI scripts, tests) need green CI and one approval; everything else needs green CI and two approvals, at least one from a core maintainer. A PR with no reviewer activity for six weeks may be merged by a core maintainer if CI is green and no objections were raised.
 
 ## What we look for in a pull request
 

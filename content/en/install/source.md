@@ -67,7 +67,7 @@ pip install numpy scipy # python libraries
 python3 -m pip install numpy scipy
 ```
 
-> **Do not install Boost via `apt`.** ALPS must compile Boost from source instead —
+> **Do not install Boost via `apt`.** ALPS builds Boost from source by default, and that is the recommended route —
 > see [Boost Error Details](#boost-error-details) in Troubleshooting for why, and how to build offline.
 </details>
 
@@ -129,7 +129,7 @@ mpirun --version                       # Open MPI >= 4.1
 > packages are metapackage stubs that contain no working `gcc`/`g++`, and none of them ship
 > `gfortran` — which OpenBLAS needs, since CMake detects LAPACK by compiling a Fortran probe.
 
-> **Do not install `boost-devel`.** ALPS must compile Boost from source instead — if a system
+> **Do not install `boost-devel`.** ALPS builds Boost from source by default, and that is the recommended route — if a system
 > Boost is present CMake will find it and the build fails with `boost::filesystem` /
 > `auto_ptr` errors. See [Boost Error Details](#boost-error-details) in Troubleshooting.
 </details>
@@ -151,7 +151,7 @@ brew install cmake hdf5 \
 pip3 install numpy scipy
 ```
 
-> **Do not install Boost via Homebrew.** ALPS must compile Boost from source instead —
+> **Do not install Boost via Homebrew.** ALPS builds Boost from source by default, and that is the recommended route —
 > see [Boost Error Details](#boost-error-details) in Troubleshooting for why, and how to build offline.
 </details>
 
@@ -173,7 +173,7 @@ pip3 install numpy scipy
 > **Do not install `openmpi-clang20` without checking your compiler.** See
 > [Other Error Details](#other-error-details) in Troubleshooting for how to pick the right OpenMPI variant.
 
-> **Do not install Boost via MacPorts.** ALPS must compile Boost from source instead —
+> **Do not install Boost via MacPorts.** ALPS builds Boost from source by default, and that is the recommended route —
 > see [Boost Error Details](#boost-error-details) in Troubleshooting for why, and how to build offline.
 </details>
 </details>
@@ -283,9 +283,7 @@ In the snippet below, replace `</path/to/install/dir>` with the directory where 
   ```ShellSession
   git clone --branch v3.0.0 https://github.com/alpsim/ALPS alps-src
   cmake -S alps-src -B alps-build                                       \
-         -DCMAKE_INSTALL_PREFIX=</path/to/install/dir>                  \
-         -DCMAKE_CXX_FLAGS="-DBOOST_NO_AUTO_PTR                         \
-         -DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF"
+         -DCMAKE_INSTALL_PREFIX=</path/to/install/dir>
   # ^ Boost (~130 MB) is downloaded here; no output for 1-3 min is normal
   cmake --build alps-build -j$(nproc 2>/dev/null || sysctl -n hw.logicalcpu)
   cmake --build alps-build -t test
@@ -302,9 +300,7 @@ In the snippet below, replace `</path/to/install/dir>` with the directory where 
 > ```ShellSession
 > cmake -S alps-src -B alps-build                                       \
 >        -DCMAKE_INSTALL_PREFIX=</path/to/install/dir>                  \
->        -DBoost_SRC_DIR=</path/to/boost_1_87_0>                        \
->        -DCMAKE_CXX_FLAGS="-DBOOST_NO_AUTO_PTR                         \
->        -DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF"
+>        -DBoost_SRC_DIR=</path/to/boost_1_87_0>
 > ```
 
 
@@ -334,7 +330,7 @@ In the snippet below, replace `</path/to/install/dir>` with the directory where 
 <summary><strong>Boost Error Details</strong></summary>
 
 * **Version Compatibility** <br> Building ALPS' Python bindings against NumPy ≥ 2.0 requires Boost ≥ 1.87 (NumPy 2.0 introduced API changes that only Boost 1.87+ handles). Boost 1.76–1.86 work only with NumPy < 2.0. See the [build notes](#build-notes) for tested compiler/Boost/Python combinations.
-* **Do not install Boost via `apt`, `dnf`, Homebrew, or MacPorts** <br> ALPS must compile Boost from source for two reasons:
+* **Do not install Boost via `apt`, `dnf`, Homebrew, or MacPorts** <br> ALPS builds Boost from source by default, for two reasons (a preinstalled Boost ≥ 1.69 can be used instead by passing `-DALPS_USE_SYSTEM_BOOST=ON`, but you are then responsible for both points below; with NumPy ≥ 2.0 it must be Boost ≥ 1.87):
   1. **Custom compiler flags** — ALPS requires `-DBOOST_NO_AUTO_PTR` and
      `-DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF` for C++17/20 compatibility; package-manager
      Boost builds do not set these, causing link errors.

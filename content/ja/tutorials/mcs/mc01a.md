@@ -100,7 +100,7 @@ convert2xml parm1a.task*.out.run1
 
 `pyalps` パッケージは ALPS のラッパーです。前節で説明したコマンドを、あたかも端末で実行するかのように呼び出すだけのものです。シミュレーションの出力を直接 Python のデータ構造に読み込んで `matplotlib` から利用できるため、作図に関して優れています。また、`pyalps` が生成したデータをきれいに描画するために、一部の matplotlib 関数に対するラッパー `pyalps.plot` も備えています。
 
-Python でシミュレーションを設定して実行するために、<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01-autocorrelations/tutorial1a.py" data-filename="tutorial1a.py" target="_blank" rel="noopener">`tutorial1a.py`</a> という名前のスクリプトを作成します。このスクリプトの最初の部分では、必要なモジュールをインポートし、入力ジョブファイルとタスクファイルを準備します。パラメータファイルを書いて `convert2xml` を使う代わりに、次のように各タスクのパラメータを辞書としてリストに格納します。
+Python でシミュレーションを設定して実行するために、<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/mc-01-autocorrelations/tutorial1a.py" data-filename="tutorial1a.py" target="_blank" rel="noopener">`tutorial1a.py`</a> という名前のスクリプトを作成します。このスクリプトの最初の部分では、必要なモジュールをインポートし、入力ジョブファイルとタスクファイルを準備します。パラメータファイルを書いて `parameter2xml` を使う代わりに、次のように各タスクのパラメータを辞書としてリストに格納します。
 
 ```Python
 import pyalps

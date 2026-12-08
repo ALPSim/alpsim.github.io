@@ -16,7 +16,7 @@ This tutorial simulates that phase transition using ALPS. It is a good first exa
 
 ## Import packages
 
-`pyalps` provides the simulation framework and analysis tools. `matplotlib` and `pyalps.plot` are used for visualization.
+`pyalps` provides the simulation framework and analysis tools. `matplotlib` and `pyalps.plot` are used for visualization (`matplotlib` is a separate install: `pip install matplotlib`).
 
 ```python
 import pyalps
@@ -68,7 +68,7 @@ The temperature grid is coarser far from $T_c$ and finer in the range $1.2$–$2
 
 ## Run the simulation
 
-`writeInputFiles` converts the parameter list into the XML input format that ALPS expects and writes it to disk. `runApplication` then launches the `spinmc` executable. The `Tmin=5` argument tells ALPS to use at least 5 seconds of CPU time per run.
+`writeInputFiles` converts the parameter list into the XML input format that ALPS expects and writes it to disk. `runApplication` then launches the `spinmc` executable. The `Tmin=5` argument sets the minimum time (in seconds) between checks of whether a run has finished.
 
 ```python
 input_file = pyalps.writeInputFiles('parm7a', parms)

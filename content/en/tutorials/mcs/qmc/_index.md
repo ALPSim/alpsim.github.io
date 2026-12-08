@@ -1,6 +1,6 @@
 
 ---
-title: MC-09 Quantum Monte Carlo
+title: Quantum Monte Carlo
 math: true
 toc: true
 weight: 12
@@ -8,7 +8,7 @@ weight: 12
 
 ```
 import numpy as np
-matplotlib inline
+%matplotlib inline
 import matplotlib as mpl
 mpl.rc("savefig", dpi=120)
 import matplotlib.pyplot as plt
@@ -21,7 +21,7 @@ from pyalps.plot import plot
 
 In this first section, we calculate the magnetization curve of the  $S=1/2$  Heisenberg chain:
 $$
-H=\sum_{i}^{L}\vec{S}_i\cdot\vec{S}_{i+1}+h\sum_{i=1}^LS_i^z
+H=\sum_{i}^{L}\vec{S}_i\cdot\vec{S}_{i+1}-h\sum_{i=1}^LS_i^z
 $$
 where we use the periodic boundary conditions, i.e. we identify $\vec{S}_{L+1}=\vec{S}_1$.
 We would like to calculate the magnetization curve in the ground state. However, our choice of method here is a path-integral Quantum Monte Carlo method that operates at finite temperature. We therefore simulate a thermal ensemble and choose a temperature that is sufficiently low compared to the other energy scales of the problem.

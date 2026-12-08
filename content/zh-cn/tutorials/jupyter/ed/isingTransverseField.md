@@ -15,7 +15,7 @@ cascade:
 我们所考虑的模型是临界伊辛链，其哈密顿量为
 
 $$
-H=J_{z} \sum_{\langle i,j \rangle} S^i_z S^j_z + \Gamma \sum_i S^i_x
+H=J_{z} \sum_{\langle i,j \rangle} S^i_z S^j_z - \Gamma \sum_i S^i_x
 $$
 
 这里，第一个求和遍历所有最近邻格点对。$\Gamma$ 被称为横场；当 $\Gamma/J=\frac{1}{2}$ 时系统达到临界点。当 $\Gamma=0$ 时，对于 $J\gt 0$ 基态是反铁磁的，对于 $J \lt 0$ 基态是铁磁的。该系统是可以精确求解的（[P. Pfeuty, Annals of Physics 57, 79-90 (1970)](https://doi.org/10.1016/0003-4916(70)90270-8)）。

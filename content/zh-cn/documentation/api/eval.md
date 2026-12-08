@@ -21,7 +21,7 @@ weight: 3
 
 ### 工具
 
-`pyalps.collectXY(sets, x, y, foreach=, []ignoreProperties=False)`
+`pyalps.collectXY(sets, x, y, foreach=[], ignoreProperties=False)`
   从 DataSet 对象列表中收集指定的数据
 
 - 该函数用于从 DataSet 对象列表中收集数据，以便准备绘图或进行评估。
@@ -55,7 +55,7 @@ weight: 3
 
 ### 拟合封装
 
-`pyalps.fit_wrapper.Parameter()`
+`pyalps.fit_wrapper.Parameter(value)`
 
 `pyalps.fit_wrapper.fit(self, function, parameters, y, x=None)`
 

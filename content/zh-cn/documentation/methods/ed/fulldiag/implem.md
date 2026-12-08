@@ -9,7 +9,7 @@ weight: 3
 
 `fulldiag` 程序包使用 LAPACK 库对哈密顿量进行完全对角化。因此，它可用于计算任何能用 ALPS 库定义的模型的热力学性质。其主要限制在于体系尺寸：在其他更专门的程序仍能良好工作的尺寸下，它所需的内存和 CPU 时间可能已经变得无法接受。
 
-1.3 版允许对具有 $-hS_z$ 或 $-\mu N$ 形式守恒量耦合的模型计算磁性或电荷性质，即 SITETERM 为 $-h S_z(i)$ 或 $-\mu n(i)$。事实上，只需修改源文件 fulldiag.h 中的几行，就可以相对直接地适配到其他与守恒量耦合的情形（只是目前尚不支持，因为这需要用户至少修改 5 个字符串）。如果不存在守恒量，则会少计算两个量（见下文）。
+`fulldiag` 允许对具有 $-hS_z$ 或 $-\mu N$ 形式守恒量耦合的模型计算磁性或电荷性质，即 SITETERM 为 $-h S_z(i)$ 或 $-\mu n(i)$。事实上，只需修改源文件 fulldiag.h 中的几行，就可以相对直接地适配到其他与守恒量耦合的情形（只是目前尚不支持，因为这需要用户至少修改 5 个字符串）。如果不存在守恒量，则会少计算两个量（见下文）。
 
 **警告：** 如果所假定的守恒量实际上并不与哈密顿量对易，可能会得到错误的结果。如果系数不是上述形式，并且通过 `fulldiag_evaluate` 改变了磁场 $h$ 或化学势 $\mu$，一般也会得到错误的结果。
 
@@ -61,11 +61,11 @@ fulldiag_evaluate --couple mu [--T_MIN ...] [--T_MAX ...] [--DELTA_T ...]
 - 能量 [密度]
 - 自由能 [密度]
 - 熵 [密度]
-- 比热 [密度]
-- 磁化强度 [密度]（若 MEASURE_MAGNETIC_PROPERTIES=1，且未使用 couple mu）
-- 均匀磁化率 [密度]（若 MEASURE_MAGNETIC_PROPERTIES=1，且未使用 couple mu）
-- 粒子数 [密度]（若 MEASURE_CHARGE_PROPERTIES=1，且使用 couple mu）
-- 压缩率 [密度]（若 MEASURE_CHARGE_PROPERTIES=1，且使用 couple mu）
+- 比热 [per Site]
+- 磁化强度 [per Site]（若 MEASURE_MAGNETIC_PROPERTIES=1，且未使用 couple mu）
+- 均匀磁化率 [per Site]（若 MEASURE_MAGNETIC_PROPERTIES=1，且未使用 couple mu）
+- 粒子数 [per Site]（若 MEASURE_CHARGE_PROPERTIES=1，且使用 couple mu）
+- 压缩率 [per Site]（若 MEASURE_CHARGE_PROPERTIES=1，且使用 couple mu）
 
 注意，若参数 DENSITIES=1，各个量以密度形式输出，即按格点数归一化；若 DENSITIES=0，则输出整个体系的值。默认情况下，绘图以温度为 $x$ 轴。使用参数 --versus h（--versus mu）可以得到以磁场（化学势）为 $x$ 轴的图
 

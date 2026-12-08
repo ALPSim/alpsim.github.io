@@ -11,7 +11,7 @@ To demonstrate the use of ALPS from Python, we will look at a simple classical M
 
 ## Launching Python
 
-Python only allows an extension to be used with the **exact** version of Python it was compiled against. If you build ALPS from source — as is required, for example, on Linux — you can specify which Python interpreter to use when configuring ALPS. ALPS will then create a script called
+Python only allows an extension to be used with the **exact** version of Python it was compiled against. If you build ALPS from source (instead of installing the prebuilt `pyalps` package with pip), you can specify which Python interpreter to use when configuring ALPS. ALPS will then create a script called
 
 ```bash
 alpspython

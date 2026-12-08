@@ -11,18 +11,18 @@ ALPS のシミュレーションはスケジューラライブラリの上に構
 
 ```xml
 <JOB>
-<OUTPUT file="parm.xml"/>
+<OUTPUT file="parm.out.xml"/>
 <TASK status="new">
 <INPUT file="parm.task1.in.xml"/>
-<OUTPUT file="parm.task1.xml"/>
+<OUTPUT file="parm.task1.out.xml"/>
 </TASK>
 <TASK status="new">
 <INPUT file="parm.task2.in.xml"/>
-<OUTPUT file="parm.task2.xml"/>
+<OUTPUT file="parm.task2.out.xml"/>
 </TASK>
 <TASK status="new">
 <INPUT file="parm.task3.in.xml"/>
-<OUTPUT file="parm.task3.xml"/>
+<OUTPUT file="parm.task3.out.xml"/>
 </TASK> 
 </JOB>
 ```

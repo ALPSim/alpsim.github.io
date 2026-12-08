@@ -14,7 +14,7 @@ weight: 9
 | U | the Hubbard interaction U |
 | BETA | the inverse temperature |
 | MU | the chemical potential |
-| H | the magnetic field in the quantization axis (conventionally $z$) direction (BUT: the solvers do ignore the variable!) |
+| H | the magnetic field in the quantization axis (conventionally $z$) direction (see `H` in the Weiss field parameters below) |
 | SITES | number of impurity sites (for DMFT: 1) |
 | FLAVORS | number of flavors/orbitals of the impurity (commonly 2: spin up/down) |
 | t | in case of Bethe lattice it does provide the hopping (the bandwidth is then $W=4t$, the half-bandwidth is $D=2t$); if the option TWODBS is switched on then it does set the nearest-neighbor hopping on the square or hexagonal lattice |
@@ -44,7 +44,7 @@ weight: 9
 | EPSSQ_i (i=0,1,...,FLAVORS-1) | the second moment of the bandstructure for the flavor i, used for the high-frequency tails of the Fourier transform |
 | DOSFILE | sets the name for the file containing the density of states (expected 2 columns with energy value and corresponding density of states at that energy; equidistant energies required; odd number of rows required due to Simpson integration) |
 | TWODBS | switches on the Hilbert transformation for 2-dimensional systems, currently supported square lattice (with nearest and next-nearest neighbor hoppings) and hexagonal lattice (with nearest neighbor hoppings) \[Note: a different 2-dimensional lattice may be easily added\] |
-| L | optional parameter available in case of TWODBS is on; defines the half of the linear discretization in the integration in the self-consistency (default: 200) |
+| L | optional parameter available in case of TWODBS is on; defines the half of the linear discretization in the integration in the self-consistency (default: 128) |
 | SOLVER | specifies the impurity solver ("Hybridization" or "Interaction Expansion"; the solver "Hirsch-Fye" does suffer from discretization errors and is thus not recommended) |
 
 ### Parameters for the initial/final Weiss field
@@ -55,7 +55,7 @@ weight: 9
 | H_INIT | magnetic field used instead of `H` for the initial G0 (if it is not loaded) and the first iteration, to break the spin symmetry at the start |
 | G0OMEGA_INPUT | name for the text file specifying the Weiss field in Matsubara frequencies $i\omega_n$ (expected 1+FLAVORS columns, and total NMATSUBARA rows, use only with OMEGA_LOOP) |
 | G0TAU_INPUT | name for the text file specifying the Weiss field in imaginary time representation (expected 1+FLAVORS columns, and total $N+1$ rows, only with OMEGA_LOOP switched off) |
-| GOMEGA_input | specifies the name for the text file where the initial G0 in Matsubara representation will be written (by default it is not written, as it is identical with G0_omega_1) |
+| G0OMEGA_input | specifies the name for the text file where the initial G0 in Matsubara representation will be written (by default it is not written, as it is identical with G0_omega_1) |
 | G0TAU_input | name for the text file for the output of the initial G0 in imaginary time (by default it is not written, as it is identical with G0_tau_1) |
 | G0OMEGA_output | name for the output file containing the final Weiss field in Matsubara frequencies (by default G0omega_output)(with OMEGA_LOOP) |
 | G0TAU_output | name for the output file containing the final Weiss field in Matsubara frequencies (by default G0tau_output) (with OMEGA_LOOP off) |
@@ -75,12 +75,8 @@ weight: 9
 | MAX_TIME | sets the maximum time given in seconds spent on the impurity problem solving (basically this sets the duration of a single iteration) |
 | SWEEPS | number of desired sweeps performed during the calculation (recommendation: set it very high, e.g. $10^9$ and the solver will stop on the time limit given by MAX_TIME) |
 | THERMALIZATION | number of sweeps before the Monte Carlo measurements in order to reach configuration close to equilibrium (of the order of 1000) |
-| EPSSQAV | the second moment of the bandstructure (necessary if you have specified your own DOSFILE) |
 | N_HISTOGRAM_ORDERS | setting histogram size (if the hybridization order is larger then it will be not stored in the histogram) (default 50) |
 | N_MEAS | number of Monte Carlo steps between measurements (of the order of 10000) |
-| N_SHIFT | number of shifts of segments in a single Monte Carlo step (apparently unused, so 0) |
-| MEASURE_FOURPOINT | if switched on then the four-point correlators are being measured |
-| N4point | (only used if MEASURE_FOURPOINT is on) description missing so far |
 
 ### Interaction expansion1 impurity solver parameters 
 
@@ -114,7 +110,7 @@ weight: 9
 ## Usage notes
 
 - Remark on bipartite lattices: the ANTIFERROMAGNET option does assume a Neel-like ordering and requires thus a bipartite lattice. Note that on a bipartite lattice the density of states is symmetric (unless you apply a global potential shift).
-- Since revision 6217, if you provide the DOSFILE or if you use TWODBS and if none of the parameters EPS_i, EPSSQ_i, EPSSQAV is set, then the EPS_i will be set to the first moment of the normalized DOS (in case of TWODBS: 0) and the EPSSQ_i and EPSSQAV will be set to the second moment of the normalized DOS using the provided density of states (in case of TWODBS: using the hard-coded values).
+- Since revision 6217, if you provide the DOSFILE or if you use TWODBS and if none of the parameters EPS_i, EPSSQ_i is set, then the EPS_i will be set to the first moment of the normalized DOS (in case of TWODBS: 0) and the EPSSQ_i will be set to the second moment of the normalized DOS using the provided density of states (in case of TWODBS: using the hard-coded values).
 - Since revision 6217 you may use TWODBS="hexagonal" to simulate the 2-dimensional hexagonal lattice (nearest-neighbor hoppings only). If you use TWODBS with other value, square lattice is assumed.
 
 ## Input/output files 
@@ -136,7 +132,7 @@ weight: 9
 
 - G_tau_i (G0_tau_i): contains the (real) Green's function (Weiss field) after the i-th iteration; rows contain the $\tau_n$ followed by the Green's function (Weiss field) for each flavor; thus there are 1+FLAVORS columns in the file 
 - G0tau_output (unless not specified differently by the variable G0TAU_output): contains the n (corresponding to $\tau_n=\frac{n}{N}\beta$) followed by the complex Weiss field for each flavor; thus there is one integer column followed by FLAVORS columns of complex numbers defined by the real and imaginary part in brackets; in total $N+1$ rows
-- G0OMEGA_INPUT: variable specifying the input file with the initial Weiss field in imaginary time representation; does expect the same format as the above output file; thus you may copy it and start a simulation from it
+- G0TAU_INPUT: variable specifying the input file with the initial Weiss field in imaginary time representation; does expect the same format as the above output file; thus you may copy it and start a simulation from it
 
 ### The output files with prefix given by the optional variable CHECKPOINT:
 
@@ -144,10 +140,9 @@ weight: 9
 - CHECKPOINT.xml: contains the input parameters and run information
 - CHECKPOINT.run\*: contains information to rerun the simulation (these are the true checkpoints); for each process
 
-### The output files for the hybridization expansion impurity solver: (text files) 
+### The output files for the interaction expansion impurity solver: (text files) 
 
-- overlap: i-th row contains the $\langle n_\downarrow n_\uparrow\rangle$ in the i-th iteration 
-- matrix_size:
+- matrix_size: i-th row contains the average matrix size (perturbation order) for each flavor in the i-th iteration
 
 
 ## Literature

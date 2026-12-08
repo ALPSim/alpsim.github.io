@@ -96,7 +96,7 @@ for p in parms:
     res = pyalps.runDMFT(input_file)
 ```
 
-使用相同示例参数的论文可参见 [de' Medici, Georges, Biermann (2005)](https://doi.org/10.1103/PhysRevB.72.081103)。与前面的教程一样，`pyalps.runDMFT` 会针对每个生成的参数文件，在每次迭代中直接调用 `dmft` 应用程序：
+使用相同示例参数的论文可参见 [de' Medici, Georges, Biermann (2005)](https://doi.org/10.1103/PhysRevB.72.081103)。与前面的教程一样，`pyalps.runDMFT` 会针对每个生成的参数文件，各直接调用一次 `dmft` 应用程序（DMFT 自洽迭代全部在 `dmft` 内部完成）：
 
 ```
 /path-to-alps-installation/bin/dmft parm_u_1.8_j_0.45

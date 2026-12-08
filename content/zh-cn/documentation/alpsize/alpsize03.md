@@ -279,7 +279,7 @@ integer :: caller(2)
 用户程序与 ALPS 本身一样使用 CMake 构建——关于 ALPS 的 CMake 集成机制的一般说明，请参见 [Integration-01](../alpsize01)。下面是一个 `CMakeLists.txt` 示例，遵循 [Integration-00](../alpsize00) 和 [Integration-02](../alpsize02) 中使用的同一模式，并扩展了 `Fortran` 支持。请将 `myproject`、`main.C`、`myprogram_impl.f90` 替换为您项目的实际名称：
 
 ```cmake
-cmake_minimum_required(VERSION 3.18 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.22 FATAL_ERROR)
 project(myproject NONE)
 
 # find ALPS Library
@@ -702,7 +702,7 @@ target_link_libraries(myprogram ${ALPS_LIBRARIES} ${ALPS_FORTRAN_LIBRARIES})
 按照上文[编辑 CMakeLists.txt](#编辑-cmakeliststxt)中展示的相同模式，更新 `CMakeLists.txt` 以匹配您自己的源文件名——下面这份实际上就是用来构建本教程的真实 `CMakeLists.txt`：
 
 ```cmake
-cmake_minimum_required(VERSION 3.18 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.22)
 project(alpsize NONE)
 
 # find ALPS Library
@@ -712,6 +712,7 @@ include(${ALPS_USE_FILE})
 
 # enable C, C++, and Fortran compilers
 enable_language(C CXX Fortran)
+set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} ${OpenMP_C_FLAGS}")
 
 # rule for generating ising program
 add_executable(ising ising.C ising_impl.f90)

@@ -28,7 +28,7 @@ THERMALIZATION=10000;
 { DISORDERSEED = 82529; mu=delta*2*(random()-0.5); }
 ```
 
-In order to use periodic boundary conditions you have to adjust the boundary type of the inhomogeneous square lattice in the `lattice.xml` file:
+In order to use periodic boundary conditions you have to adjust the boundary type of the inhomogeneous square lattice in the `lattices.xml` file:
 
 ```xml
 <LATTICEGRAPH name = "inhomogeneous square lattice">

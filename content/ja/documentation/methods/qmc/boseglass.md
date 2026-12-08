@@ -28,7 +28,7 @@ THERMALIZATION=10000;
 { DISORDERSEED = 82529; mu=delta*2*(random()-0.5); }
 ```
 
-周期境界条件を使うには、`lattice.xml` ファイル内の inhomogeneous square lattice の境界タイプを調整する必要があります。
+周期境界条件を使うには、`lattices.xml` ファイル内の inhomogeneous square lattice の境界タイプを調整する必要があります。
 
 ```xml
 <LATTICEGRAPH name = "inhomogeneous square lattice">

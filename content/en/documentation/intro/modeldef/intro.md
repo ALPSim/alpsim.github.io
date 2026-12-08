@@ -16,14 +16,14 @@ This page covers the following topics:
 
 ## The default model library file
 
-The model library file defines the Hilbert space and the Hamiltonian of the problem. The default model library is found in `$ALPSPATH/lib/xml/models.xml`, and it contains many of the commonly used models:
+The model library file defines the Hilbert space and the Hamiltonian of the problem. The default model library is the file `models.xml`, found in the `xml/` directory of the installed `pyalps` package (pip) or in `lib/xml/` of a source installation, and it contains many of the commonly used models:
 
 | **model name** | **list of available parameters** | **remark** |
 | :------------- | :-------------------------------- | :--------- |
 | spin | J Jz Jxy J0 Jz0 Jxy0 J1 Jz1 Jxy1 h Gamma D K K0 K1 | anisotropic (XXZ) exchange, optionally with a field, single-ion anisotropy, and biquadratic terms |
 | boson Hubbard | mu t V U t0 t1 V0 V1 | |
-| hardcore boson | same as above | boson Hubbard model with on-site occupation restricted to 0 or 1, equivalent to the `U → ∞` limit |
-| fermion Hubbard | same as above | spinful fermions; `U` couples opposite-spin occupation on the same site |
+| hardcore boson | mu t V t0 t1 V0 V1 | boson Hubbard model with on-site occupation restricted to 0 or 1, equivalent to the `U → ∞` limit |
+| fermion Hubbard | mu t V U t0 t1 V0 V1 | spinful fermions; `U` couples opposite-spin occupation on the same site |
 | spinless fermions | mu t V t0 t1 V0 V1 | no `U`, since two spinless fermions cannot occupy the same site |
 | Kondo lattice | mu t J | conduction electrons (`mu`, `t`) exchange-coupled (`J`) to localized spins |
 | t-J | mu t J V t0 t1 t2 V0 V1 V2 J0 J1 J2 | effective low-energy model for the Hubbard model in the large-`U` limit |

@@ -26,7 +26,7 @@ weight: 5
 | :---- | :----   | :----       |
 | LATTICE_LIBRARY | lattices.xml | 包含晶格描述的文件路径 |
 | LATTICE | | 晶格的名称 |
-| MODEL | | Ising、XY、Heisenberg 或 Potts 之一 |
+| MODEL | | Ising、XY、Heisenberg、O(4) 或 Potts 之一 |
 | q | | Potts 模型中不同状态的数目 |
 | UPDATE | | 更新类型，local 或 cluster 之一 |
 | ERROR_VARIABLE | | 希望 ALPS 监控其误差的观测量的名称（必须与 ERROR_LIMIT 一起使用） |
@@ -63,11 +63,11 @@ spinmc 应用程序会测量以下观测量：
 | Energy | 系统的总能量 |
 | Energy Density | 系统的能量密度（每格点能量） |
 | Specific Heat | 系统的每格点比热 |
-| Magnetization | 磁化强度的 z 分量 |
 | \|Magnetization\| | 磁化强度 z 分量的绝对值 |
 | Magnetization^2 | 磁化强度 z 分量的平方 |
+| Magnetization^4 | 磁化强度 z 分量的四次方 |
 | Magnetization along Field | 磁化强度沿外磁场方向的分量 |
-| Staggered Magnetization | 交错磁化强度的 z 分量（仅适用于二分晶格） |
+| \|Staggered Magnetization\| | 交错磁化强度 z 分量的绝对值（仅适用于二分晶格） |
 | Staggered Magnetization^2 | 交错磁化强度 z 分量的平方（仅适用于二分晶格） |
 | Susceptibility | 均匀磁化率，包含因子 $g^2$ |
 | Cluster size | 以晶格体积的比例表示的平均团簇大小（仅适用于团簇更新） |

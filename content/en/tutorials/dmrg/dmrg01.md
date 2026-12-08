@@ -50,10 +50,10 @@ Besides inputs such as the Hamiltonian and lattice geometry, the DMRG simulation
 | Parameter | Meaning | Default |
 |---|---|---|
 | `NUMBER_EIGENVALUES` | number of eigenstates and energies to calculate; set to 2 to calculate gaps | 1 |
-| `SWEEPS` | number of DMRG sweeps for the finite-size algorithm (one sweep = one left-to-right half-sweep + one right-to-left half-sweep) | — |
+| `SWEEPS` | number of DMRG sweeps for the finite-size algorithm (one sweep = one left-to-right half-sweep + one right-to-left half-sweep) | 4 |
 | `NUM_WARMUP_STATES` | number of initial states used to grow the DMRG blocks | 20 |
 | `STATES` | number of DMRG states kept on each half-sweep; specify either `2*SWEEPS` values of `STATES`, or a single `MAXSTATES`/`NUMSTATES` value instead | — |
-| `MAXSTATES` | maximum number of DMRG states kept; the basis grows in steps of `STATES/(2*SWEEPS)` until reaching this value | — |
+| `MAXSTATES` | maximum number of DMRG states kept; the basis grows in steps of `MAXSTATES/(2*SWEEPS)` until reaching this value | — |
 | `NUMSTATES` | constant number of DMRG states kept for every sweep | — |
 | `TRUNCATION_ERROR` | tolerance for the simulation, used instead of a fixed number of states; best combined with `MAXSTATES`/`NUMSTATES` to bound basis growth, since an unconstrained tolerance can grow the basis uncontrollably | — |
 | `LANCZOS_TOLERANCE` | tolerance for the Davidson/Lanczos diagonalization step | $10^{-7}$ |

@@ -121,7 +121,9 @@ MAXSTATES=40
 { Sz_total=0 }
 { Sz_total=1 }
 { Sz_total=2 }
+```
 
+```bash
 parameter2xml spin_one_half
 dmrg --write-xml spin_one_half.in.xml
 ```

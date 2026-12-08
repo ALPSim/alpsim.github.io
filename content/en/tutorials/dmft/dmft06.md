@@ -57,7 +57,7 @@ The two solvers differ in their discretization and solver-specific settings:
 
 ### Running the simulation
 
-The parameter files and python scripts are located in the subdirectories `hyb` and `int` of the directory `tutorials/dmft-06-paramagnet` in your ALPS install directory. You can run the simulations by executing (for the hybridization expansion version)
+The python scripts `hyb/tutorial6a.py` and `int/tutorial6b.py` are in the directory [`tutorials/dmft-06-paramagnet`](https://github.com/ALPSim/ALPS/tree/master/tutorials/dmft-06-paramagnet) of the ALPS repository (the `pyalps` package does not install the tutorials); each script writes its own parameter file when run. You can run the simulations by executing (for the hybridization expansion version)
 
 ```
 python tutorial6a.py
@@ -161,7 +161,7 @@ input_file = pyalps.writeParameterFile('parm_int',parms[0])
 res = pyalps.runDMFT(input_file)
 ```
 
-Internally, `pyalps.runDMFT` invokes the `dmft` application directly on each generated parameter file, once per iteration:
+Internally, `pyalps.runDMFT` invokes the `dmft` application directly on each generated parameter file, once per parameter file; the DMFT self-consistency iterations all run inside that single `dmft` call:
 
 ```
 /path-to-alps-installation/bin/dmft parm_hyb

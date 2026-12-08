@@ -33,7 +33,7 @@ weight: 2
 - 返回值：
   DataSet 对象的列表的列表 – 加载的测量结果。外层列表的每个元素分别对应输入中指定的各个文件名。内层列表的每个元素分别对应不同的观测量。DataSet 对象的 y 值为测量值，x 值（可选）为数组型测量的标签（索引）
 
-`pyalps.loadBinningAnalysis(files, what=None, verbose=False)`
+`pyalps.loadBinningAnalysis(files, what=None, verbose=False, respath='/simulation/results')`
 从 ALPS HDF5 结果文件中加载 MC 分箱分析结果
 
 - 该函数从 ALPS HDF5 结果文件中加载 MC 分箱分析的结果

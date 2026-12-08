@@ -27,7 +27,7 @@ In addition to the general input parameters of the ALPS scheduler library the sp
 | :---- | :----   | :----       |
 | LATTICE_LIBRARY | lattices.xml | path to a file containing lattice descriptions |
 | LATTICE | | name of the lattice |
-| MODEL | | either Ising, XY, Heisenberg or Potts |
+| MODEL | | either Ising, XY, Heisenberg, O(4) or Potts |
 | q | | the number of different states in a Potts model |
 | UPDATE | | the update type, either local or cluster |
 | ERROR_VARIABLE | | the name of an observable whose error you would like ALPS to monitor (must be used with ERROR_LIMIT) |
@@ -64,11 +64,11 @@ The following observables are measured by the spinmc application:
 | Energy | the total energy of the system |
 | Energy Density | the energy density (energy per site) of the system |
 | Specific Heat | the specific heat per site of the system |
-| Magnetization | the z-component of the magnetization |
 | \|Magnetization\| | absolute value of the z-component of the magnetization |
 | Magnetization^2 | square of the z-component of the magnetization |
+| Magnetization^4 | fourth power of the z-component of the magnetization |
 | Magnetization along Field | the component of the magnetization along the external magnetic field |
-| Staggered Magnetization | the z-component of the staggered magnetization (only on bipartite lattices) |
+| \|Staggered Magnetization\| | absolute value of the z-component of the staggered magnetization (only on bipartite lattices) |
 | Staggered Magnetization^2 | square of the z-component of the staggered magnetization (only on bipartite lattices) |
 | Susceptibility | the uniform susceptibility, includes a factor of $g^2$ |
 | Cluster size | the mean cluster size as a fraction of the lattice volume (only for cluster updates) |
