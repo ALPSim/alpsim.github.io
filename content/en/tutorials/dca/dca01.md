@@ -6,9 +6,9 @@ toc: true
 
 ## Continuous-time auxiliary-field QMC for cluster DMFT
 
-Single-site DMFT neglects the momentum dependence of the self-energy. Its cluster extensions, such as the dynamical cluster approximation (DCA), restore short-range spatial correlations by replacing the single impurity with a cluster of $N_c$ sites embedded in a self-consistent bath. They capture physics that single-site DMFT misses, such as momentum-selective pseudogaps, $d$-wave superconductivity and short-range antiferromagnetic correlations. The price is a multi-site impurity problem whose solution is the bottleneck of every cluster calculation. Hybridization-expansion solvers (CT-HYB, [DMFT-02](../../dmft/dmft02)) scale exponentially with the number of cluster sites, so for clusters of four or more sites the method of choice was for a long time the discrete-time Hirsch-Fye algorithm ([DMFT-07](../../dmft/dmft07)), with its $\Delta\tau$ discretization errors.
+Single-site DMFT neglects the momentum dependence of the self-energy. Its cluster extensions, such as the dynamical cluster approximation (DCA), restore short-range spatial correlations by replacing the single impurity with a cluster of $N_c$ sites embedded in a self-consistent bath. They capture physics that single-site DMFT misses, such as momentum-selective pseudogaps, $d$-wave superconductivity and short-range antiferromagnetic correlations. The price is a multi-site impurity problem whose solution is the bottleneck of every cluster calculation. Hybridization-expansion solvers (CT-HYB, [DMFT-02](../../dmft/dmft02)) scale exponentially with the number of cluster sites, so for clusters of four or more sites the interaction expansion is the method of choice.
 
-The continuous-time auxiliary-field algorithm (CT-AUX) of [Gull, Werner, Parcollet and Troyer, EPL **82**, 57003 (2008)](https://doi.org/10.1209/0295-5075/82/57003) combines the weak-coupling expansion of CT-INT ([DMFT-03](../../dmft/dmft03)) with an auxiliary-field decoupling of the interaction in the spirit of Hirsch-Fye, following [Rombouts, Heyde and Jachowicz (1999)](https://doi.org/10.1103/PhysRevLett.82.4155). It has no time discretization error, its cost grows only polynomially with the cluster size, and it works with matrices about half the size of those of a Hirsch-Fye calculation. In this tutorial we use the ALPS programs `dca` (the DCA self-consistency loop) and `ctaux` (the CT-AUX cluster solver), descendants of the code used in that paper, to reproduce three of its results on a $2\times2$ cluster:
+The continuous-time auxiliary-field algorithm (CT-AUX) of [Gull, Werner, Parcollet and Troyer, EPL **82**, 57003 (2008)](https://doi.org/10.1209/0295-5075/82/57003) combines the weak-coupling expansion of CT-INT ([DMFT-03](../../dmft/dmft03)) with an auxiliary-field decoupling of the interaction, following [Rombouts, Heyde and Jachowicz (1999)](https://doi.org/10.1103/PhysRevLett.82.4155). It works in continuous imaginary time, without discretization error, and its cost grows only polynomially with the cluster size and the inverse temperature. In this tutorial we use the ALPS programs `dca` (the DCA self-consistency loop) and `ctaux` (the CT-AUX cluster solver), descendants of the code used in that paper, to reproduce three of its results on a $2\times2$ cluster:
 
 1. the real-space cluster Green's functions of Fig. 2 (upper panel),
 2. the expansion order as a function of inverse temperature (Fig. 3) and of the parameter $K$ (inset of Fig. 1), with the exact relation between them, eq. (22),
@@ -227,7 +227,7 @@ The same file holds the larger Betts clusters (`Betts2D-8A`, `Betts2D-16A`, ...)
 
 ### Method choice
 
-For a four-site cluster with two spins the hybridization expansion has to trace over a $4^4=256$-dimensional local Hilbert space, and its cost grows exponentially with the cluster size. Hirsch-Fye needs $N\gtrsim\beta U N_c$ time slices to keep the Trotter error under control and then an extrapolation $\Delta\tau\to0$. CT-AUX samples the interaction expansion directly in continuous time; the size of its matrices is the expansion order $\langle n\rangle$, which eq. (22) puts at $\beta U N_c(1/2-\langle n_\uparrow n_\downarrow\rangle)$ at half filling and $K=1$: between a quarter and a half of the $\beta U N_c$ time slices of Hirsch-Fye.
+For a four-site cluster with two spins the hybridization expansion has to trace over a $4^4=256$-dimensional local Hilbert space, and its cost grows exponentially with the cluster size. CT-AUX instead samples the interaction expansion directly in continuous time. The size of its matrices is the expansion order $\langle n\rangle$, which eq. (22) puts at $\beta U N_c(1/2-\langle n_\uparrow n_\downarrow\rangle)$ at half filling and $K=1$, so the cost of a sweep grows as $(\beta U N_c)^3$: polynomially in the cluster size and the inverse temperature.
 
 The expansion orders in this tutorial are $15$ (Part 1), up to $145$ (Part 2) and up to $116$ (Part 3). On one core of a recent laptop Part 1 takes about 30 seconds, Part 2 about 45 seconds and Part 3 about 90 seconds. The DCA loop needs only a few iterations at these high temperatures. Parts 2 and 3 measure the expansion order and the sign, which depend only weakly on the details of the bath, so three iterations from the noninteracting starting point suffice: after six iterations the order at $\beta t=10$ is $144.2\pm1.0$, the same as after three.
 
@@ -311,14 +311,13 @@ for i in range(0, len(tau), 20):
 print(f'  density per site: {signed("fig2", "density").mean():.4f}, sign: {result("fig2", "Sign")[0]:.3f}')
 
 # --- Part 2: expansion order versus beta (Fig. 3) and versus K (Fig. 1, inset)
-U, t, nsites = 2.0, 0.25, 4
+U, t = 2.0, 0.25
 print('\nPart 2: expansion order versus beta, U = 2, t = 0.25, MU = -0.3757')
-print('  beta*t   <n> CT-AUX     eq. (22)   Hirsch-Fye N = beta U n_s   sign')
+print('  beta*t   <n> CT-AUX     eq. (22)   sign')
 for b in [4, 8, 16, 24, 32, 40]:
     p = f'fig3/beta{b}'
     o, e = result(p, 'order')
-    print(f'  {b*t:5.1f}   {o:7.2f} +/- {e:4.2f}   {eq22(p, 1, b, U):7.2f}   {b*U*nsites:6.0f}'
-          f'                     {result(p, "Sign")[0]:.3f}')
+    print(f'  {b*t:5.1f}   {o:7.2f} +/- {e:4.2f}   {eq22(p, 1, b, U):7.2f}   {result(p, "Sign")[0]:.3f}')
 print('\n  expansion order versus K at beta = 16')
 print('  K     <n> CT-AUX     eq. (22)')
 for K in [1, 5, 10, 20, 40]:
@@ -354,10 +353,10 @@ a = ax[1]
 betas = np.array([4, 8, 16, 24, 32, 40])
 orders = [result(f'fig3/beta{b}', 'order') for b in betas]
 a.errorbar(betas * t, [o for o, e in orders], [e for o, e in orders], color=blue, lw=2,
-           marker='o', ms=6, label='CT-AUX')
-a.plot(betas * t, betas * U * nsites, color=orange, lw=2, ls='--', marker='s', ms=6,
-       label=r'Hirsch-Fye $N=\beta U n_s$')
-a.set_xlabel(r'$\beta t$'); a.set_ylabel('matrix size / expansion order')
+           marker='o', ms=6, label='CT-AUX, measured')
+a.plot(betas * t, [eq22(f'fig3/beta{b}', 1, b, U) for b in betas], color=aqua, ls='',
+       marker='x', ms=8, mew=2, label='eq. (22)')
+a.set_xlabel(r'$\beta t$'); a.set_ylabel('expansion order'); a.set_ylim(bottom=0)
 a.set_title(r'2$\times$2 DCA, $U=2$, $t=0.25$, $\mu=-0.3757$', fontsize=10)
 a.legend(frameon=False, fontsize=9, loc='lower right')
 ins = a.inset_axes([0.12, 0.55, 0.3, 0.3])
@@ -394,13 +393,13 @@ Part 1: real-space G(tau), U/t = 4, n = 0.9, beta t = 2.5
   density per site: 0.9013, sign: 1.000
 
 Part 2: expansion order versus beta, U = 2, t = 0.25, MU = -0.3757
-  beta*t   <n> CT-AUX     eq. (22)   Hirsch-Fye N = beta U n_s   sign
-    1.0     14.48 +/- 0.28     14.74       32                     1.000
-    2.0     29.02 +/- 0.42     28.95       64                     1.000
-    4.0     56.87 +/- 0.63     59.08      128                     0.980
-    6.0     87.11 +/- 0.69     85.75      192                     0.970
-    8.0    115.46 +/- 0.83    116.40      256                     1.000
-   10.0    144.59 +/- 0.91    143.40      320                     0.990
+  beta*t   <n> CT-AUX     eq. (22)   sign
+    1.0     14.48 +/- 0.28     14.74   1.000
+    2.0     29.02 +/- 0.42     28.95   1.000
+    4.0     56.87 +/- 0.63     59.08   0.980
+    6.0     87.11 +/- 0.69     85.75   0.970
+    8.0    115.46 +/- 0.83    116.40   1.000
+   10.0    144.59 +/- 0.91    143.40   0.990
 
   expansion order versus K at beta = 16
   K     <n> CT-AUX     eq. (22)
@@ -423,18 +422,18 @@ Part 3: average sign, t'/t = 0.9, beta t = 10
 
 Compare with the paper:
 
-- **Fig. 2 (left panel).** The on-site Green's function starts at $G(0)=-(1-n/2)=-0.549$ and ends at $G(\beta)=-n/2=-0.451$. The nearest-neighbor function is antisymmetric, $\pm0.209$ at the two ends, and the next-nearest-neighbor function has a broad maximum near $0.10$. All three curves lie on top of the Hirsch-Fye and weak-coupling results in the upper panel of Fig. 2.
-- **Fig. 3 (middle panel).** The expansion order grows linearly with $\beta$ and reaches $145$ at $\beta t=10$, as in the paper, less than half of the $N=\beta U N_c=320$ time slices of a Hirsch-Fye calculation with $\Delta\tau U=1$. Because both methods cost $\mathcal O(n^3)$, CT-AUX is about ten times faster. The inset shows the linear growth of the order with $K$ (inset of Fig. 1). The crosses are eq. (22), evaluated with the measured densities and double occupancies; they agree with the measured order within error bars. Without frustration the sign stays at $0.97$ or above. These short runs have only 200 measurements per temperature, and within their error bars this agrees with the $\langle\mathrm{sign}\rangle\gtrsim0.99$ the paper reports.
-- **Fig. 5 (right panel).** With $t'/t=0.9$ on both diagonals the plaquette is strongly frustrated, and the sign falls from $1.0$ at $U/t=3$ to $0.25$ at $U/t=7$. The paper finds the same behavior, with signs of about $0.8$, $0.5$ and $0.2$ at $U/t=5,6,7$, and almost the same sign for CT-AUX, Hirsch-Fye and the weak-coupling algorithm. Two differences can explain why the values differ somewhat. The paper calls $t'/t=0.9$ the "almost triangular" case, which suggests a hopping along one diagonal only, whereas `dca` puts $t'$ on both diagonals (the $-4t'\cos k_x\cos k_y$ in $\varepsilon_{\mathbf k}$). And the paper does not state the chemical potential; here $\mu=0$, and the density grows from $0.79$ to $0.97$ with $U$.
+- **Fig. 2 (left panel).** The on-site Green's function starts at $G(0)=-(1-n/2)=-0.549$ and ends at $G(\beta)=-n/2=-0.451$. The nearest-neighbor function is antisymmetric, $\pm0.209$ at the two ends, and the next-nearest-neighbor function has a broad maximum near $0.10$. All three curves lie on top of those in the upper panel of Fig. 2 of the paper.
+- **Fig. 3 (middle panel).** The expansion order grows linearly with $\beta$ and reaches $145$ at $\beta t=10$, as in the paper. Since a sweep costs $\mathcal O(n^3)$, the cost of a sweep grows as $\beta^3$. The crosses are eq. (22), evaluated with the measured densities and double occupancies; they agree with the measured order within error bars, at every temperature and, in the inset, for every $K$ (inset of Fig. 1), where the order grows linearly with $K$. Without frustration the sign stays at $0.97$ or above. These short runs have only 200 measurements per temperature, and within their error bars this agrees with the $\langle\mathrm{sign}\rangle\gtrsim0.99$ the paper reports.
+- **Fig. 5 (right panel).** With $t'/t=0.9$ on both diagonals the plaquette is strongly frustrated, and the sign falls from $1.0$ at $U/t=3$ to $0.25$ at $U/t=7$. The paper finds the same behavior, with signs of about $0.8$, $0.5$ and $0.2$ at $U/t=5,6,7$, and almost the same sign for CT-AUX and the weak-coupling algorithm. Two differences can explain why the values differ somewhat. The paper calls $t'/t=0.9$ the "almost triangular" case, which suggests a hopping along one diagonal only, whereas `dca` puts $t'$ on both diagonals (the $-4t'\cos k_x\cos k_y$ in $\varepsilon_{\mathbf k}$). And the paper does not state the chemical potential; here $\mu=0$, and the density grows from $0.79$ to $0.97$ with $U$.
 
 Because these are Monte Carlo simulations, other seeds and machines give results that differ within the error bars.
 
 ### Summary and outlook
 
-CT-AUX solves the $2\times2$ DCA cluster without time discretization, reproduces the Hirsch-Fye cluster Green's functions of the paper, and does so with matrices less than half as large. Its expansion order is fixed exactly by $K$, the double occupancy and the density through eq. (22). Its sign problem on the frustrated plaquette grows with $U$ just as that of the other QMC methods does.
+CT-AUX solves the $2\times2$ DCA cluster in continuous imaginary time and reproduces the cluster Green's functions of the paper. Its expansion order is fixed exactly by $K$, the double occupancy and the density through eq. (22), and grows linearly with $\beta$. Its sign problem on the frustrated plaquette grows with $U$, as in the weak-coupling expansion.
 
-1. The lower panel of Fig. 2 shows the eight-site cluster `Betts2D-8A` at $\beta=20$, $t=0.25$, $U=2$, $\mu=-0.3757$, where the paper finds an average matrix size of $136$ against $640$ for Hirsch-Fye. Run `parm_fig3` with `--dca.LATTICE=Betts2D-8A --dca.SITES=8 --BETA=20` and a smaller `ctaux.SWEEPS`, and compare the expansion order. How does the run time compare with the four-site cluster at the same $\beta$?
+1. The lower panel of Fig. 2 shows the eight-site cluster `Betts2D-8A` at $\beta=20$, $t=0.25$, $U=2$, $\mu=-0.3757$, where the paper finds an average matrix size of $136$. Run `parm_fig3` with `--dca.LATTICE=Betts2D-8A --dca.SITES=8 --BETA=20` and a smaller `ctaux.SWEEPS`, and compare the expansion order. How does the run time compare with the four-site cluster at the same $\beta$?
 2. Run Part 3 with `sc.ADJUST_MU = true` and `sc.TARGET_DENSITY = 1`. Does the sign at half filling differ from the one at $\mu=0$? How does it change with $\beta$ at fixed $U/t=5$?
 3. The paper notes that a larger $K$ makes auxiliary spins easier to flip but increases the matrix size. Measure the sign and the error bar of the double occupancy at fixed run time for $K=1$ and $K=20$ in the frustrated plaquette at $U/t=6$. Which value of $K$ is more efficient?
-4. Fig. 4 of the paper compares the CT-AUX self-energy of single-site DMFT on the Bethe lattice at $\beta=32$, $U=3$ with Hirsch-Fye and exact diagonalization. `dca` has no Bethe lattice, but [DMFT-06](../../dmft/dmft06) computes the same benchmark with CT-HYB and CT-INT. With the one-site cluster `Betts2D-1A`, `dca` and `ctaux` perform single-site DMFT on the square lattice instead. Compute $\mathrm{Im}\,\Sigma(i\omega_n)$ there from `selfenergy_<n>` and compare its low-frequency behavior with that of the Bethe lattice.
+4. Fig. 4 of the paper compares the CT-AUX self-energy of single-site DMFT on the Bethe lattice at $\beta=32$, $U=3$ with exact diagonalization. `dca` has no Bethe lattice, but [DMFT-06](../../dmft/dmft06) computes the same benchmark with CT-HYB and CT-INT. With the one-site cluster `Betts2D-1A`, `dca` and `ctaux` perform single-site DMFT on the square lattice instead. Compute $\mathrm{Im}\,\Sigma(i\omega_n)$ there from `selfenergy_<n>` and compare its low-frequency behavior with that of the Bethe lattice.
 5. Run Part 1 with `dca.AFM_SELFCONSISTENCY = true` and a seed field `dca.H_INIT = 0.1` at half filling and lower temperature. At which $\beta t$ does the $2\times2$ cluster order antiferromagnetically, and how does that compare with the single-site Néel temperature of [DMFT-09](../../dmft/dmft09)?

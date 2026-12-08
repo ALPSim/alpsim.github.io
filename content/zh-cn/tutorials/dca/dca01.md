@@ -6,9 +6,9 @@ toc: true
 
 ## 用于团簇 DMFT 的连续时间辅助场量子蒙特卡洛
 
-单格点 DMFT 忽略了自能的动量依赖。它的团簇扩展，例如动力学团簇近似（DCA），用嵌入自洽浴中的 $N_c$ 个格点的团簇代替单个杂质，从而恢复短程空间关联。它们能够描述单格点 DMFT 无法描述的物理，例如动量选择性赝能隙、$d$ 波超导和短程反铁磁关联。代价是一个多格点杂质问题，求解它是每个团簇计算的瓶颈。杂化展开求解器（CT-HYB，[DMFT-02](../../dmft/dmft02)）的计算量随团簇格点数指数增长，因此对于四个及以上格点的团簇，长期以来首选的方法是离散时间 Hirsch-Fye 算法（[DMFT-07](../../dmft/dmft07)），但它带有 $\Delta\tau$ 离散化误差。
+单格点 DMFT 忽略了自能的动量依赖。它的团簇扩展，例如动力学团簇近似（DCA），用嵌入自洽浴中的 $N_c$ 个格点的团簇代替单个杂质，从而恢复短程空间关联。它们能够描述单格点 DMFT 无法描述的物理，例如动量选择性赝能隙、$d$ 波超导和短程反铁磁关联。代价是一个多格点杂质问题，求解它是每个团簇计算的瓶颈。杂化展开求解器（CT-HYB，[DMFT-02](../../dmft/dmft02)）的计算量随团簇格点数指数增长，因此对于四个及以上格点的团簇，相互作用展开是首选方法。
 
-[Gull, Werner, Parcollet 和 Troyer, EPL **82**, 57003 (2008)](https://doi.org/10.1209/0295-5075/82/57003) 提出的连续时间辅助场算法（CT-AUX）将 CT-INT（[DMFT-03](../../dmft/dmft03)）的弱耦合展开与 Hirsch-Fye 式的相互作用辅助场解耦结合起来，后者沿用了 [Rombouts, Heyde 和 Jachowicz (1999)](https://doi.org/10.1103/PhysRevLett.82.4155) 的思路。它没有时间离散化误差，计算量仅随团簇大小多项式增长，所用矩阵的大小约为 Hirsch-Fye 计算的一半。本教程使用 ALPS 程序 `dca`（DCA 自洽循环）和 `ctaux`（CT-AUX 团簇求解器）——它们源自该论文所用的代码——在 $2\times2$ 团簇上重现论文中的三个结果：
+[Gull, Werner, Parcollet 和 Troyer, EPL **82**, 57003 (2008)](https://doi.org/10.1209/0295-5075/82/57003) 提出的连续时间辅助场算法（CT-AUX）将 CT-INT（[DMFT-03](../../dmft/dmft03)）的弱耦合展开与相互作用的辅助场解耦结合起来，后者沿用了 [Rombouts, Heyde 和 Jachowicz (1999)](https://doi.org/10.1103/PhysRevLett.82.4155) 的思路。它在连续虚时中工作，没有离散化误差，计算量仅随团簇大小和逆温度多项式增长。本教程使用 ALPS 程序 `dca`（DCA 自洽循环）和 `ctaux`（CT-AUX 团簇求解器）——它们源自该论文所用的代码——在 $2\times2$ 团簇上重现论文中的三个结果：
 
 1. 图 2（上图）中的实空间团簇格林函数，
 2. 展开阶数随逆温度的变化（图 3）和随参数 $K$ 的变化（图 1 插图），以及二者之间的精确关系式 (22)，
@@ -227,7 +227,7 @@ SEED = 1
 
 ### 方法选择
 
-对于两种自旋的四格点团簇，杂化展开需要对 $4^4=256$ 维的局域希尔伯特空间求迹，其计算量随团簇大小指数增长。Hirsch-Fye 需要 $N\gtrsim\beta U N_c$ 个时间片才能控制 Trotter 误差，之后还需外推 $\Delta\tau\to0$。CT-AUX 直接在连续时间中对相互作用展开进行抽样；其矩阵大小即展开阶数 $\langle n\rangle$，在半满且 $K=1$ 时由式 (22) 给出为 $\beta U N_c(1/2-\langle n_\uparrow n_\downarrow\rangle)$：介于 Hirsch-Fye 的 $\beta U N_c$ 个时间片的四分之一到一半之间。
+对于两种自旋的四格点团簇，杂化展开需要对 $4^4=256$ 维的局域希尔伯特空间求迹，其计算量随团簇大小指数增长。CT-AUX 则直接在连续时间中对相互作用展开进行抽样。其矩阵大小即展开阶数 $\langle n\rangle$，在半满且 $K=1$ 时由式 (22) 给出为 $\beta U N_c(1/2-\langle n_\uparrow n_\downarrow\rangle)$，因此一次扫描的计算量按 $(\beta U N_c)^3$ 增长：随团簇大小和逆温度多项式增长。
 
 本教程中的展开阶数为 $15$（第 1 部分）、最高 $145$（第 2 部分）和最高 $116$（第 3 部分）。在一台较新的笔记本电脑的单核上，第 1 部分约需 30 秒，第 2 部分约 45 秒，第 3 部分约 90 秒。在这样的高温下，DCA 循环只需少数几次迭代。第 2、3 部分测量的是展开阶数和符号，它们对浴的细节依赖很弱，因此从无相互作用初始值出发迭代三次即可：迭代六次后 $\beta t=10$ 处的展开阶数为 $144.2\pm1.0$，与迭代三次的结果相同。
 
@@ -311,14 +311,13 @@ for i in range(0, len(tau), 20):
 print(f'  density per site: {signed("fig2", "density").mean():.4f}, sign: {result("fig2", "Sign")[0]:.3f}')
 
 # --- Part 2: expansion order versus beta (Fig. 3) and versus K (Fig. 1, inset)
-U, t, nsites = 2.0, 0.25, 4
+U, t = 2.0, 0.25
 print('\nPart 2: expansion order versus beta, U = 2, t = 0.25, MU = -0.3757')
-print('  beta*t   <n> CT-AUX     eq. (22)   Hirsch-Fye N = beta U n_s   sign')
+print('  beta*t   <n> CT-AUX     eq. (22)   sign')
 for b in [4, 8, 16, 24, 32, 40]:
     p = f'fig3/beta{b}'
     o, e = result(p, 'order')
-    print(f'  {b*t:5.1f}   {o:7.2f} +/- {e:4.2f}   {eq22(p, 1, b, U):7.2f}   {b*U*nsites:6.0f}'
-          f'                     {result(p, "Sign")[0]:.3f}')
+    print(f'  {b*t:5.1f}   {o:7.2f} +/- {e:4.2f}   {eq22(p, 1, b, U):7.2f}   {result(p, "Sign")[0]:.3f}')
 print('\n  expansion order versus K at beta = 16')
 print('  K     <n> CT-AUX     eq. (22)')
 for K in [1, 5, 10, 20, 40]:
@@ -354,10 +353,10 @@ a = ax[1]
 betas = np.array([4, 8, 16, 24, 32, 40])
 orders = [result(f'fig3/beta{b}', 'order') for b in betas]
 a.errorbar(betas * t, [o for o, e in orders], [e for o, e in orders], color=blue, lw=2,
-           marker='o', ms=6, label='CT-AUX')
-a.plot(betas * t, betas * U * nsites, color=orange, lw=2, ls='--', marker='s', ms=6,
-       label=r'Hirsch-Fye $N=\beta U n_s$')
-a.set_xlabel(r'$\beta t$'); a.set_ylabel('matrix size / expansion order')
+           marker='o', ms=6, label='CT-AUX, measured')
+a.plot(betas * t, [eq22(f'fig3/beta{b}', 1, b, U) for b in betas], color=aqua, ls='',
+       marker='x', ms=8, mew=2, label='eq. (22)')
+a.set_xlabel(r'$\beta t$'); a.set_ylabel('expansion order'); a.set_ylim(bottom=0)
 a.set_title(r'2$\times$2 DCA, $U=2$, $t=0.25$, $\mu=-0.3757$', fontsize=10)
 a.legend(frameon=False, fontsize=9, loc='lower right')
 ins = a.inset_axes([0.12, 0.55, 0.3, 0.3])
@@ -394,13 +393,13 @@ Part 1: real-space G(tau), U/t = 4, n = 0.9, beta t = 2.5
   density per site: 0.9013, sign: 1.000
 
 Part 2: expansion order versus beta, U = 2, t = 0.25, MU = -0.3757
-  beta*t   <n> CT-AUX     eq. (22)   Hirsch-Fye N = beta U n_s   sign
-    1.0     14.48 +/- 0.28     14.74       32                     1.000
-    2.0     29.02 +/- 0.42     28.95       64                     1.000
-    4.0     56.87 +/- 0.63     59.08      128                     0.980
-    6.0     87.11 +/- 0.69     85.75      192                     0.970
-    8.0    115.46 +/- 0.83    116.40      256                     1.000
-   10.0    144.59 +/- 0.91    143.40      320                     0.990
+  beta*t   <n> CT-AUX     eq. (22)   sign
+    1.0     14.48 +/- 0.28     14.74   1.000
+    2.0     29.02 +/- 0.42     28.95   1.000
+    4.0     56.87 +/- 0.63     59.08   0.980
+    6.0     87.11 +/- 0.69     85.75   0.970
+    8.0    115.46 +/- 0.83    116.40   1.000
+   10.0    144.59 +/- 0.91    143.40   0.990
 
   expansion order versus K at beta = 16
   K     <n> CT-AUX     eq. (22)
@@ -423,18 +422,18 @@ Part 3: average sign, t'/t = 0.9, beta t = 10
 
 与论文比较：
 
-- **图 2（左图）。** 在位格林函数从 $G(0)=-(1-n/2)=-0.549$ 开始，到 $G(\beta)=-n/2=-0.451$ 结束。最近邻格林函数是反对称的，两端分别为 $\pm0.209$；次近邻格林函数在 $0.10$ 附近有一个宽的极大值。三条曲线都与图 2 上图中的 Hirsch-Fye 和弱耦合结果重合。
-- **图 3（中图）。** 展开阶数随 $\beta$ 线性增长，在 $\beta t=10$ 处达到 $145$，与论文一致，不到 $\Delta\tau U=1$ 的 Hirsch-Fye 计算所需 $N=\beta U N_c=320$ 个时间片的一半。由于两种方法的计算量都是 $\mathcal O(n^3)$，CT-AUX 约快十倍。插图显示展开阶数随 $K$ 线性增长（图 1 插图）。叉号是用测得的密度和双占据计算的式 (22)，与测得的展开阶数在误差范围内一致。在无受挫时符号保持在 $0.97$ 或以上。这些短时间运行在每个温度只有 200 次测量，在其误差范围内与论文报告的 $\langle\mathrm{sign}\rangle\gtrsim0.99$ 一致。
-- **图 5（右图）。** 当两条对角线上都有 $t'/t=0.9$ 时，方格受到强烈的阻挫，符号从 $U/t=3$ 时的 $1.0$ 降到 $U/t=7$ 时的 $0.25$。论文得到相同的行为：在 $U/t=5,6,7$ 处符号约为 $0.8$、$0.5$ 和 $0.2$，并且 CT-AUX、Hirsch-Fye 和弱耦合算法的符号几乎相同。数值略有差别可能有两个原因。论文称 $t'/t=0.9$ 为“几乎是三角格子”的情形，这表明其跃迁只沿一条对角线，而 `dca` 在两条对角线上都加了 $t'$（即 $\varepsilon_{\mathbf k}$ 中的 $-4t'\cos k_x\cos k_y$）。此外，论文没有给出化学势；这里取 $\mu=0$，密度随 $U$ 从 $0.79$ 增加到 $0.97$。
+- **图 2（左图）。** 在位格林函数从 $G(0)=-(1-n/2)=-0.549$ 开始，到 $G(\beta)=-n/2=-0.451$ 结束。最近邻格林函数是反对称的，两端分别为 $\pm0.209$；次近邻格林函数在 $0.10$ 附近有一个宽的极大值。三条曲线都与论文图 2 上图中的曲线重合。
+- **图 3（中图）。** 展开阶数随 $\beta$ 线性增长，在 $\beta t=10$ 处达到 $145$，与论文一致。由于一次扫描的计算量为 $\mathcal O(n^3)$，它随 $\beta^3$ 增长。叉号是用测得的密度和双占据计算的式 (22)；在每个温度下，以及在插图中对每个 $K$（图 1 插图），它们都与测得的展开阶数在误差范围内一致，而展开阶数随 $K$ 线性增长。在无受挫时符号保持在 $0.97$ 或以上。这些短时间运行在每个温度只有 200 次测量，在其误差范围内与论文报告的 $\langle\mathrm{sign}\rangle\gtrsim0.99$ 一致。
+- **图 5（右图）。** 当两条对角线上都有 $t'/t=0.9$ 时，方格受到强烈的阻挫，符号从 $U/t=3$ 时的 $1.0$ 降到 $U/t=7$ 时的 $0.25$。论文得到相同的行为：在 $U/t=5,6,7$ 处符号约为 $0.8$、$0.5$ 和 $0.2$，并且 CT-AUX 与弱耦合算法的符号几乎相同。数值略有差别可能有两个原因。论文称 $t'/t=0.9$ 为“几乎是三角格子”的情形，这表明其跃迁只沿一条对角线，而 `dca` 在两条对角线上都加了 $t'$（即 $\varepsilon_{\mathbf k}$ 中的 $-4t'\cos k_x\cos k_y$）。此外，论文没有给出化学势；这里取 $\mu=0$，密度随 $U$ 从 $0.79$ 增加到 $0.97$。
 
 由于这些是蒙特卡洛模拟，换用其他种子或机器得到的结果会在误差范围内有所不同。
 
 ### 总结与展望
 
-CT-AUX 无需时间离散化即可求解 $2\times2$ DCA 团簇，重现了论文中 Hirsch-Fye 的团簇格林函数，而所用矩阵不到其一半大小。它的展开阶数通过式 (22) 由 $K$、双占据和密度精确确定。它在受挫方格上的符号问题随 $U$ 增强，与其他量子蒙特卡洛方法的情况相同。
+CT-AUX 在连续虚时中求解 $2\times2$ DCA 团簇，并重现了论文中的团簇格林函数。它的展开阶数通过式 (22) 由 $K$、双占据和密度精确确定，并随 $\beta$ 线性增长。它在受挫方格上的符号问题随 $U$ 增强，与弱耦合展开的情况相同。
 
-1. 图 2 下图给出八格点团簇 `Betts2D-8A` 在 $\beta=20$、$t=0.25$、$U=2$、$\mu=-0.3757$ 下的结果，论文中其平均矩阵大小为 $136$，而 Hirsch-Fye 为 $640$。用 `--dca.LATTICE=Betts2D-8A --dca.SITES=8 --BETA=20` 和较小的 `ctaux.SWEEPS` 运行 `parm_fig3`，比较展开阶数。在相同 $\beta$ 下，运行时间与四格点团簇相比如何？
+1. 图 2 下图给出八格点团簇 `Betts2D-8A` 在 $\beta=20$、$t=0.25$、$U=2$、$\mu=-0.3757$ 下的结果，论文中其平均矩阵大小为 $136$。用 `--dca.LATTICE=Betts2D-8A --dca.SITES=8 --BETA=20` 和较小的 `ctaux.SWEEPS` 运行 `parm_fig3`，比较展开阶数。在相同 $\beta$ 下，运行时间与四格点团簇相比如何？
 2. 用 `sc.ADJUST_MU = true` 和 `sc.TARGET_DENSITY = 1` 运行第 3 部分。半满时的符号与 $\mu=0$ 时是否不同？在固定 $U/t=5$ 时，它如何随 $\beta$ 变化？
 3. 论文指出，较大的 $K$ 使辅助自旋更容易翻转，但会增大矩阵。在 $U/t=6$ 的受挫方格中，在固定运行时间下分别对 $K=1$ 和 $K=20$ 测量符号以及双占据的误差。哪个 $K$ 值效率更高？
-4. 论文图 4 将贝特格子上 $\beta=32$、$U=3$ 的单格点 DMFT 的 CT-AUX 自能与 Hirsch-Fye 和精确对角化进行比较。`dca` 不支持贝特格子，但 [DMFT-06](../../dmft/dmft06) 用 CT-HYB 和 CT-INT 计算了同一基准。利用单格点团簇 `Betts2D-1A`，`dca` 和 `ctaux` 可以在正方格子上进行单格点 DMFT。由 `selfenergy_<n>` 计算该情形下的 $\mathrm{Im}\,\Sigma(i\omega_n)$，并将其低频行为与贝特格子的结果比较。
+4. 论文图 4 将贝特格子上 $\beta=32$、$U=3$ 的单格点 DMFT 的 CT-AUX 自能与精确对角化进行比较。`dca` 不支持贝特格子，但 [DMFT-06](../../dmft/dmft06) 用 CT-HYB 和 CT-INT 计算了同一基准。利用单格点团簇 `Betts2D-1A`，`dca` 和 `ctaux` 可以在正方格子上进行单格点 DMFT。由 `selfenergy_<n>` 计算该情形下的 $\mathrm{Im}\,\Sigma(i\omega_n)$，并将其低频行为与贝特格子的结果比较。
 5. 在半满和更低温度下，用 `dca.AFM_SELFCONSISTENCY = true` 和种子场 `dca.H_INIT = 0.1` 运行第 1 部分。$2\times2$ 团簇在哪个 $\beta t$ 下出现反铁磁序？这与 [DMFT-09](../../dmft/dmft09) 中单格点 DMFT 的 Néel 温度相比如何？
