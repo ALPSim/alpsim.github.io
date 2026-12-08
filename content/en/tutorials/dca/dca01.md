@@ -96,7 +96,7 @@ The physical parameters and the run lengths of the three parts are:
 
 ### The parameter files
 
-`parm_fig2`, the $2\times2$ cluster at $U/t=4$, density $0.9$ and $\beta t=2.5$ (Fig. 2, upper panel):
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig2" data-filename="parm_fig2" target="_blank" rel="noopener">`parm_fig2`</a>, the $2\times2$ cluster at $U/t=4$, density $0.9$ and $\beta t=2.5$ (Fig. 2, upper panel):
 
 ```
 U = 4
@@ -123,7 +123,7 @@ MAX_TIME = 120
 SEED = 1
 ```
 
-`parm_fig3`, the expansion order of the $2\times2$ cluster with $U=2$, $t=0.25$ and $\mu=-0.3757$ (Fig. 3). `BETA` is given on the command line:
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig3" data-filename="parm_fig3" target="_blank" rel="noopener">`parm_fig3`</a>, the expansion order of the $2\times2$ cluster with $U=2$, $t=0.25$ and $\mu=-0.3757$ (Fig. 3). `BETA` is given on the command line:
 
 ```
 U = 2
@@ -147,7 +147,7 @@ MAX_TIME = 120
 SEED = 1
 ```
 
-`parm_fig5`, the frustrated plaquette with $t'/t=0.9$ at $\beta t=10$ (Fig. 5). `U` is given on the command line:
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig5" data-filename="parm_fig5" target="_blank" rel="noopener">`parm_fig5`</a>, the frustrated plaquette with $t'/t=0.9$ at $\beta t=10$ (Fig. 5). `U` is given on the command line:
 
 ```
 t = 1
@@ -173,7 +173,7 @@ MAX_TIME = 120
 SEED = 1
 ```
 
-Replace `/path-to-alps-installation` with the prefix ALPS was installed to.
+`run.sh` (below) gives `dca` the path of the cluster library on the command line. To run a parameter file by hand, replace `/path-to-alps-installation` with the prefix ALPS was installed to.
 
 ### Lattice and cluster
 
@@ -233,50 +233,85 @@ The expansion orders in this tutorial are $15$ (Part 1), up to $145$ (Part 2) an
 
 ### Running the simulation
 
-Create the three parameter files above in a working directory and set the cluster library path. `dca` starts `ctaux` in every iteration, so both have to be on the `PATH`:
+The parameter files and scripts are in the directory `tutorials/dca-01-ctaux` of your ALPS installation (`share/alps/tutorials/dca-01-ctaux`), or can be downloaded: <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig2" data-filename="parm_fig2" target="_blank" rel="noopener">`parm_fig2`</a>, <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig3" data-filename="parm_fig3" target="_blank" rel="noopener">`parm_fig3`</a>, <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig5" data-filename="parm_fig5" target="_blank" rel="noopener">`parm_fig5`</a>, <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/run.sh" data-filename="run.sh" target="_blank" rel="noopener">`run.sh`</a> and <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/analyze.py" data-filename="analyze.py" target="_blank" rel="noopener">`analyze.py`</a>. `dca` starts `ctaux` in every iteration, so both have to be on the `PATH`. Run the tutorial from an empty working directory:
 
 ```bash
 export PATH=/path-to-alps-installation/bin:$PATH
-sed -i.bak "s#/path-to-alps-installation#/your/alps/prefix#" parm_fig2 parm_fig3 parm_fig5
+mkdir dca01 && cd dca01
+sh /path-to-alps-installation/share/alps/tutorials/dca-01-ctaux/run.sh
 ```
 
-Each run goes in its own directory, because `dca` writes the starting bath to `dca.G0_OMEGA_INPUT` and reads it back in later runs from the same directory. Arguments of the form `--NAME=value` override the parameter file, both for `dca` and for the `ctaux` it starts.
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/run.sh" data-filename="run.sh" target="_blank" rel="noopener">`run.sh`</a> runs the three parts one after the other and then `analyze.py`, in about three minutes on one core. It takes the cluster library from `share/alps/dca/cluster.xml` next to the `dca` on the `PATH`, or from the environment variable `DCA_CLUSTER_LIBRARY`, and passes it as `--dca.LATTICE_LIBRARY`. Arguments of the form `--NAME=value` override the parameter file, both for `dca` and for the `ctaux` it starts; `--BETA`, `--U` and `--ctaux.K` set the values each part scans. Each run goes in its own directory, because `dca` writes the starting bath to `dca.G0_OMEGA_INPUT` and reads it back in later runs from the same directory:
 
-**Part 1** (Fig. 2): eight DCA iterations with the chemical potential adjusted to density $0.9$:
+```sh
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+#
+# DCA-01: CT-AUX on the 2x2 DCA cluster, reproducing Figs. 2, 3 and 5 of
+# Gull, Werner, Parcollet and Troyer, EPL 82, 57003 (2008).
+#
+# Usage: sh /path/to/dca-01-ctaux/run.sh, from an empty working directory.
+#
+# Runs the three parts of the tutorial in the current directory, about three
+# minutes on one core, and then analyze.py. dca and ctaux must be on the PATH.
+# The cluster library is taken from <prefix>/share/alps/dca/cluster.xml next to
+# the dca on the PATH; set DCA_CLUSTER_LIBRARY to use another file. It is
+# passed on the command line, which overrides the placeholder path in the
+# parameter files, for dca and for the ctaux it starts.
+set -e
 
-```bash
-mkdir -p fig2 && cd fig2 && dca ../parm_fig2 > dca.log && cd ..
-```
+here=$(cd "$(dirname "$0")" && pwd)
 
-**Part 2** (Fig. 3, inset of Fig. 1): the expansion order for six temperatures. Then, starting from the bath at $\beta=16$, a single solver call for each of five values of $K$:
+for program in dca ctaux; do
+  command -v "$program" >/dev/null 2>&1 || { echo "run.sh: $program is not on the PATH" >&2; exit 1; }
+done
+library=${DCA_CLUSTER_LIBRARY:-$(dirname "$(command -v dca)")/../share/alps/dca/cluster.xml}
+[ -f "$library" ] || { echo "run.sh: no cluster library at $library; set DCA_CLUSTER_LIBRARY" >&2; exit 1; }
+lib="--dca.LATTICE_LIBRARY=$library"
 
-```bash
+# Part 1 (Fig. 2): eight DCA iterations with MU adjusted to density 0.9.
+mkdir -p fig2
+(cd fig2 && dca "$here/parm_fig2" "$lib" > dca.log)
+
+# Part 2 (Fig. 3): the expansion order at six temperatures, then (inset of
+# Fig. 1) one solver call for each K, starting from the bath at BETA = 16.
 for b in 4 8 16 24 32 40; do
-  mkdir -p fig3/beta$b && (cd fig3/beta$b && dca ../../parm_fig3 --BETA=$b > dca.log)
+  mkdir -p fig3/beta$b
+  (cd fig3/beta$b && dca "$here/parm_fig3" "$lib" --BETA=$b > dca.log)
 done
 for K in 1 5 10 20 40; do
-  mkdir -p fig3/K$K && (cd fig3/K$K && dca ../../parm_fig3 --BETA=16 --ctaux.K=$K --sc.MAX_IT=1 \
+  mkdir -p fig3/K$K
+  (cd fig3/K$K && dca "$here/parm_fig3" "$lib" --BETA=16 --ctaux.K=$K --sc.MAX_IT=1 \
       --dca.G0_OMEGA_INPUT=../beta16/G0_converged.h5 > dca.log)
 done
-```
 
-**Part 3** (Fig. 5): the frustrated plaquette for five interaction strengths:
-
-```bash
+# Part 3 (Fig. 5): the frustrated plaquette, t'/t = 0.9, for five values of U.
 for U in 3 4 5 6 7; do
-  mkdir -p fig5/U$U && (cd fig5/U$U && dca ../../parm_fig5 --U=$U > dca.log)
+  mkdir -p fig5/U$U
+  (cd fig5/U$U && dca "$here/parm_fig5" "$lib" --U=$U > dca.log)
 done
+
+python3 "$here/analyze.py"
 ```
 
-`dca` prints the change of $G$ in every iteration, and `ctaux` the average sign and the densities. With MPI, set `solver.SOLVER = mpirun -np 4 ctaux` to run the solver on four ranks; `ctaux.SWEEPS` is then the number of sweeps of each rank.
+`dca` prints the change of $G$ in every iteration to the `dca.log` of each run, and `ctaux` the average sign and the densities. With MPI, set `solver.SOLVER = mpirun -np 4 ctaux` to run the solver on four ranks; `ctaux.SWEEPS` is then the number of sweeps of each rank.
 
 ### Output data and plots
 
 In every iteration `dca` writes the cluster Green's functions as text files (`G_omega_<n>`, `G_tau_<n>`, `G0_omega_<n>`, `selfenergy_<n>`) and to `Greens_<n>.h5`; `G_tau` and `G_omega` hold the last iteration. The first column of `G_tau` is $\tau$; it is followed by $G(\mathbf K,\tau)$ for $\mathbf K = (0,0),(\pi,\pi),(0,\pi),(\pi,0)$, each for spin up and down. `ctaux` stores its measurements of the last iteration in `sim.h5` under `/simulation/results`: `Sign`, `order` (the expansion order), and `density` and `doubleoc` for each cluster site. The densities and the double occupancy are accumulated multiplied by the sign and have to be divided by $\langle\mathrm{sign}\rangle$.
 
-The real-space Green's functions of the $2\times2$ cluster follow from the Fourier transform $G(\mathbf r,\tau) = \frac{1}{4}\sum_{\mathbf K} e^{i\mathbf K\cdot\mathbf r}G(\mathbf K,\tau)$. This script prints all results and makes the figure below:
+The real-space Green's functions of the $2\times2$ cluster follow from the Fourier transform $G(\mathbf r,\tau) = \frac{1}{4}\sum_{\mathbf K} e^{i\mathbf K\cdot\mathbf r}G(\mathbf K,\tau)$. <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/analyze.py" data-filename="analyze.py" target="_blank" rel="noopener">`analyze.py`</a>, which `run.sh` runs at the end, prints all results and makes the figure below:
 
 ```python
+# SPDX-License-Identifier: MIT
+"""DCA-01: analysis of the CT-AUX runs on the 2x2 DCA cluster.
+
+Reads the output of run.sh in the current directory, prints the real-space
+cluster Green's functions (Fig. 2, upper panel, of Gull, Werner, Parcollet
+and Troyer, EPL 82, 57003 (2008)), the expansion order against beta and K
+with eq. (22) (Fig. 3 and the inset of Fig. 1), and the average sign of the
+frustrated plaquette (Fig. 5), and writes the three panels to ctaux_dca.png.
+"""
 import numpy as np
 import h5py
 

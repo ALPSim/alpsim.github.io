@@ -96,7 +96,7 @@ $$
 
 ### 参数文件
 
-`parm_fig2`：$U/t=4$、密度 $0.9$、$\beta t=2.5$ 的 $2\times2$ 团簇（图 2 上图）：
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig2" data-filename="parm_fig2" target="_blank" rel="noopener">`parm_fig2`</a>：$U/t=4$、密度 $0.9$、$\beta t=2.5$ 的 $2\times2$ 团簇（图 2 上图）：
 
 ```
 U = 4
@@ -123,7 +123,7 @@ MAX_TIME = 120
 SEED = 1
 ```
 
-`parm_fig3`：$U=2$、$t=0.25$、$\mu=-0.3757$ 的 $2\times2$ 团簇的展开阶数（图 3）。`BETA` 在命令行中给出：
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig3" data-filename="parm_fig3" target="_blank" rel="noopener">`parm_fig3`</a>：$U=2$、$t=0.25$、$\mu=-0.3757$ 的 $2\times2$ 团簇的展开阶数（图 3）。`BETA` 在命令行中给出：
 
 ```
 U = 2
@@ -147,7 +147,7 @@ MAX_TIME = 120
 SEED = 1
 ```
 
-`parm_fig5`：$t'/t=0.9$、$\beta t=10$ 的受挫方格（图 5）。`U` 在命令行中给出：
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig5" data-filename="parm_fig5" target="_blank" rel="noopener">`parm_fig5`</a>：$t'/t=0.9$、$\beta t=10$ 的受挫方格（图 5）。`U` 在命令行中给出：
 
 ```
 t = 1
@@ -173,7 +173,7 @@ MAX_TIME = 120
 SEED = 1
 ```
 
-请将 `/path-to-alps-installation` 替换为 ALPS 的安装路径。
+`run.sh`（见下文）在命令行中把团簇库的路径传给 `dca`。若要手动运行某个参数文件，请将 `/path-to-alps-installation` 替换为 ALPS 的安装路径。
 
 ### 格子与团簇
 
@@ -233,50 +233,85 @@ SEED = 1
 
 ### 运行模拟
 
-在工作目录中创建上述三个参数文件并设置团簇库路径。`dca` 在每次迭代中启动 `ctaux`，因此两者都必须在 `PATH` 中：
+参数文件和脚本位于 ALPS 安装目录的 `tutorials/dca-01-ctaux` 目录中（`share/alps/tutorials/dca-01-ctaux`），也可以下载：<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig2" data-filename="parm_fig2" target="_blank" rel="noopener">`parm_fig2`</a>、<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig3" data-filename="parm_fig3" target="_blank" rel="noopener">`parm_fig3`</a>、<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig5" data-filename="parm_fig5" target="_blank" rel="noopener">`parm_fig5`</a>、<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/run.sh" data-filename="run.sh" target="_blank" rel="noopener">`run.sh`</a> 和 <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/analyze.py" data-filename="analyze.py" target="_blank" rel="noopener">`analyze.py`</a>。`dca` 在每次迭代中启动 `ctaux`，因此两者都必须在 `PATH` 中。在一个空的工作目录中运行本教程：
 
 ```bash
 export PATH=/path-to-alps-installation/bin:$PATH
-sed -i.bak "s#/path-to-alps-installation#/your/alps/prefix#" parm_fig2 parm_fig3 parm_fig5
+mkdir dca01 && cd dca01
+sh /path-to-alps-installation/share/alps/tutorials/dca-01-ctaux/run.sh
 ```
 
-每次运行都放在单独的目录中，因为 `dca` 会把初始浴写入 `dca.G0_OMEGA_INPUT`，并在同一目录的后续运行中读回。形如 `--NAME=value` 的参数会覆盖参数文件中的值，对 `dca` 及其启动的 `ctaux` 都有效。
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/run.sh" data-filename="run.sh" target="_blank" rel="noopener">`run.sh`</a> 依次运行三个部分，然后运行 `analyze.py`，在单核上约需三分钟。它从 `PATH` 中 `dca` 所在位置旁的 `share/alps/dca/cluster.xml`（或环境变量 `DCA_CLUSTER_LIBRARY` 指定的文件）获取团簇库，并以 `--dca.LATTICE_LIBRARY` 传入。形如 `--NAME=value` 的参数会覆盖参数文件中的值，对 `dca` 及其启动的 `ctaux` 都有效；`--BETA`、`--U` 和 `--ctaux.K` 设置各部分扫描的取值。每次运行都放在单独的目录中，因为 `dca` 会把初始浴写入 `dca.G0_OMEGA_INPUT`，并在同一目录的后续运行中读回：
 
-**第 1 部分**（图 2）：八次 DCA 迭代，化学势调节到密度 $0.9$：
+```sh
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+#
+# DCA-01: CT-AUX on the 2x2 DCA cluster, reproducing Figs. 2, 3 and 5 of
+# Gull, Werner, Parcollet and Troyer, EPL 82, 57003 (2008).
+#
+# Usage: sh /path/to/dca-01-ctaux/run.sh, from an empty working directory.
+#
+# Runs the three parts of the tutorial in the current directory, about three
+# minutes on one core, and then analyze.py. dca and ctaux must be on the PATH.
+# The cluster library is taken from <prefix>/share/alps/dca/cluster.xml next to
+# the dca on the PATH; set DCA_CLUSTER_LIBRARY to use another file. It is
+# passed on the command line, which overrides the placeholder path in the
+# parameter files, for dca and for the ctaux it starts.
+set -e
 
-```bash
-mkdir -p fig2 && cd fig2 && dca ../parm_fig2 > dca.log && cd ..
-```
+here=$(cd "$(dirname "$0")" && pwd)
 
-**第 2 部分**（图 3、图 1 插图）：六个温度下的展开阶数。然后从 $\beta=16$ 的浴出发，对五个 $K$ 值各调用一次求解器：
+for program in dca ctaux; do
+  command -v "$program" >/dev/null 2>&1 || { echo "run.sh: $program is not on the PATH" >&2; exit 1; }
+done
+library=${DCA_CLUSTER_LIBRARY:-$(dirname "$(command -v dca)")/../share/alps/dca/cluster.xml}
+[ -f "$library" ] || { echo "run.sh: no cluster library at $library; set DCA_CLUSTER_LIBRARY" >&2; exit 1; }
+lib="--dca.LATTICE_LIBRARY=$library"
 
-```bash
+# Part 1 (Fig. 2): eight DCA iterations with MU adjusted to density 0.9.
+mkdir -p fig2
+(cd fig2 && dca "$here/parm_fig2" "$lib" > dca.log)
+
+# Part 2 (Fig. 3): the expansion order at six temperatures, then (inset of
+# Fig. 1) one solver call for each K, starting from the bath at BETA = 16.
 for b in 4 8 16 24 32 40; do
-  mkdir -p fig3/beta$b && (cd fig3/beta$b && dca ../../parm_fig3 --BETA=$b > dca.log)
+  mkdir -p fig3/beta$b
+  (cd fig3/beta$b && dca "$here/parm_fig3" "$lib" --BETA=$b > dca.log)
 done
 for K in 1 5 10 20 40; do
-  mkdir -p fig3/K$K && (cd fig3/K$K && dca ../../parm_fig3 --BETA=16 --ctaux.K=$K --sc.MAX_IT=1 \
+  mkdir -p fig3/K$K
+  (cd fig3/K$K && dca "$here/parm_fig3" "$lib" --BETA=16 --ctaux.K=$K --sc.MAX_IT=1 \
       --dca.G0_OMEGA_INPUT=../beta16/G0_converged.h5 > dca.log)
 done
-```
 
-**第 3 部分**（图 5）：五个相互作用强度下的受挫方格：
-
-```bash
+# Part 3 (Fig. 5): the frustrated plaquette, t'/t = 0.9, for five values of U.
 for U in 3 4 5 6 7; do
-  mkdir -p fig5/U$U && (cd fig5/U$U && dca ../../parm_fig5 --U=$U > dca.log)
+  mkdir -p fig5/U$U
+  (cd fig5/U$U && dca "$here/parm_fig5" "$lib" --U=$U > dca.log)
 done
+
+python3 "$here/analyze.py"
 ```
 
-`dca` 在每次迭代中输出 $G$ 的变化量，`ctaux` 输出平均符号和密度。使用 MPI 时，设置 `solver.SOLVER = mpirun -np 4 ctaux` 即可在四个进程上运行求解器；此时 `ctaux.SWEEPS` 是每个进程的扫描数。
+`dca` 将每次迭代中 $G$ 的变化量输出到各次运行的 `dca.log`，`ctaux` 输出平均符号和密度。使用 MPI 时，设置 `solver.SOLVER = mpirun -np 4 ctaux` 即可在四个进程上运行求解器；此时 `ctaux.SWEEPS` 是每个进程的扫描数。
 
 ### 输出数据与图
 
 `dca` 在每次迭代中将团簇格林函数写入文本文件（`G_omega_<n>`、`G_tau_<n>`、`G0_omega_<n>`、`selfenergy_<n>`）以及 `Greens_<n>.h5`；`G_tau` 和 `G_omega` 保存最后一次迭代的结果。`G_tau` 的第一列为 $\tau$，随后依次是 $\mathbf K = (0,0),(\pi,\pi),(0,\pi),(\pi,0)$ 的 $G(\mathbf K,\tau)$，每个动量分自旋向上和向下两列。`ctaux` 将最后一次迭代的测量结果保存在 `sim.h5` 的 `/simulation/results` 下：`Sign`、`order`（展开阶数），以及每个团簇格点的 `density` 和 `doubleoc`。密度和双占据在累积时乘了符号，需要除以 $\langle\mathrm{sign}\rangle$。
 
-$2\times2$ 团簇的实空间格林函数由傅里叶变换 $G(\mathbf r,\tau) = \frac{1}{4}\sum_{\mathbf K} e^{i\mathbf K\cdot\mathbf r}G(\mathbf K,\tau)$ 得到。下面的脚本输出全部结果并生成下图：
+$2\times2$ 团簇的实空间格林函数由傅里叶变换 $G(\mathbf r,\tau) = \frac{1}{4}\sum_{\mathbf K} e^{i\mathbf K\cdot\mathbf r}G(\mathbf K,\tau)$ 得到。<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/analyze.py" data-filename="analyze.py" target="_blank" rel="noopener">`analyze.py`</a>（`run.sh` 在最后运行它）输出全部结果并生成下图：
 
 ```python
+# SPDX-License-Identifier: MIT
+"""DCA-01: analysis of the CT-AUX runs on the 2x2 DCA cluster.
+
+Reads the output of run.sh in the current directory, prints the real-space
+cluster Green's functions (Fig. 2, upper panel, of Gull, Werner, Parcollet
+and Troyer, EPL 82, 57003 (2008)), the expansion order against beta and K
+with eq. (22) (Fig. 3 and the inset of Fig. 1), and the average sign of the
+frustrated plaquette (Fig. 5), and writes the three panels to ctaux_dca.png.
+"""
 import numpy as np
 import h5py
 

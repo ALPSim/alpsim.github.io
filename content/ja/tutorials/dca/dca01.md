@@ -96,7 +96,7 @@ $$
 
 ### パラメータファイル
 
-`parm_fig2`：$U/t=4$、密度 $0.9$、$\beta t=2.5$ の $2\times2$ クラスター（図 2 上段）
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig2" data-filename="parm_fig2" target="_blank" rel="noopener">`parm_fig2`</a>：$U/t=4$、密度 $0.9$、$\beta t=2.5$ の $2\times2$ クラスター（図 2 上段）
 
 ```
 U = 4
@@ -123,7 +123,7 @@ MAX_TIME = 120
 SEED = 1
 ```
 
-`parm_fig3`：$U=2$、$t=0.25$、$\mu=-0.3757$ の $2\times2$ クラスターの展開次数（図 3）。`BETA` はコマンドラインで与えます。
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig3" data-filename="parm_fig3" target="_blank" rel="noopener">`parm_fig3`</a>：$U=2$、$t=0.25$、$\mu=-0.3757$ の $2\times2$ クラスターの展開次数（図 3）。`BETA` はコマンドラインで与えます。
 
 ```
 U = 2
@@ -147,7 +147,7 @@ MAX_TIME = 120
 SEED = 1
 ```
 
-`parm_fig5`：$t'/t=0.9$、$\beta t=10$ のフラストレートしたプラケット（図 5）。`U` はコマンドラインで与えます。
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig5" data-filename="parm_fig5" target="_blank" rel="noopener">`parm_fig5`</a>：$t'/t=0.9$、$\beta t=10$ のフラストレートしたプラケット（図 5）。`U` はコマンドラインで与えます。
 
 ```
 t = 1
@@ -173,7 +173,7 @@ MAX_TIME = 120
 SEED = 1
 ```
 
-`/path-to-alps-installation` は ALPS のインストール先に置き換えてください。
+`run.sh`（後述）はクラスターライブラリのパスをコマンドラインで `dca` に渡します。パラメータファイルを手動で実行する場合は、`/path-to-alps-installation` を ALPS のインストール先に置き換えてください。
 
 ### 格子とクラスター
 
@@ -233,50 +233,85 @@ SEED = 1
 
 ### シミュレーションの実行
 
-上の 3 つのパラメータファイルを作業ディレクトリに作成し、クラスターライブラリのパスを設定します。`dca` は反復ごとに `ctaux` を起動するので、両方が `PATH` 上になければなりません。
+パラメータファイルとスクリプトは ALPS のインストール先の `tutorials/dca-01-ctaux` ディレクトリ（`share/alps/tutorials/dca-01-ctaux`）にあり、ダウンロードすることもできます：<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig2" data-filename="parm_fig2" target="_blank" rel="noopener">`parm_fig2`</a>、<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig3" data-filename="parm_fig3" target="_blank" rel="noopener">`parm_fig3`</a>、<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig5" data-filename="parm_fig5" target="_blank" rel="noopener">`parm_fig5`</a>、<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/run.sh" data-filename="run.sh" target="_blank" rel="noopener">`run.sh`</a>、<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/analyze.py" data-filename="analyze.py" target="_blank" rel="noopener">`analyze.py`</a>。`dca` は反復ごとに `ctaux` を起動するので、両方が `PATH` 上になければなりません。空の作業ディレクトリでチュートリアルを実行します。
 
 ```bash
 export PATH=/path-to-alps-installation/bin:$PATH
-sed -i.bak "s#/path-to-alps-installation#/your/alps/prefix#" parm_fig2 parm_fig3 parm_fig5
+mkdir dca01 && cd dca01
+sh /path-to-alps-installation/share/alps/tutorials/dca-01-ctaux/run.sh
 ```
 
-`dca` は初期の浴を `dca.G0_OMEGA_INPUT` に書き出し、同じディレクトリでの後の実行でそれを読み込むため、実行ごとに別のディレクトリを使います。`--NAME=value` の形の引数はパラメータファイルの値を上書きし、`dca` とそれが起動する `ctaux` の両方に効きます。
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/run.sh" data-filename="run.sh" target="_blank" rel="noopener">`run.sh`</a> は 3 つのパートを順に実行した後で `analyze.py` を実行し、1 コアで約 3 分かかります。クラスターライブラリは `PATH` 上の `dca` の隣にある `share/alps/dca/cluster.xml`、または環境変数 `DCA_CLUSTER_LIBRARY` で指定したファイルから取り、`--dca.LATTICE_LIBRARY` として渡します。`--NAME=value` の形の引数はパラメータファイルの値を上書きし、`dca` とそれが起動する `ctaux` の両方に効きます。`--BETA`、`--U`、`--ctaux.K` で各パートが走査する値を設定します。`dca` は初期の浴を `dca.G0_OMEGA_INPUT` に書き出し、同じディレクトリでの後の実行でそれを読み込むため、実行ごとに別のディレクトリを使います。
 
-**パート 1**（図 2）：化学ポテンシャルを密度 $0.9$ に調整しながら DCA を 8 回反復します。
+```sh
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+#
+# DCA-01: CT-AUX on the 2x2 DCA cluster, reproducing Figs. 2, 3 and 5 of
+# Gull, Werner, Parcollet and Troyer, EPL 82, 57003 (2008).
+#
+# Usage: sh /path/to/dca-01-ctaux/run.sh, from an empty working directory.
+#
+# Runs the three parts of the tutorial in the current directory, about three
+# minutes on one core, and then analyze.py. dca and ctaux must be on the PATH.
+# The cluster library is taken from <prefix>/share/alps/dca/cluster.xml next to
+# the dca on the PATH; set DCA_CLUSTER_LIBRARY to use another file. It is
+# passed on the command line, which overrides the placeholder path in the
+# parameter files, for dca and for the ctaux it starts.
+set -e
 
-```bash
-mkdir -p fig2 && cd fig2 && dca ../parm_fig2 > dca.log && cd ..
-```
+here=$(cd "$(dirname "$0")" && pwd)
 
-**パート 2**（図 3、図 1 挿入図）：6 つの温度で展開次数を求めます。続いて $\beta=16$ の浴から出発し、5 つの $K$ の値についてソルバーを 1 回ずつ呼び出します。
+for program in dca ctaux; do
+  command -v "$program" >/dev/null 2>&1 || { echo "run.sh: $program is not on the PATH" >&2; exit 1; }
+done
+library=${DCA_CLUSTER_LIBRARY:-$(dirname "$(command -v dca)")/../share/alps/dca/cluster.xml}
+[ -f "$library" ] || { echo "run.sh: no cluster library at $library; set DCA_CLUSTER_LIBRARY" >&2; exit 1; }
+lib="--dca.LATTICE_LIBRARY=$library"
 
-```bash
+# Part 1 (Fig. 2): eight DCA iterations with MU adjusted to density 0.9.
+mkdir -p fig2
+(cd fig2 && dca "$here/parm_fig2" "$lib" > dca.log)
+
+# Part 2 (Fig. 3): the expansion order at six temperatures, then (inset of
+# Fig. 1) one solver call for each K, starting from the bath at BETA = 16.
 for b in 4 8 16 24 32 40; do
-  mkdir -p fig3/beta$b && (cd fig3/beta$b && dca ../../parm_fig3 --BETA=$b > dca.log)
+  mkdir -p fig3/beta$b
+  (cd fig3/beta$b && dca "$here/parm_fig3" "$lib" --BETA=$b > dca.log)
 done
 for K in 1 5 10 20 40; do
-  mkdir -p fig3/K$K && (cd fig3/K$K && dca ../../parm_fig3 --BETA=16 --ctaux.K=$K --sc.MAX_IT=1 \
+  mkdir -p fig3/K$K
+  (cd fig3/K$K && dca "$here/parm_fig3" "$lib" --BETA=16 --ctaux.K=$K --sc.MAX_IT=1 \
       --dca.G0_OMEGA_INPUT=../beta16/G0_converged.h5 > dca.log)
 done
-```
 
-**パート 3**（図 5）：5 つの相互作用の強さでフラストレートしたプラケットを計算します。
-
-```bash
+# Part 3 (Fig. 5): the frustrated plaquette, t'/t = 0.9, for five values of U.
 for U in 3 4 5 6 7; do
-  mkdir -p fig5/U$U && (cd fig5/U$U && dca ../../parm_fig5 --U=$U > dca.log)
+  mkdir -p fig5/U$U
+  (cd fig5/U$U && dca "$here/parm_fig5" "$lib" --U=$U > dca.log)
 done
+
+python3 "$here/analyze.py"
 ```
 
-`dca` は反復ごとに $G$ の変化量を、`ctaux` は平均符号と密度を出力します。MPI を使う場合は `solver.SOLVER = mpirun -np 4 ctaux` とすると、ソルバーが 4 ランクで実行されます。このとき `ctaux.SWEEPS` は各ランクのスイープ数です。
+`dca` は反復ごとの $G$ の変化量を各実行の `dca.log` に、`ctaux` は平均符号と密度を出力します。MPI を使う場合は `solver.SOLVER = mpirun -np 4 ctaux` とすると、ソルバーが 4 ランクで実行されます。このとき `ctaux.SWEEPS` は各ランクのスイープ数です。
 
 ### 出力データとプロット
 
 `dca` は反復ごとにクラスターグリーン関数をテキストファイル（`G_omega_<n>`、`G_tau_<n>`、`G0_omega_<n>`、`selfenergy_<n>`）と `Greens_<n>.h5` に書き出します。`G_tau` と `G_omega` は最後の反復の結果です。`G_tau` の第 1 列は $\tau$ で、その後に $\mathbf K = (0,0),(\pi,\pi),(0,\pi),(\pi,0)$ の $G(\mathbf K,\tau)$ が、それぞれ上向きスピンと下向きスピンの順に並びます。`ctaux` は最後の反復の測定結果を `sim.h5` の `/simulation/results` に保存します：`Sign`、`order`（展開次数）、各クラスターサイトの `density` と `doubleoc` です。密度と二重占有は符号を掛けて蓄積されているので、$\langle\mathrm{sign}\rangle$ で割る必要があります。
 
-$2\times2$ クラスターの実空間グリーン関数はフーリエ変換 $G(\mathbf r,\tau) = \frac{1}{4}\sum_{\mathbf K} e^{i\mathbf K\cdot\mathbf r}G(\mathbf K,\tau)$ で得られます。次のスクリプトはすべての結果を出力し、下の図を作成します。
+$2\times2$ クラスターの実空間グリーン関数はフーリエ変換 $G(\mathbf r,\tau) = \frac{1}{4}\sum_{\mathbf K} e^{i\mathbf K\cdot\mathbf r}G(\mathbf K,\tau)$ で得られます。<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/analyze.py" data-filename="analyze.py" target="_blank" rel="noopener">`analyze.py`</a>（`run.sh` が最後に実行します）はすべての結果を出力し、下の図を作成します。
 
 ```python
+# SPDX-License-Identifier: MIT
+"""DCA-01: analysis of the CT-AUX runs on the 2x2 DCA cluster.
+
+Reads the output of run.sh in the current directory, prints the real-space
+cluster Green's functions (Fig. 2, upper panel, of Gull, Werner, Parcollet
+and Troyer, EPL 82, 57003 (2008)), the expansion order against beta and K
+with eq. (22) (Fig. 3 and the inset of Fig. 1), and the average sign of the
+frustrated plaquette (Fig. 5), and writes the three panels to ctaux_dca.png.
+"""
 import numpy as np
 import h5py
 
