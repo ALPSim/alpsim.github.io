@@ -9,10 +9,25 @@ hasCJKLanguage: true
 enableInlineShortcodes: true
 #copyright: "ALPS Collaboration"
 
+# llms.txt, llms-full.txt and a Markdown copy of every page (index.md), for AI
+# assistants. The llms and markdown formats are defined by the Hextra theme.
+outputFormats:
+  # index.md next to index.html, so relative links in the Markdown resolve as on the page.
+  markdown:
+    baseName: index
+    mediaType: text/markdown
+    isPlainText: true
+    ugly: false
+  llmsfull:
+    baseName: llms-full
+    mediaType: text/plain
+    isPlainText: true
+    notAlternative: true
+
 outputs:
-  home: [HTML]
-  page: [HTML]
-  section: [HTML, RSS]
+  home: [HTML, llms, llmsfull, markdown]
+  page: [HTML, markdown]
+  section: [HTML, RSS, markdown]
 
 defaultContentLanguage: en
     
@@ -279,6 +294,14 @@ params:
     displayToggle: true
   page:
     width: normal
+    # "Copy page" menu on documentation pages (Markdown copy, open in an AI assistant).
+    contextMenu:
+      enable: true
+      links:
+        - name: Open in ChatGPT
+          url: "https://chatgpt.com/?hints=search&q=Read+{markdown_url}+and+answer+questions+about+it."
+        - name: Open in Claude
+          url: "https://claude.ai/new?q=Read+{markdown_url}+and+answer+questions+about+it."
   editURL:
     enable: true
     base: "https://github.com/ALPSim/alpsim.github.io/edit/main/content"

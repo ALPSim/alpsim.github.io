@@ -1,5 +1,5 @@
 {{/* ALPS Chat Assistant Widget */}}
-<link rel="stylesheet" href="/css/chatbot.css">
+<link rel="stylesheet" href="/css/chatbot.css?v=2">
 <style>
 /* Diagram blocks — inlined so they are never overridden by theme cascade */
 .alps-diagram-wrap{margin:.45rem 0;border-radius:.45rem;overflow:hidden;border:1px solid rgba(0,0,0,.12)}
@@ -18,6 +18,12 @@ html.dark pre.alps-diagram{background:#1a1a10!important;color:#d8d8c0!important}
         <span id="alps-chat-subtitle">Keyword-based assistant &mdash; not AI</span>
       </div>
       <button id="alps-chat-close" aria-label="Close chat">&#x2715;</button>
+    </div>
+    <div id="alps-chat-ai">
+      <strong>{{ i18n "chatAiQuestion" }}</strong>
+      {{ i18n "chatAiGive" }}
+      <a href="{{ "start/ai/" | relLangURL }}">{{ i18n "chatAiHowTo" }}</a> &middot;
+      <a href="{{ "llms.txt" | relLangURL }}">llms.txt</a>
     </div>
     <div id="alps-chat-messages" role="log" aria-live="polite" aria-atomic="false"></div>
     <div id="alps-chat-input-area">

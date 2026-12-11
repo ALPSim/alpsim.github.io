@@ -45,3 +45,9 @@
   translation: "Also cite"
 - id: citeNote
   translation: "Note"
+- id: chatAiQuestion
+  translation: "Using ChatGPT, Claude or another AI assistant?"
+- id: chatAiGive
+  translation: "Give it the ALPS documentation:"
+- id: chatAiHowTo
+  translation: "how to"

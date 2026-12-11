@@ -40,6 +40,8 @@ $ pip install pyalps matplotlib
 - [密度矩阵重整化群](dmrg) — Heisenberg 链的基态能量
 - [精确对角化](ed) — 自旋链的三重态能隙
 
+使用 ChatGPT、Claude 或其他 AI 助手？[AI 助手](ai) 介绍如何把 ALPS 文档交给它。
+
 {{< callout type="info" >}}
 **在无显示器的机器（SSH、HPC）上**，`plt.show()` 无法打开窗口，请改用 `plt.savefig('figure.png')`。
 {{< /callout >}}

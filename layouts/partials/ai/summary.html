@@ -1,0 +1,9 @@
+{{- /* A one-line description of a page for llms.txt: its description, or the start of its text. */ -}}
+{{- $text := .Description -}}
+{{- if not $text -}}
+  {{- $text = partial "ai/markdown.html" . -}}
+  {{- $text = replaceRE "(?s)```.*?```" "" $text -}}
+  {{- $text = replaceRE `(?m)^\s*(#|>|\||!\[|---|\*\*(Note|Warning):\*\*|- \[).*$` "" $text -}}
+  {{- $text = replaceRE `\[([^\]]*)\]\([^)]*\)` "$1" $text -}}
+{{- end -}}
+{{- return ($text | replaceRE `\s+` " " | strings.TrimSpace | truncate 140) -}}

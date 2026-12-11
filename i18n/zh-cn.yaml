@@ -83,3 +83,9 @@
   translation: "ALPS Hirsch-Fye 杂质求解器"
 - id: citeComponentNote_dmft
   translation: "通过 DMFT 驱动程序使用杂质求解器时，也请引用相应求解器的文献。"
+- id: chatAiQuestion
+  translation: "使用 ChatGPT、Claude 或其他 AI 助手？"
+- id: chatAiGive
+  translation: "把 ALPS 文档交给它："
+- id: chatAiHowTo
+  translation: "使用方法"
