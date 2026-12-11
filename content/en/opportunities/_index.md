@@ -8,7 +8,7 @@ toc: false
 <details>
 <summary><strong>Software Engineer (Open‑Source Computational Physics)</strong></summary>
 
-**Opening:** Full‑time onsite (Blacksburg, VA) and part‑time remote (US‑based)
+**Opening:** Full‑time onsite (Blacksburg, VA)
 
 **Target start date**: Januray 2027 
 
@@ -64,7 +64,7 @@ You’ll join an international, interdisciplinary team of physicists and softwar
 - We welcome applicants from national labs, academia, industry, and open‑source communities.
 
 ## Compensation & benefits
-- Salary commensurate with experience and Virginia Tech policies; full‑time employees receive Virginia Tech university benefits.
+- Salary commensurate with experience and Virginia Tech policies.
 - Professional development via code workshops, international collaboration, community events, and other university resources.
 
 ## Apply
@@ -76,8 +76,6 @@ Please email the following to scarola@vt.edu (Subject: ALPS Software Engineer �
   <li>4) A short note on your experience with CI/CD, packaging, or HPC.</li>
 </ol>
 
-Learn more: ALPS website — https://alps.comp-phys.org/opportunities
 
-EEO: Virginia Tech is an equal opportunity/affirmative action employer and encourages applications from women, minorities, veterans, and persons with disabilities.
 
 </details>
