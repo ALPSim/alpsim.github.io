@@ -59,13 +59,9 @@ You’ll join an international, interdisciplinary team of physicists and softwar
 - Active community: public chat/support, tutorial videos, and international workshops/schools.
 
 ## Work arrangement & eligibility
-- Full‑time onsite roles are hired through Virginia Tech (Blacksburg, VA) with university benefits.
+- Full‑time onsite roles are hired through Virginia Tech (Blacksburg, VA).
 - Part‑time remote roles are available; the employee/contractor must be based in the United States (work performed for a US‑based entity).
 - We welcome applicants from national labs, academia, industry, and open‑source communities.
-
-## Compensation & benefits
-- Salary commensurate with experience and Virginia Tech policies.
-- Professional development via code workshops, international collaboration, community events, and other university resources.
 
 ## Apply
 Please email the following to scarola@vt.edu (Subject: ALPS Software Engineer – [Your Name]):
