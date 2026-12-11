@@ -10,7 +10,7 @@ toc: false
 
 **Opening:** Full‑time onsite (Blacksburg, VA) and part‑time remote (US‑based)
 
-**Target start date: Januray 2027 
+**Target start date**: Januray 2027 
 
 **Duration:**  1 year, with possibility of extension pending funding.
 
