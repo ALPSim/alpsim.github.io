@@ -1,9 +1,9 @@
 {{- /* llms-full.txt: every page of the site as Markdown, in the order of llms.txt. */ -}}
 # ALPS: Algorithms and Libraries for Physics Simulations
 
-> {{ site.Params.description }}
+> {{ i18n "llmsDescription" | default site.Params.description }}
 
-Source: {{ site.Home.Permalink }}. Each page below starts with its title and address.
+{{ i18n "llmsFullSource" (dict "site" site.Home.Permalink) }}
 {{ template "llms-full-page" site.Home }}
 {{- range site.Home.Sections }}{{ template "llms-full-section" . }}{{ end }}
 {{- define "llms-full-section" }}

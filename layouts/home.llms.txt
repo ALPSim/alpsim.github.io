@@ -5,11 +5,11 @@
 */ -}}
 # ALPS: Algorithms and Libraries for Physics Simulations
 
-> {{ site.Params.description }}
+> {{ i18n "llmsDescription" | default site.Params.description }}
 
-The links below point to Markdown copies of the pages of {{ site.Home.Permalink }}. All pages in one file: {{ with site.Home.OutputFormats.Get "llmsfull" }}{{ .Permalink }}{{ end }}
+{{ i18n "llmsLinks" (dict "site" site.Home.Permalink "full" (site.Home.OutputFormats.Get "llmsfull").Permalink) }}
 {{- with site.GetPage "/start/ai" }}
-How AI assistants can use this documentation: [{{ .Title }}]({{ (.OutputFormats.Get "markdown").Permalink }}).
+{{ i18n "llmsHowTo" }} [{{ .Title }}]({{ (.OutputFormats.Get "markdown").Permalink }})
 {{- end }}
 {{ range site.Home.Sections }}
 {{- template "llms-section" dict "page" . "level" 2 }}

@@ -46,3 +46,7 @@ citeComponentNote_dmft: "DMFT ドライバーを通じて不純物ソルバー�
 chatAiQuestion: "ChatGPT、Claude などの AI アシスタントを使っていますか？"
 chatAiGive: "ALPS のドキュメントを渡す："
 chatAiHowTo: "方法"
+llmsDescription: "量子スピン系や電子系などの量子格子模型をシミュレーションするためのオープンソースソフトウェアを開発する国際共同研究"
+llmsLinks: "以下のリンクは {{ .site }} の各ページの Markdown 版を指しています。全ページを 1 つにまとめたファイル：{{ .full }}"
+llmsHowTo: "AI アシスタントがこのドキュメントを使う方法："
+llmsFullSource: "出典：{{ .site }}。以下の各ページはタイトルとアドレスで始まります。"

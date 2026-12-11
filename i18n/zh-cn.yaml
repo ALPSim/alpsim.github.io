@@ -89,3 +89,11 @@
   translation: "把 ALPS 文档交给它："
 - id: chatAiHowTo
   translation: "使用方法"
+- id: llmsDescription
+  translation: "国际合作项目，开发用于模拟量子晶格模型（如量子自旋系统、电子系统等）的开源软件"
+- id: llmsLinks
+  translation: "以下链接指向 {{ .site }} 各页面的 Markdown 版本。所有页面合并为一个文件：{{ .full }}"
+- id: llmsHowTo
+  translation: "AI 助手如何使用本文档："
+- id: llmsFullSource
+  translation: "来源：{{ .site }}。以下每个页面以其标题和地址开头。"
