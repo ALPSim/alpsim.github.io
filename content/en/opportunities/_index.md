@@ -70,10 +70,10 @@ You’ll join an international, interdisciplinary team of physicists and softwar
 ## Apply
 Please email the following to scarola@vt.edu (Subject: ALPS Software Engineer – [Your Name]):
 <ol style="list-style-type: none;">
-  <li>1) CV or résumé;</li>
-  <li>2) GitHub (or similar) profile;</li>
-  <li>3) 1–3 examples of relevant code contributions;</li>
-  <li>4) A short note on your experience with CI/CD, packaging, or HPC.</li>
+  <li> CV or résumé;</li>
+  <li> GitHub (or similar) profile;</li>
+  <li> 1–3 examples of relevant code contributions;</li>
+  <li> A short note on your experience with CI/CD, packaging, or HPC.</li>
 </ol>
 
 
