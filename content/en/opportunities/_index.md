@@ -8,13 +8,13 @@ toc: false
 <details>
 <summary><strong>Software Engineer (Open‑Source Computational Physics)</strong></summary>
 
-**Multiple openings:** Full‑time onsite (Blacksburg, VA) and part‑time remote (US‑based)
+**Opening:** Full‑time onsite (Blacksburg, VA) and part‑time remote (US‑based)
 
-**Target start:** Summer 2026 (subject to project timelines)
+**Target start date: Januray 2027 
 
-**Duration:**  Up to 2 years, unless further funding is secured.
+**Duration:**  1 year, with possibility of extension pending funding.
 
-**Employer of record:** Virginia Tech (full‑time roles include university benefits)
+**Employer of record:** Virginia Tech 
 
 ## About ALPS
 [ALPS (Applications and Libraries for Physics Simulations)](https://alps.comp-phys.org) is a long‑running, open‑source software ecosystem used worldwide to model complex quantum and classical systems.  Its uses span condensed matter, quantum computing, AMO physics, materials science, and quantum chemistry. The platform has supported thousands of users across 50+ countries and 1,500+ citing publications, and it is central to training the next‑generation quantum workforce.
