@@ -1,7 +1,8 @@
 {{- /*
   One bibliographic record from the ALPS CITATION.cff, rendered as a citation
   line, link buttons and a generated BibTeX file.
-  Context: dict "ref" (the CFF record) "key" (its ALPS reference key).
+  Context: dict "ref" (the CFF record) "key" (its ALPS reference key), and
+  "markdown" true for a plain Markdown line instead of HTML.
 */ -}}
 {{- $r := .ref -}}
 {{- $key := .key -}}
@@ -123,6 +124,11 @@
 {{- end -}}
 {{- $buttons = $buttons | append (dict "text" "BibTeX" "icon" "format_quote" "link" $bibfile.RelPermalink) -}}
 
+{{- if .markdown -}}
+{{- $links := slice -}}
+{{- range $buttons -}}{{- $links = $links | append (printf "[%s](%s)" .text (absURL .link)) -}}{{- end -}}
+- {{ $authors }}, *{{ $title }}*, {{ $venue | replaceRE "</?strong>" "**" | replaceRE "</?em>" "*" | htmlUnescape }}. {{ delimit $links " " }}
+{{- else -}}
 <p class="alps-citation" id="ref-{{ $key | anchorize }}">{{ $authors }}, <em>{{ $title }}</em>, {{ $venue | safeHTML }}.</p>
 <div class="btn-grid-4">
 {{- range $buttons }}
@@ -130,3 +136,4 @@
 <a href="{{ .link }}" class="btn btn-outlined-primary"{{ if $external }} target="_blank" rel="noreferrer"{{ end }}><span class="material-icons">{{ .icon }}</span> {{ .text }}</a>
 {{- end }}
 </div>
+{{- end -}}

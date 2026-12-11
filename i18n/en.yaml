@@ -45,3 +45,15 @@
   translation: "Also cite"
 - id: citeNote
   translation: "Note"
+- id: chatAiQuestion
+  translation: "Using ChatGPT, Claude or another AI assistant?"
+- id: chatAiGive
+  translation: "Give it the ALPS documentation:"
+- id: chatAiHowTo
+  translation: "how to"
+- id: llmsLinks
+  translation: "The links below point to Markdown copies of the pages of {{ .site }}. All pages in one file: {{ .full }}"
+- id: llmsHowTo
+  translation: "How AI assistants can use this documentation:"
+- id: llmsFullSource
+  translation: "Source: {{ .site }}. Each page below starts with its title and address."

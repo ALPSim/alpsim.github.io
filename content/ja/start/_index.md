@@ -40,6 +40,8 @@ ALPSをインストールしたら、以下のクイックスタート例をお�
 - [密度行列繰り込み群法](dmrg) — Heisenberg鎖の基底状態エネルギー
 - [厳密対角化法](ed) — スピン鎖の三重項ギャップ
 
+ChatGPT、Claude などの AI アシスタントを使う場合は、[AI アシスタント](ai) で ALPS のドキュメントを渡す方法を説明しています。
+
 {{< callout type="info" >}}
 **ディスプレイのないマシン（SSH、HPC）では** `plt.show()` はウィンドウを開けないので、`plt.savefig('figure.png')` に置き換えてください。
 {{< /callout >}}

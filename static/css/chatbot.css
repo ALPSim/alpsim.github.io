@@ -64,6 +64,36 @@ html.dark #alps-chat-window {
   border-color: rgba(255, 255, 255, 0.1);
 }
 
+/* ---- AI-assistant note under the header ---- */
+#alps-chat-ai {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #333;
+  background: hsl(var(--primary-hue, 42deg) var(--primary-saturation, 50%) 95%);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+#alps-chat-ai strong {
+  display: block;
+}
+
+#alps-chat-ai a {
+  color: hsl(var(--primary-hue, 42deg) var(--primary-saturation, 50%) 32%);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+html.dark #alps-chat-ai {
+  color: #e5e5e5;
+  background: #26262a;
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+html.dark #alps-chat-ai a {
+  color: hsl(var(--primary-hue, 42deg) var(--primary-saturation, 50%) 65%);
+}
+
 /* ---- Header ---- */
 #alps-chat-header {
   background: hsl(var(--primary-hue, 42deg) var(--primary-saturation, 50%) 42%);
