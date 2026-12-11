@@ -31,7 +31,7 @@ ALPS（Algorithms and Libraries for Physics Simulations）は、量子および�
 {{< cta-button text="モデル" link="documentation/models/" icon="science" >}}
 {{< cta-button text="Discord" link="https://discord.gg/JRNWnnva9g" icon="forum" >}}
 {{< cta-button text="よくある質問" link="faqs" icon="help" >}}
-{{< cta-button text="論文リンク" link="https://iopscience.iop.org/article/10.1088/1742-5468/2011/05/P05001" icon="article" >}}
+{{< cta-button text="採用情報" link="opportunities" icon="work" >}}
 {{< cta-button text="引用" link="documentation/pubs/" icon="format_quote" >}}
 </div>
 

@@ -53,31 +53,35 @@ languages:
           name: Events
           pageRef: /events
           weight: 7
+        - identifier: opportunities
+          name: Opportunities
+          pageRef: /opportunities
+          weight: 8
         - identifier: faqs
           name: FAQs
           pageRef: /faqs
-          weight: 8
-        - name: Search
           weight: 9
+        - name: Search
+          weight: 10
           params:
             type: search
         - name: GitHub
-          weight: 10
+          weight: 11
           url: "https://github.com/ALPSim"
           params:
             icon: github
         - name: Discord
-          weight: 11
+          weight: 12
           url: "https://discord.gg/JRNWnnva9g"
           params:
             icon: discord
         - name: YouTube
-          weight: 12
+          weight: 13
           url: "https://youtube.com/@ALPS-Collaboration"
           params:
             icon: youtube
         - name: Toggle
-          weight: 13
+          weight: 14
           params:
             type: theme-toggle
             icon: sun
@@ -124,31 +128,35 @@ languages:
           name: 活动日程
           pageRef: /events
           weight: 7
+        - identifier: opportunities
+          name: 招聘信息
+          pageRef: /opportunities
+          weight: 8
         - identifier: faqs
           name: 常见问题
           pageRef: /faqs
-          weight: 8
-        - name: 搜索
           weight: 9
+        - name: 搜索
+          weight: 10
           params:
             type: search
         - name: GitHub
-          weight: 10
+          weight: 11
           url: "https://github.com/ALPSim"
           params:
             icon: github
         - name: Discord
-          weight: 11
+          weight: 12
           url: "https://discord.gg/JRNWnnva9g"
           params:
             icon: discord
         - name: YouTube
-          weight: 12
+          weight: 13
           url: "https://youtube.com/@ALPS-Collaboration"
           params:
             icon: youtube
         - name: 切换模式
-          weight: 13
+          weight: 14
           params:
             type: theme-toggle
             icon: sun
@@ -195,31 +203,35 @@ languages:
           name: イベント
           pageRef: /events
           weight: 7
+        - identifier: opportunities
+          name: 採用情報
+          pageRef: /opportunities
+          weight: 8
         - identifier: faqs
           name: よくある質問
           pageRef: /faqs
-          weight: 8
-        - name: 検索
           weight: 9
+        - name: 検索
+          weight: 10
           params:
             type: search
         - name: GitHub
-          weight: 10
+          weight: 11
           url: "https://github.com/ALPSim"
           params:
             icon: github
         - name: Discord
-          weight: 11
+          weight: 12
           url: "https://discord.gg/JRNWnnva9g"
           params:
             icon: discord
         - name: YouTube
-          weight: 12
+          weight: 13
           url: "https://youtube.com/@ALPS-Collaboration"
           params:
             icon: youtube
         - name: モード切替
-          weight: 13
+          weight: 14
           params:
             type: theme-toggle
             icon: sun
