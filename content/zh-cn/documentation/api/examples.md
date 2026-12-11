@@ -374,9 +374,9 @@ plt.show()
 
 以下问题会影响本页的测量。每一项都给出了在修复发布之前的处理办法；修复进度见所链接的 issue，修复内容会列在发布说明中。
 
-- `loop` 设置 `MEASURE[Green Function]=true` 时：运行结束时的评估失败，报错 `scalar - vector conflict in path: .../Green's Function/labels`，并且不写出结果文件。请改用 `dirloop_sse` 测量格林函数（[ALPS #420](https://github.com/ALPSim/ALPS/issues/420)）。
+- `loop` 设置 `MEASURE[Green Function]=true` 时：运行结束时的评估失败，报错 `scalar - vector conflict in path: .../Green's Function/labels`，并且不写出结果文件。请改用 `dirloop_sse` 测量格林函数（[ALPS #420](https://github.com/ALPSim/ALPS/issues/420)）。3.0.0 之后的 `loop` 不再提供格林函数测量，会在开始时报错停止，并提示改用 `dirloop_sse`（[ALPS #511](https://github.com/ALPSim/ALPS/pull/511)）。
 - `dirloop_sse` 的 `Green's Function` 在某些设置下是错误的（[ALPS #390](https://github.com/ALPSim/ALPS/issues/390)）。在反铁磁体上缺少符号 $(-1)^{r}$，因此请像示例 2 那样使用绝对值。设置 `SKIP` 时数值会大 `SKIP` 倍；`RESTRICT_MEASUREMENTS` 以及软核玻色子的 `NO_WORMWEIGHT=1` 也会给出错误的值。测量格林函数时请不要设置这些参数。
-- `worm`：不指定观测量名称调用 `pyalps.loadMeasurements(files)` 会返回空列表，因为一个内部观测量（`Time interval`）无法读取。请传入所需的名称，例如 `pyalps.loadMeasurements(files, ['Density', 'Stiffness'])`（[ALPS #421](https://github.com/ALPSim/ALPS/issues/421)）。
-- `fulldiag` 配合 `MEASURE_CORRELATIONS` 或 `MEASURE_STRUCTURE_FACTOR` 时：`fulldiag_evaluate`（由 `evaluateFulldiagVersusT` 调用）会崩溃。`MEASURE_AVERAGE` 和 `MEASURE_LOCAL` 可以正常使用。请把热力学量和关联函数分成两个任务运行（[ALPS #422](https://github.com/ALPSim/ALPS/issues/422)）。
+- `worm`：不指定观测量名称调用 `pyalps.loadMeasurements(files)` 会返回空列表，因为一个内部观测量（`Time interval`）无法读取。请传入所需的名称，例如 `pyalps.loadMeasurements(files, ['Density', 'Stiffness'])`（[ALPS #421](https://github.com/ALPSim/ALPS/issues/421)）。3.0.0 之后已由 [ALPS #515](https://github.com/ALPSim/ALPS/pull/515) 修复。
+- `fulldiag` 配合 `MEASURE_CORRELATIONS` 或 `MEASURE_STRUCTURE_FACTOR` 时：`fulldiag_evaluate`（由 `evaluateFulldiagVersusT` 调用）会崩溃。`MEASURE_AVERAGE` 和 `MEASURE_LOCAL` 可以正常使用。请把热力学量和关联函数分成两个任务运行（[ALPS #422](https://github.com/ALPSim/ALPS/issues/422)）。3.0.0 之后已由 [ALPS #510](https://github.com/ALPSim/ALPS/pull/510) 修复。
 - 在周期晶格和梯子晶格上，`dmrg` 的 `MEASURE_CORRELATIONS` 给出错误的值（[ALPS #390](https://github.com/ALPSim/ALPS/issues/390)）。在开链上（如示例 4），其结果与精确对角化一致。
 - 评估函数（`evaluateSpinMC`、`evaluateQWL`、`evaluateFulldiagVersusT` 等）只有在同一 Python 会话中先调用过 `runApplication` 时才能找到所需的辅助程序。在单独的分析脚本中，请把 `pyalps` 包的 `bin` 目录加入 `PATH`。3.0.0 之后已由 [ALPS #158](https://github.com/ALPSim/ALPS/pull/158) 修复。
