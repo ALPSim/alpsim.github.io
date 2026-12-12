@@ -1,6 +1,6 @@
 
 ---
-title: ALPS installation
+title: Installation
 description: "ALPS Installation"
 toc: true
 cascade:
@@ -14,15 +14,12 @@ ALPS supports three installation methods on Mac and Linux. Choose the one that f
 
 **Advanced users** who need full control over the build, for example to link against custom libraries, should build the release from source.
 
-**Developers** who want the newest, unreleased code from the `master` branch, for example to contribute to ALPS, should follow the development build. It has different requirements from the release build.
-
 **HPC system operators and users on HPC clusters** should use Spack, particularly if their system already manages software through Spack.
 
 <div class="btn-grid">
-{{< cta-button text="Binary Installation" link="binary" icon="download" >}}
-{{< cta-button text="Source Installation (Release)" link="source" icon="code" >}}
-{{< cta-button text="Development Version (master)" link="source-master" icon="build" >}}
-{{< cta-button text="Spack Installation" link="spack" icon="storage" >}}
+{{< cta-button text="Install with pip" link="binary" icon="download" >}}
+{{< cta-button text="Build from source" link="source" icon="code" >}}
+{{< cta-button text="Install with Spack" link="spack" icon="storage" >}}
 </div>
 
 If you encounter trouble during installation, please file an issue or reach us on Discord — we will do our best to help.
