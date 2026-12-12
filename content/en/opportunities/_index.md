@@ -10,7 +10,7 @@ toc: false
 
 **Opening:** Full‑time onsite (Blacksburg, VA)
 
-**Target start date**: Januray 2027 
+**Target start date**: The position is available immediately, with a preferred start date in Spring 2027
 
 **Duration:**  1 year, with possibility of extension pending funding.
 
