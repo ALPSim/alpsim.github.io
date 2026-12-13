@@ -14,6 +14,9 @@ cascade:
 pip install pyalps
 ```
 
+root権限がない場合は、[venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/)または
+[condaの環境](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)にインストールする必要があるかもしれません。
+
 このパッケージでは足りない場合：
 
 - **並列（MPI）実行：** パッケージのプログラムは逐次実行されます。[ソースからビルド](../source)するか、

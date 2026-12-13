@@ -14,6 +14,9 @@ cascade:
 pip install pyalps
 ```
 
+没有 root 权限时，您可能需要安装到 [venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) 或
+[conda 环境](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)中。
+
 如果这个包不能满足需要：
 
 - **并行（MPI）运行：** 包中的程序只能串行运行。请[从源码构建](../source)或

@@ -15,6 +15,9 @@ The prebuilt package contains the Python package `pyalps` and the ALPS programs 
 pip install pyalps
 ```
 
+Without root access, you may need to install into a [venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) or
+[conda environment](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html).
+
 When this package is not enough:
 
 - **Parallel (MPI) runs:** the packaged programs run serially. [Build from source](../source) or
