@@ -10,7 +10,7 @@ weight: 1
 
 ALPS supports three installation methods on Mac and Linux. Choose the one that fits your situation:
 
-**Most users should install the binary package.** It is the fastest and easiest way to get ALPS running, requiring no compilation and no special system privileges.
+**Most users should install with pip.** It is the fastest and easiest way to get ALPS running, requiring no compilation and no special system privileges.
 
 **Advanced users** who need full control over the build, for example to link against custom libraries, should build the release from source.
 

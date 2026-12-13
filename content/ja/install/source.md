@@ -10,7 +10,7 @@ cascade:
 ---
 
 このページでは、**ALPS 3.1.0リリース**をソースからビルドします。ほとんどのユーザーには
-[バイナリパッケージ](../binary)（`pip install pyalps`）の方が適しています。並列（MPI）実行をしたい場合、
+[pipでのインストール](../binary)（`pip install pyalps`）の方が適しています。並列（MPI）実行をしたい場合、
 独自のコンパイラや数値ライブラリを使いたい場合、ALPSのC++ライブラリを使いたい場合に、ソースからビルドしてください。
 
 > **3.0.0から移行する場合：** 新しくクローンして始めてください。`alpsvars.sh`は廃止されました。
@@ -19,8 +19,8 @@ cascade:
 
 ### 依存関係のインストール
 
-必要なもの：C++17コンパイラ（GCC ≥ 11 または Clang）、Python ≥ 3.10、Boost ≥ 1.76（ヘッダーのみ）、
-HDF5 ≥ 1.10.5、BLAS/LAPACK、Eigen ≥ 3.3、MPI。新しいシステムでは、まずこれらをインストールしてください：
+必要なもの：C++17コンパイラ（GCC または Clang）、Python ≥ 3.10、Boost ≥ 1.76（ヘッダーのみ）、
+HDF5 ≥ 1.10.5、BLAS/LAPACK、Eigen、MPI。新しいシステムでは、まずこれらをインストールしてください：
 
 {{< tabs >}}
 
@@ -116,7 +116,8 @@ export Boost_ROOT=$HOME/boost          # in every shell you build in
 ```
 </details>
 
-次に、お使いのPython環境（venvまたはconda）を使うか新しく作成し、その環境にCMakeとNinjaを
+次に、お使いのPython環境（[venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/)または
+[conda](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)）を使うか新しく作成し、その環境にCMakeとNinjaを
 インストールします：
 
 ```ShellSession
@@ -135,7 +136,7 @@ cmake --build --preset mpi
 ```
 
 condaでは、`$VIRTUAL_ENV`の代わりに`$CONDA_PREFIX`と書いてください。MPIを使わない場合は、
-ここと以降で`mpi`の代わりに`default`と書いてください。ビルドには15〜60分かかります。メモリの少ない
+ここと以降で`mpi`の代わりに`default`と書いてください。ビルドには4コアで約20分かかります。メモリの少ない
 マシンでは、ビルドコマンドに`--parallel 2`を追加してください。
 
 ALPSへの貢献などのために未リリースの`master`ブランチをビルドする場合は、`--branch v3.1.0`を省き、

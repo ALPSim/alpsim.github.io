@@ -9,8 +9,8 @@ cascade:
     type: docs
 ---
 
-This page builds the **ALPS 3.1.0 release** from source. Most users are better served by the
-[binary package](../binary) (`pip install pyalps`). Build from source for parallel (MPI) runs,
+This page builds the **ALPS 3.1.0 release** from source. Most users are better served by
+[installing with pip](../binary) (`pip install pyalps`). Build from source for parallel (MPI) runs,
 for your own compilers or numerical libraries, or to use the ALPS C++ libraries.
 
 > **Coming from 3.0.0?** Start from a new clone. `alpsvars.sh` is gone.
@@ -19,8 +19,8 @@ for your own compilers or numerical libraries, or to use the ALPS C++ libraries.
 
 ### Install the dependencies
 
-You need a C++17 compiler (GCC ≥ 11 or Clang), Python ≥ 3.10, Boost ≥ 1.76 (headers only),
-HDF5 ≥ 1.10.5, BLAS/LAPACK, Eigen ≥ 3.3 and MPI. On a fresh system, install them first:
+You need a C++17 compiler (GCC or Clang), Python ≥ 3.10, Boost ≥ 1.76 (headers only),
+HDF5 ≥ 1.10.5, BLAS/LAPACK, Eigen and MPI. On a fresh system, install them first:
 
 {{< tabs >}}
 
@@ -116,7 +116,8 @@ export Boost_ROOT=$HOME/boost          # in every shell you build in
 ```
 </details>
 
-Then use a Python environment of your own (venv or conda) or create one, and install CMake
+Then use a Python environment of your own ([venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) or
+[conda](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)) or create one, and install CMake
 and Ninja into it:
 
 ```ShellSession
@@ -135,7 +136,7 @@ cmake --build --preset mpi
 ```
 
 With conda, write `$CONDA_PREFIX` instead of `$VIRTUAL_ENV`. Without MPI, write `default`
-instead of `mpi`, here and below. The build takes 15 to 60 minutes; on a machine with little
+instead of `mpi`, here and below. The build takes about 20 minutes on 4 cores; on a machine with little
 memory, add `--parallel 2` to the build command.
 
 To build the unreleased `master` branch instead, for example to contribute, leave out

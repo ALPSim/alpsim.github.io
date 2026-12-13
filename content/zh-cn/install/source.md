@@ -10,7 +10,7 @@ cascade:
 ---
 
 本页面介绍如何从源码构建 **ALPS 3.1.0 正式版**。对大多数用户来说，
-[二进制包](../binary)（`pip install pyalps`）更合适。如果您需要并行（MPI）运行、
+[通过 pip 安装](../binary)（`pip install pyalps`）更合适。如果您需要并行（MPI）运行、
 使用自己的编译器或数值库，或者使用 ALPS 的 C++ 库，再从源码构建。
 
 > **从 3.0.0 升级？** 请从新的克隆开始。`alpsvars.sh` 已移除。
@@ -19,8 +19,8 @@ cascade:
 
 ### 安装依赖项
 
-您需要 C++17 编译器（GCC ≥ 11 或 Clang）、Python ≥ 3.10、Boost ≥ 1.76（只需头文件）、
-HDF5 ≥ 1.10.5、BLAS/LAPACK、Eigen ≥ 3.3 和 MPI。在全新的系统上，请先安装它们：
+您需要 C++17 编译器（GCC 或 Clang）、Python ≥ 3.10、Boost ≥ 1.76（只需头文件）、
+HDF5 ≥ 1.10.5、BLAS/LAPACK、Eigen 和 MPI。在全新的系统上，请先安装它们：
 
 {{< tabs >}}
 
@@ -114,7 +114,8 @@ export Boost_ROOT=$HOME/boost          # in every shell you build in
 ```
 </details>
 
-然后使用您自己的 Python 环境（venv 或 conda）或新建一个，并在其中安装 CMake 和 Ninja：
+然后使用您自己的 Python 环境（[venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) 或
+[conda](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)）或新建一个，并在其中安装 CMake 和 Ninja：
 
 ```ShellSession
 python3 -m venv alps-env
@@ -132,7 +133,7 @@ cmake --build --preset mpi
 ```
 
 使用 conda 时，请把 `$VIRTUAL_ENV` 换成 `$CONDA_PREFIX`。不使用 MPI 时，请在此处及下文中把
-`mpi` 换成 `default`。构建需要 15 到 60 分钟；在内存较小的机器上，请在构建命令中加上
+`mpi` 换成 `default`。在 4 核机器上构建大约需要 20 分钟；在内存较小的机器上，请在构建命令中加上
 `--parallel 2`。
 
 如需构建尚未发布的 `master` 分支（例如为 ALPS 贡献代码），请去掉 `--branch v3.1.0`，并参阅
