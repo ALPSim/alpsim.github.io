@@ -5,6 +5,8 @@ weight: 2
 toc: true
 aliases:
   - source-master
+tabs:
+  sync: true
 cascade:
     type: docs
 ---
@@ -18,6 +20,10 @@ cascade:
 {{% steps %}}
 
 ### 依存関係のインストール
+
+{{< tabs >}}
+
+{{< tab name="システム + venv" >}}
 
 必要なもの：C++17コンパイラ（GCC または Clang）、Python ≥ 3.10、Boost ≥ 1.76（ヘッダーのみ）、
 HDF5 ≥ 1.10.5、BLAS/LAPACK、Eigen、MPI。新しいシステムでは、まずこれらをインストールしてください：
@@ -97,9 +103,7 @@ condaや`pip`のMPIではなく、サイトのMPIを使ってください。ク�
 
 {{< /tabs >}}
 
-次に、お使いのPython環境（[venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/)または
-[conda](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)）を使うか新しく作成し、その環境にCMakeとNinjaを
-インストールします：
+次に、お使いの[venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/)を使うか新しく作成し、その環境にCMakeとNinjaをインストールします：
 
 ```ShellSession
 python3 -m venv alps-env
@@ -122,8 +126,30 @@ cd boost-1.87.0
 cd ..
 ```
 </details>
+{{< /tab >}}
+
+{{< tab name="Conda" >}}
+
+```ShellSession
+conda create -n alps -c conda-forge cxx-compiler "binutils<2.45" cmake ninja git \
+      python libboost-devel hdf5 openblas eigen gsl sqlite nfft fftw gtest \
+      libxslt openmpi
+conda activate alps
+export CMAKE_PREFIX_PATH="$CONDA_PREFIX"
+```
+
+`export`の行により、CMakeはこの環境のライブラリを使います。macOSでは、先に`xcode-select --install`を実行してください。
+
+<p class="install-fineprint"><code>binutils</code>のバージョン指定は、Linuxでのpyalpsのインポートエラー（<code>GLIBC_ABI_GNU2_TLS not found</code>）を避けるためのものです。nanobind側で解消されれば不要になります。</p>
+{{< /tab >}}
+
+{{< /tabs >}}
 
 ### ダウンロードとビルド
+
+{{< tabs >}}
+
+{{< tab name="システム + venv" >}}
 
 ```ShellSession
 git clone --branch v3.1.0 --depth 1 https://github.com/ALPSim/ALPS alps-src
@@ -131,8 +157,21 @@ cd alps-src
 cmake --preset mpi --install-prefix "$VIRTUAL_ENV"
 cmake --build --preset mpi
 ```
+{{< /tab >}}
 
-condaでは、`$VIRTUAL_ENV`の代わりに`$CONDA_PREFIX`と書いてください。MPIを使わない場合は、
+{{< tab name="Conda" >}}
+
+```ShellSession
+git clone --branch v3.1.0 --depth 1 https://github.com/ALPSim/ALPS alps-src
+cd alps-src
+cmake --preset mpi --install-prefix "$CONDA_PREFIX" -DALPS_ENABLE_NFFT=ON
+cmake --build --preset mpi
+```
+{{< /tab >}}
+
+{{< /tabs >}}
+
+MPIを使わない場合は、
 ここと以降で`mpi`の代わりに`default`と書いてください。ビルドには4コアで約20分かかります。メモリの少ない
 マシンでは、ビルドコマンドに`--parallel 2`を追加してください。
 
@@ -172,6 +211,8 @@ PYALPS_BUNDLE_APPLICATIONS=OFF pip install ./python/pyalps
 - **別の場所にあるライブラリ：** `export CMAKE_PREFIX_PATH=/path/to/hdf5:/path/to/openblas`
 - **BLAS：** 最初の`cmake`コマンドに`-DBLA_VENDOR=Intel10_64lp`（MKL）または`-DBLA_VENDOR=OpenBLAS`を
   追加します。
+- **CT-HYBの周波数測定の高速化：** NFFT3（3.4以降）とFFTW3をインストールし（Ubuntu 24.04では
+  `sudo apt install libnfft3-dev libfftw3-dev`）、最初の`cmake`コマンドに`-DALPS_ENABLE_NFFT=ON`を追加します。
 
 ## コーディングエージェントを使う
 

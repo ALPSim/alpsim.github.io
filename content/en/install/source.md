@@ -5,6 +5,8 @@ weight: 2
 toc: true
 aliases:
   - source-master
+tabs:
+  sync: true
 cascade:
     type: docs
 ---
@@ -18,6 +20,10 @@ for your own compilers or numerical libraries, or to use the ALPS C++ libraries.
 {{% steps %}}
 
 ### Install the dependencies
+
+{{< tabs >}}
+
+{{< tab name="System + venv" >}}
 
 You need a C++17 compiler (GCC or Clang), Python ≥ 3.10, Boost ≥ 1.76 (headers only),
 HDF5 ≥ 1.10.5, BLAS/LAPACK, Eigen and MPI. On a fresh system, install them first:
@@ -97,9 +103,7 @@ network.
 
 {{< /tabs >}}
 
-Then use a Python environment of your own ([venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) or
-[conda](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)) or create one, and install CMake
-and Ninja into it:
+Then use a [venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) of your own or create one, and install CMake and Ninja into it:
 
 ```ShellSession
 python3 -m venv alps-env
@@ -122,8 +126,30 @@ cd boost-1.87.0
 cd ..
 ```
 </details>
+{{< /tab >}}
+
+{{< tab name="Conda" >}}
+
+```ShellSession
+conda create -n alps -c conda-forge cxx-compiler "binutils<2.45" cmake ninja git \
+      python libboost-devel hdf5 openblas eigen gsl sqlite nfft fftw gtest \
+      libxslt openmpi
+conda activate alps
+export CMAKE_PREFIX_PATH="$CONDA_PREFIX"
+```
+
+The `export` line makes CMake take the libraries from this environment. On macOS, run `xcode-select --install` first.
+
+<p class="install-fineprint">The <code>binutils</code> pin avoids a pyalps import error (<code>GLIBC_ABI_GNU2_TLS not found</code>) on Linux. It can go once nanobind no longer triggers it.</p>
+{{< /tab >}}
+
+{{< /tabs >}}
 
 ### Download and build
+
+{{< tabs >}}
+
+{{< tab name="System + venv" >}}
 
 ```ShellSession
 git clone --branch v3.1.0 --depth 1 https://github.com/ALPSim/ALPS alps-src
@@ -131,8 +157,21 @@ cd alps-src
 cmake --preset mpi --install-prefix "$VIRTUAL_ENV"
 cmake --build --preset mpi
 ```
+{{< /tab >}}
 
-With conda, write `$CONDA_PREFIX` instead of `$VIRTUAL_ENV`. Without MPI, write `default`
+{{< tab name="Conda" >}}
+
+```ShellSession
+git clone --branch v3.1.0 --depth 1 https://github.com/ALPSim/ALPS alps-src
+cd alps-src
+cmake --preset mpi --install-prefix "$CONDA_PREFIX" -DALPS_ENABLE_NFFT=ON
+cmake --build --preset mpi
+```
+{{< /tab >}}
+
+{{< /tabs >}}
+
+Without MPI, write `default`
 instead of `mpi`, here and below. The build takes about 20 minutes on 4 cores; on a machine with little
 memory, add `--parallel 2` to the build command.
 
@@ -173,6 +212,8 @@ Set these before the first `cmake` command. If you already ran it, add `--fresh`
 - **Libraries in other locations:** `export CMAKE_PREFIX_PATH=/path/to/hdf5:/path/to/openblas`
 - **BLAS:** add `-DBLA_VENDOR=Intel10_64lp` (MKL) or `-DBLA_VENDOR=OpenBLAS` to the first
   `cmake` command.
+- **Faster CT-HYB frequency measurements:** install NFFT3 3.4 or newer with FFTW3 (on Ubuntu 24.04:
+  `sudo apt install libnfft3-dev libfftw3-dev`) and add `-DALPS_ENABLE_NFFT=ON` to the first `cmake` command.
 
 ## Use a coding agent
 

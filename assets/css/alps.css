@@ -312,3 +312,10 @@ details.install-aside > summary {
 .roman-list ol {
   list-style-type: lower-roman;
 }
+
+/* Build-from-source page: a maintenance note under a command box. */
+.install-fineprint {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
