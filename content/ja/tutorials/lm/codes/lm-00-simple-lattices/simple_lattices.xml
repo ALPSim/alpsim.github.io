@@ -1,0 +1,59 @@
+<LATTICES>
+
+  <!-- 1. ブラベー格子：長さ 1 の原始格子ベクトル 2 本 -->
+  <LATTICE name="square" dimension="2">
+    <BASIS>
+      <VECTOR>1 0</VECTOR>
+      <VECTOR>0 1</VECTOR>
+    </BASIS>
+  </LATTICE>
+
+  <!-- 2. 単位格子：格子点 1 個と結合 2 本（原始格子ベクトルごとに 1 本） -->
+  <UNITCELL name="one site, two bonds" dimension="2" vertices="1">
+    <VERTEX id="1" type="0"><COORDINATE>0 0</COORDINATE></VERTEX>
+    <EDGE type="0"><SOURCE vertex="1"/><TARGET vertex="1" offset="1 0"/></EDGE>
+    <EDGE type="0"><SOURCE vertex="1"/><TARGET vertex="1" offset="0 1"/></EDGE>
+  </UNITCELL>
+
+  <!-- 3. 有限格子：L x W 個の単位格子、両方向とも周期境界 -->
+  <LATTICEGRAPH name="my square lattice">
+    <FINITELATTICE>
+      <LATTICE ref="square"/>
+      <PARAMETER name="W" default="L"/>
+      <EXTENT dimension="1" size="L"/>
+      <EXTENT dimension="2" size="W"/>
+      <BOUNDARY type="periodic"/>
+    </FINITELATTICE>
+    <UNITCELL ref="one site, two bonds"/>
+  </LATTICEGRAPH>
+
+  <!-- 同じ 3 ステップを 3 次元で：単純立方格子 -->
+  <LATTICE name="cubic" dimension="3">
+    <BASIS>
+      <VECTOR>1 0 0</VECTOR>
+      <VECTOR>0 1 0</VECTOR>
+      <VECTOR>0 0 1</VECTOR>
+    </BASIS>
+  </LATTICE>
+
+  <UNITCELL name="one site, three bonds" dimension="3" vertices="1">
+    <VERTEX id="1" type="0"><COORDINATE>0 0 0</COORDINATE></VERTEX>
+    <EDGE type="0"><SOURCE vertex="1"/><TARGET vertex="1" offset="1 0 0"/></EDGE>
+    <EDGE type="0"><SOURCE vertex="1"/><TARGET vertex="1" offset="0 1 0"/></EDGE>
+    <EDGE type="0"><SOURCE vertex="1"/><TARGET vertex="1" offset="0 0 1"/></EDGE>
+  </UNITCELL>
+
+  <LATTICEGRAPH name="my cubic lattice">
+    <FINITELATTICE>
+      <LATTICE ref="cubic"/>
+      <PARAMETER name="W" default="L"/>
+      <PARAMETER name="H" default="W"/>
+      <EXTENT dimension="1" size="L"/>
+      <EXTENT dimension="2" size="W"/>
+      <EXTENT dimension="3" size="H"/>
+      <BOUNDARY type="periodic"/>
+    </FINITELATTICE>
+    <UNITCELL ref="one site, three bonds"/>
+  </LATTICEGRAPH>
+
+</LATTICES>
