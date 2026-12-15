@@ -32,9 +32,6 @@ sudo apt install build-essential git libboost-dev libhdf5-dev \
                  libopenblas-dev libeigen3-dev libgtest-dev \
                  libopenmpi-dev openmpi-bin python3-dev python3-venv xsltproc
 ```
-
-Ubuntu 22.04とDebian 12では、Boostが古すぎます。下の[Boostが1.76より古い場合](#boost-too-old)の方法で
-インストールしてください。
 {{< /tab >}}
 
 {{< tab name="Rocky / RHEL 9" >}}
@@ -46,8 +43,7 @@ sudo dnf install -y gcc gcc-c++ git hdf5-devel openblas-devel eigen3-devel \
     openmpi-devel environment-modules python3.11 python3.11-devel libxslt
 ```
 
-システムのBoostは古すぎます。下の[Boostが1.76より古い場合](#boost-too-old)の方法でインストールしてください。
-その後、次の行を今実行し、ALPSをビルドまたは実行する新しいシェルでも毎回実行してください：
+次の行を今実行し、ALPSをビルドまたは実行する新しいシェルでも毎回実行してください：
 
 ```ShellSession
 source /etc/profile.d/modules.sh
@@ -99,23 +95,6 @@ condaや`pip`のMPIではなく、サイトのMPIを使ってください。ク�
 
 {{< /tabs >}}
 
-<details id="boost-too-old" class="install-section">
-<summary><strong>Boostが1.76より古い場合（Ubuntu 22.04、Debian 12、Rocky 9）</strong></summary>
-
-新しいBoostをホームディレクトリにインストールします。インストールされるのはヘッダーだけで、
-1分ほどで終わります。
-
-```ShellSession
-curl -LO https://github.com/boostorg/boost/releases/download/boost-1.87.0/boost-1.87.0-b2-nodocs.tar.gz
-tar -xzf boost-1.87.0-b2-nodocs.tar.gz
-cd boost-1.87.0
-./bootstrap.sh --prefix=$HOME/boost
-./b2 install --with-headers
-cd ..
-export Boost_ROOT=$HOME/boost          # ビルドを行うすべてのシェルで実行
-```
-</details>
-
 次に、お使いのPython環境（[venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/)または
 [conda](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)）を使うか新しく作成し、その環境にCMakeとNinjaを
 インストールします：
@@ -125,6 +104,22 @@ python3 -m venv alps-env
 source alps-env/bin/activate
 pip install "cmake>=3.27" ninja
 ```
+
+<details id="boost-too-old" class="install-aside">
+<summary>Boostが1.76より古い場合（Ubuntu 22.04、Debian 12、Rocky 9）</summary>
+
+新しいBoostをこの環境にインストールします。インストールされるのはヘッダーだけで、
+1分ほどで終わります。
+
+```ShellSession
+curl -LO https://github.com/boostorg/boost/releases/download/boost-1.87.0/boost-1.87.0-b2-nodocs.tar.gz
+tar -xzf boost-1.87.0-b2-nodocs.tar.gz
+cd boost-1.87.0
+./bootstrap.sh --prefix="$VIRTUAL_ENV"
+./b2 install --with-headers
+cd ..
+```
+</details>
 
 ### ダウンロードとビルド
 

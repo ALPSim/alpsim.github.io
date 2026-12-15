@@ -32,9 +32,6 @@ sudo apt install build-essential git libboost-dev libhdf5-dev \
                  libopenblas-dev libeigen3-dev libgtest-dev \
                  libopenmpi-dev openmpi-bin python3-dev python3-venv xsltproc
 ```
-
-On Ubuntu 22.04 and Debian 12, Boost is too old. Install it as shown under
-[Boost older than 1.76](#boost-too-old) below.
 {{< /tab >}}
 
 {{< tab name="Rocky / RHEL 9" >}}
@@ -46,8 +43,7 @@ sudo dnf install -y gcc gcc-c++ git hdf5-devel openblas-devel eigen3-devel \
     openmpi-devel environment-modules python3.11 python3.11-devel libxslt
 ```
 
-The system Boost is too old. Install it as shown under
-[Boost older than 1.76](#boost-too-old) below. Then run these lines now, and in every new shell in which you build or run ALPS:
+Run these lines now, and in every new shell in which you build or run ALPS:
 
 ```ShellSession
 source /etc/profile.d/modules.sh
@@ -99,23 +95,6 @@ network.
 
 {{< /tabs >}}
 
-<details id="boost-too-old" class="install-section">
-<summary><strong>Boost older than 1.76 (Ubuntu 22.04, Debian 12, Rocky 9)</strong></summary>
-
-Install a current Boost in your home directory. Only the headers are installed, which takes
-about a minute.
-
-```ShellSession
-curl -LO https://github.com/boostorg/boost/releases/download/boost-1.87.0/boost-1.87.0-b2-nodocs.tar.gz
-tar -xzf boost-1.87.0-b2-nodocs.tar.gz
-cd boost-1.87.0
-./bootstrap.sh --prefix=$HOME/boost
-./b2 install --with-headers
-cd ..
-export Boost_ROOT=$HOME/boost          # in every shell you build in
-```
-</details>
-
 Then use a Python environment of your own ([venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) or
 [conda](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)) or create one, and install CMake
 and Ninja into it:
@@ -125,6 +104,22 @@ python3 -m venv alps-env
 source alps-env/bin/activate
 pip install "cmake>=3.27" ninja
 ```
+
+<details id="boost-too-old" class="install-aside">
+<summary>Boost older than 1.76 (Ubuntu 22.04, Debian 12, Rocky 9)</summary>
+
+Install a current Boost into the environment. Only the headers are installed, which takes
+about a minute.
+
+```ShellSession
+curl -LO https://github.com/boostorg/boost/releases/download/boost-1.87.0/boost-1.87.0-b2-nodocs.tar.gz
+tar -xzf boost-1.87.0-b2-nodocs.tar.gz
+cd boost-1.87.0
+./bootstrap.sh --prefix="$VIRTUAL_ENV"
+./b2 install --with-headers
+cd ..
+```
+</details>
 
 ### Download and build
 
