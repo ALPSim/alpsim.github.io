@@ -5,6 +5,8 @@ weight: 2
 toc: true
 aliases:
   - source-master
+tabs:
+  sync: true
 cascade:
     type: docs
 ---
@@ -18,6 +20,10 @@ cascade:
 {{% steps %}}
 
 ### 安装依赖项
+
+{{< tabs >}}
+
+{{< tab name="系统 + venv" >}}
 
 您需要 C++17 编译器（GCC 或 Clang）、Python ≥ 3.10、Boost ≥ 1.76（只需头文件）、
 HDF5 ≥ 1.10.5、BLAS/LAPACK、Eigen 和 MPI。在全新的系统上，请先安装它们：
@@ -97,8 +103,7 @@ module load gcc python boost hdf5 openmpi openblas eigen gsl   # 名称因站点
 
 {{< /tabs >}}
 
-然后使用您自己的 Python 环境（[venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) 或
-[conda](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)）或新建一个，并在其中安装 CMake 和 Ninja：
+然后使用您自己的 [venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) 或新建一个，并在其中安装 CMake 和 Ninja：
 
 ```ShellSession
 python3 -m venv alps-env
@@ -120,8 +125,30 @@ cd boost-1.87.0
 cd ..
 ```
 </details>
+{{< /tab >}}
+
+{{< tab name="Conda" >}}
+
+```ShellSession
+conda create -n alps -c conda-forge cxx-compiler "binutils<2.45" cmake ninja git \
+      python libboost-devel hdf5 openblas eigen gsl sqlite nfft fftw gtest \
+      libxslt openmpi
+conda activate alps
+export CMAKE_PREFIX_PATH="$CONDA_PREFIX"
+```
+
+`export` 这一行让 CMake 使用该环境中的库。在 macOS 上，请先运行 `xcode-select --install`。
+
+<p class="install-fineprint">限定 <code>binutils</code> 版本是为了避免 Linux 上 pyalps 的导入错误（<code>GLIBC_ABI_GNU2_TLS not found</code>）。nanobind 不再触发该问题后即可去掉。</p>
+{{< /tab >}}
+
+{{< /tabs >}}
 
 ### 下载与编译
+
+{{< tabs >}}
+
+{{< tab name="系统 + venv" >}}
 
 ```ShellSession
 git clone --branch v3.1.0 --depth 1 https://github.com/ALPSim/ALPS alps-src
@@ -129,8 +156,21 @@ cd alps-src
 cmake --preset mpi --install-prefix "$VIRTUAL_ENV"
 cmake --build --preset mpi
 ```
+{{< /tab >}}
 
-使用 conda 时，请把 `$VIRTUAL_ENV` 换成 `$CONDA_PREFIX`。不使用 MPI 时，请在此处及下文中把
+{{< tab name="Conda" >}}
+
+```ShellSession
+git clone --branch v3.1.0 --depth 1 https://github.com/ALPSim/ALPS alps-src
+cd alps-src
+cmake --preset mpi --install-prefix "$CONDA_PREFIX" -DALPS_ENABLE_NFFT=ON
+cmake --build --preset mpi
+```
+{{< /tab >}}
+
+{{< /tabs >}}
+
+不使用 MPI 时，请在此处及下文中把
 `mpi` 换成 `default`。在 4 核机器上构建大约需要 20 分钟；在内存较小的机器上，请在构建命令中加上
 `--parallel 2`。
 
@@ -168,6 +208,8 @@ PYALPS_BUNDLE_APPLICATIONS=OFF pip install ./python/pyalps
 - **位于其他位置的库：** `export CMAKE_PREFIX_PATH=/path/to/hdf5:/path/to/openblas`
 - **BLAS：** 在第一条 `cmake` 命令中添加 `-DBLA_VENDOR=Intel10_64lp`（MKL）或
   `-DBLA_VENDOR=OpenBLAS`。
+- **加快 CT-HYB 的频率测量：** 安装 NFFT3（3.4 或更高版本）和 FFTW3（在 Ubuntu 24.04 上：
+  `sudo apt install libnfft3-dev libfftw3-dev`），并在第一条 `cmake` 命令中添加 `-DALPS_ENABLE_NFFT=ON`。
 
 ## 使用编程智能体
 
