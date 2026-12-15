@@ -179,6 +179,7 @@
         "documentation/intro/latticehowtos/library.md",
         "documentation/intro/latticehowtos/simplegraph.md",
         "documentation/intro/latticehowtos/unitcell.md",
+        "tutorials/lm/lm00.md",
         "tutorials/lm/lm01.md"
       ]
     },
