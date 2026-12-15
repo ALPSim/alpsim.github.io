@@ -30,7 +30,7 @@ HDF5 ≥ 1.10.5、BLAS/LAPACK、Eigen 和 MPI。在全新的系统上，请先�
 sudo apt update
 sudo apt install build-essential git libboost-dev libhdf5-dev \
                  libopenblas-dev libeigen3-dev libgtest-dev \
-                 libopenmpi-dev openmpi-bin python3-dev python3-venv
+                 libopenmpi-dev openmpi-bin python3-dev python3-venv xsltproc
 ```
 
 在 Ubuntu 22.04 和 Debian 12 上，Boost 版本过低。请按下面[Boost 低于 1.76](#boost-too-old)的方法安装。
@@ -42,7 +42,7 @@ sudo apt install build-essential git libboost-dev libhdf5-dev \
 sudo dnf install -y epel-release 'dnf-command(config-manager)'
 sudo dnf config-manager --set-enabled crb
 sudo dnf install -y gcc gcc-c++ git hdf5-devel openblas-devel eigen3-devel \
-    openmpi-devel environment-modules python3.11 python3.11-devel
+    openmpi-devel environment-modules python3.11 python3.11-devel libxslt
 ```
 
 系统自带的 Boost 版本过低。请按下面[Boost 低于 1.76](#boost-too-old)的方法安装。
@@ -176,7 +176,7 @@ PYALPS_BUNDLE_APPLICATIONS=OFF pip install ./python/pyalps
 编程智能体可以替您完成这些步骤。例如：
 
 ```text
-Install ALPS 3.1.0 from source following https://alps.comp-phys.org/install/source/.
+Install ALPS 3.1.0 from source following https://alps.comp-phys.org/zh-cn/install/source/.
 Ask me before using sudo or editing my shell startup files.
 Finish by running a short simulation.
 ```

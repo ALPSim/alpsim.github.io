@@ -8,7 +8,7 @@ cascade:
 ---
 
 预编译包包含 Python 包 `pyalps` 和 ALPS 的程序（`spinmc`、`dmrg` 等）。它可在 Linux（x86_64）和
-搭载 Apple 芯片的 Mac 上运行，需要 Python ≥ 3.10。
+搭载 Apple 芯片的 Mac（macOS 15 或更高版本）上运行，需要 Python ≥ 3.10。
 
 ```ShellSession
 pip install pyalps

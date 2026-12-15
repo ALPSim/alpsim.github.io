@@ -30,7 +30,7 @@ HDF5 ≥ 1.10.5, BLAS/LAPACK, Eigen and MPI. On a fresh system, install them fir
 sudo apt update
 sudo apt install build-essential git libboost-dev libhdf5-dev \
                  libopenblas-dev libeigen3-dev libgtest-dev \
-                 libopenmpi-dev openmpi-bin python3-dev python3-venv
+                 libopenmpi-dev openmpi-bin python3-dev python3-venv xsltproc
 ```
 
 On Ubuntu 22.04 and Debian 12, Boost is too old. Install it as shown under
@@ -43,7 +43,7 @@ On Ubuntu 22.04 and Debian 12, Boost is too old. Install it as shown under
 sudo dnf install -y epel-release 'dnf-command(config-manager)'
 sudo dnf config-manager --set-enabled crb
 sudo dnf install -y gcc gcc-c++ git hdf5-devel openblas-devel eigen3-devel \
-    openmpi-devel environment-modules python3.11 python3.11-devel
+    openmpi-devel environment-modules python3.11 python3.11-devel libxslt
 ```
 
 The system Boost is too old. Install it as shown under

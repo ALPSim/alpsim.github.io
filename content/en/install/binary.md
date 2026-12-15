@@ -9,7 +9,8 @@ cascade:
 ---
 
 The prebuilt package contains the Python package `pyalps` and the ALPS programs (`spinmc`,
-`dmrg`, ...). It runs on Linux (x86_64) and on Macs with Apple silicon, with Python ≥ 3.10.
+`dmrg`, ...). It runs on Linux (x86_64) and on Macs with Apple silicon running macOS 15 or newer,
+with Python ≥ 3.10.
 
 ```ShellSession
 pip install pyalps

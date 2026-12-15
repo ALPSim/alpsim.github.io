@@ -766,6 +766,7 @@
     "documentation/pubs/refs.md": "built from CITATION.cff and CITATIONS.yaml when the site is built",
     "install/_index.md": "section index: a short overview that links to the mapped pages below it",
     "install/spack.md": "the Spack package lives in the Spack repository",
+    "install/videos.md": "video walkthroughs recorded for earlier ALPS versions; no ALPS source files define it",
     "start/_index.md": "section index",
     "tutorials/_index.md": "section index",
     "tutorials/dmft/_index.md": "section index",

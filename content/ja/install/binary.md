@@ -8,7 +8,7 @@ cascade:
 ---
 
 ビルド済みパッケージには、Pythonパッケージ`pyalps`とALPSのプログラム（`spinmc`、`dmrg`など）が
-含まれます。Linux（x86_64）とAppleシリコン搭載のMacで、Python ≥ 3.10で動作します。
+含まれます。Linux（x86_64）とAppleシリコン搭載のMac（macOS 15以降）で、Python ≥ 3.10で動作します。
 
 ```ShellSession
 pip install pyalps
