@@ -29,11 +29,10 @@ HDF5 ≥ 1.10.5、BLAS/LAPACK、Eigen 和 MPI。在全新的系统上，请先�
 ```ShellSession
 sudo apt update
 sudo apt install build-essential git libboost-dev libhdf5-dev \
-                 libopenblas-dev libeigen3-dev libgtest-dev \
-                 libopenmpi-dev openmpi-bin python3-dev python3-venv xsltproc
+                 libopenblas-dev libeigen3-dev libgsl-dev libsqlite3-dev \
+                 libgtest-dev libopenmpi-dev openmpi-bin \
+                 python3-dev python3-venv xsltproc
 ```
-
-在 Ubuntu 22.04 和 Debian 12 上，Boost 版本过低。请按下面[Boost 低于 1.76](#boost-too-old)的方法安装。
 {{< /tab >}}
 
 {{< tab name="Rocky / RHEL 9" >}}
@@ -42,11 +41,11 @@ sudo apt install build-essential git libboost-dev libhdf5-dev \
 sudo dnf install -y epel-release 'dnf-command(config-manager)'
 sudo dnf config-manager --set-enabled crb
 sudo dnf install -y gcc gcc-c++ git hdf5-devel openblas-devel eigen3-devel \
-    openmpi-devel environment-modules python3.11 python3.11-devel libxslt
+    gsl-devel sqlite-devel openmpi-devel environment-modules \
+    python3.11 python3.11-devel libxslt
 ```
 
-系统自带的 Boost 版本过低。请按下面[Boost 低于 1.76](#boost-too-old)的方法安装。
-然后现在执行以下几行，并在每个用于构建或运行 ALPS 的新 shell 中重复执行：
+现在执行以下几行，并在每个用于构建或运行 ALPS 的新 shell 中重复执行：
 
 ```ShellSession
 source /etc/profile.d/modules.sh
@@ -59,7 +58,7 @@ module load mpi/openmpi-x86_64
 {{< tab name="Homebrew" >}}
 
 ```ShellSession
-brew install boost hdf5 openblas eigen googletest open-mpi python
+brew install boost hdf5 openblas eigen gsl googletest open-mpi python
 ```
 
 在每个用于构建的 shell 中执行以下命令，以便 CMake 找到这些库：
@@ -72,7 +71,7 @@ export CMAKE_PREFIX_PATH="$(brew --prefix boost):$(brew --prefix hdf5):$(brew --
 {{< tab name="MacPorts" >}}
 
 ```ShellSession
-sudo port install boost hdf5 OpenBLAS eigen3 python313 openmpi-clang20
+sudo port install boost hdf5 OpenBLAS eigen3 gsl python313 openmpi-clang20
 sudo port select --set mpi openmpi-clang20-fortran
 ```
 
@@ -89,7 +88,7 @@ export Boost_ROOT=/opt/local/libexec/boost/1.87
 {{< tab name="HPC 集群" >}}
 
 ```ShellSession
-module load gcc python boost hdf5 openmpi openblas eigen   # 名称因站点而异
+module load gcc python boost hdf5 openmpi openblas eigen gsl   # 名称因站点而异
 ```
 
 请使用站点提供的 MPI，而不是来自 conda 或 `pip` 的 MPI：只有站点的 MPI 才能使用集群的
@@ -97,22 +96,6 @@ module load gcc python boost hdf5 openmpi openblas eigen   # 名称因站点而�
 {{< /tab >}}
 
 {{< /tabs >}}
-
-<details id="boost-too-old" class="install-section">
-<summary><strong>Boost 低于 1.76（Ubuntu 22.04、Debian 12、Rocky 9）</strong></summary>
-
-将新版 Boost 安装到您的主目录中。只安装头文件，大约需要一分钟。
-
-```ShellSession
-curl -LO https://github.com/boostorg/boost/releases/download/boost-1.87.0/boost-1.87.0-b2-nodocs.tar.gz
-tar -xzf boost-1.87.0-b2-nodocs.tar.gz
-cd boost-1.87.0
-./bootstrap.sh --prefix=$HOME/boost
-./b2 install --with-headers
-cd ..
-export Boost_ROOT=$HOME/boost          # 在每个用于构建的 shell 中执行
-```
-</details>
 
 然后使用您自己的 Python 环境（[venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) 或
 [conda](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)）或新建一个，并在其中安装 CMake 和 Ninja：
@@ -122,6 +105,21 @@ python3 -m venv alps-env
 source alps-env/bin/activate
 pip install "cmake>=3.27" ninja
 ```
+
+<details id="boost-too-old" class="install-aside">
+<summary>Boost 低于 1.76（Ubuntu 22.04、Debian 12、Rocky 9）</summary>
+
+将新版 Boost 安装到该环境中。只安装头文件，大约需要一分钟。
+
+```ShellSession
+curl -LO https://github.com/boostorg/boost/releases/download/boost-1.87.0/boost-1.87.0-b2-nodocs.tar.gz
+tar -xzf boost-1.87.0-b2-nodocs.tar.gz
+cd boost-1.87.0
+./bootstrap.sh --prefix="$VIRTUAL_ENV"
+./b2 install --with-headers
+cd ..
+```
+</details>
 
 ### 下载与编译
 

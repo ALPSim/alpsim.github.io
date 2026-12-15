@@ -16,8 +16,14 @@ with Python ≥ 3.10.
 pip install pyalps
 ```
 
-Without root access, you may need to install into a [venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) or
-[conda environment](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html).
+If pip refuses to install into the system Python, use a [venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) or
+[conda environment](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html). For example:
+
+```ShellSession
+python3 -m venv alps-env
+source alps-env/bin/activate
+pip install pyalps
+```
 
 When this package is not enough:
 

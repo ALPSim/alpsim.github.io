@@ -14,8 +14,14 @@ cascade:
 pip install pyalps
 ```
 
-没有 root 权限时，您可能需要安装到 [venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) 或
-[conda 环境](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)中。
+如果 pip 拒绝安装到系统 Python 中，请使用 [venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) 或
+[conda 环境](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)。例如：
+
+```ShellSession
+python3 -m venv alps-env
+source alps-env/bin/activate
+pip install pyalps
+```
 
 如果这个包不能满足需要：
 
