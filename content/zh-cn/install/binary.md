@@ -1,5 +1,5 @@
 ---
-title: 在 Mac/Linux 上通过二进制安装 ALPS
+title: 通过 pip 安装
 description: "ALPS 二进制安装指南"
 weight: 1
 toc: true
@@ -7,31 +7,23 @@ cascade:
     type: docs
 ---
 
-预编译的二进制文件 [`pyALPS`](https://pypi.org/project/pyalps/) 支持大多数 Linux 和 macOS 系统。可通过 pip 包管理器安装：
+预编译包包含 Python 包 `pyalps` 和 ALPS 的程序（`spinmc`、`dmrg` 等）。它可在 Linux（x86_64）和
+搭载 Apple 芯片的 Mac（macOS 15 或更高版本）上运行，需要 Python ≥ 3.10。
 
-    pip install pyalps
+```ShellSession
+pip install pyalps
+```
 
-请确保您的 Python 版本 ≥ 3.10。
+没有 root 权限时，您可能需要安装到 [venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) 或
+[conda 环境](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)中。
 
-如果 `pip install` 因 `externally-managed-environment` 被拒绝（较新的 Debian/Ubuntu），请安装到虚拟环境中：`python3 -m venv ~/alps-venv && source ~/alps-venv/bin/activate && pip install pyalps`。如果连 `venv` 都没有，请安装 `python3-venv` 或使用 [`uv`](https://docs.astral.sh/uv/)。
+如果这个包不能满足需要：
 
-## 安装视频指南
+- **并行（MPI）运行：** 包中的程序只能串行运行。请[从源码构建](../source)或
+  [通过 Spack 安装](../spack)。
+- **其他系统**（例如 Intel Mac）：请[从源码构建](../source)。
+- **Windows：** 请安装 [WSL](https://learn.microsoft.com/windows/wsl/install)，然后在其 Linux 终端中运行
+  上面的命令。
 
-Windows 用户可选择以下任一方式：
-1. 先安装 Linux 子系统再安装 ALPS
-2. 在虚拟箱环境中安装 ALPS
-
-### 安装 Windows Linux 子系统 (WSL)
-<br>
-
-{{< youtube id="hEYWDLJmNpc" >}}
-
-### 在 WSL 中安装 ALPS
-<br>
-
-{{< youtube id="FevhLNcQCHY" >}}
-
-### 在 Windows 虚拟箱环境中安装 ALPS
-<br>
-
-{{< youtube id="Te6IApFjHJs" >}}
+仍未解决？请[提交 issue](https://github.com/ALPSim/ALPS/issues)，或在
+[Discord](https://discord.com/invite/JRNWnnva9g) 上提问。

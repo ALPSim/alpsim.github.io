@@ -1,258 +1,185 @@
 ---
-title: 在 Mac/Linux 上从源码安装 ALPS（正式版）
+title: 从源码构建
 description: "ALPS 安装指南"
 weight: 2
 toc: true
+aliases:
+  - source-master
 cascade:
     type: docs
 ---
 
-在大多数情况下，建议[通过二进制包安装 ALPS](../binary)。但若需更多用户控制和配置，从源码安装可能是更好的选择。
-> **本页面用于构建 v3.0.0 正式版。** 以下命令会检出 `v3.0.0` 标签。
-> 开发分支（`master`）此后已有较大变化：需要预先安装 Boost、CMake ≥ 3.27 以及不同的构建选项，
-> 因此本页面的步骤**不适用于** `master`。
-> 如需构建最新的 `master`（例如为 ALPS 贡献代码），请参阅
-> [构建最新开发版本](../source-master)。
->
-> **已经克隆过？** 如果您之前克隆了 ALPS 并执行过 `git pull`，那么您当前位于 `master`。
-> 请在按照本页面操作之前，先将已有的克隆切换到正式版：
-> ```ShellSession
-> git -C alps-src fetch --tags
-> git -C alps-src checkout v3.0.0
-> ```
+本页面介绍如何从源码构建 **ALPS 3.1.0 正式版**。对大多数用户来说，
+[通过 pip 安装](../binary)（`pip install pyalps`）更合适。如果您需要并行（MPI）运行、
+使用自己的编译器或数值库，或者使用 ALPS 的 C++ 库，再从源码构建。
+
+> **从 3.0.0 升级？** 请从新的克隆开始。`alpsvars.sh` 已移除。
 
 {{% steps %}}
 
-### 安装必要依赖项
+### 安装依赖项
 
-ALPS 依赖多个外部库。  
-请根据系统选择 **一个** MPI 实现和 **一个** BLAS 提供方：
+您需要 C++17 编译器（GCC 或 Clang）、Python ≥ 3.10、Boost ≥ 1.76（只需头文件）、
+HDF5 ≥ 1.10.5、BLAS/LAPACK、Eigen 和 MPI。在全新的系统上，请先安装它们：
 
-| 依赖项     | 最低版本       | 安装包                  |
-|------------|----------------|-------------------------|
-| HDF5       | 1.10.0         | `libhdf5-dev`           |
-| CMake      | 3.22           | `cmake`                 |
-| C++ 编译器 | GCC 10.5.0 或 Clang 13.0.1 | `build-essential`      |
-| Boost      | 1.76 <br>*(若针对 NumPy ≥ 2.0 构建 ALPS Python 绑定，需 1.87；不适用于 PyPI 上的 `pyalps` wheel)* | 见下文 |
-| MPI        | OpenMPI 4.0 **或** MPICH 4.0 | `libopenmpi-dev` / `libmpich-dev` |
-| BLAS       | 0.3            | `libopenblas-dev`       |
-| Python     | 3.10           | [python.org](https://www.python.org/) |
+{{< tabs >}}
 
-<br>
-
-<details>
-<summary><strong> Ubuntu / Debian / WSL</strong> </summary>
+{{< tab name="Ubuntu / Debian" >}}
 
 ```ShellSession
 sudo apt update
-sudo apt install build-essential cmake \
-                   libhdf5-dev \
-                   libopenblas-dev \
-                   libopenmpi-dev openmpi-bin # 或: libmpich-dev mpich
-
-# 安装 Python 库:
-pip install numpy scipy
-# 或
-python3 -m pip install numpy scipy
+sudo apt install build-essential git libboost-dev libhdf5-dev \
+                 libopenblas-dev libeigen3-dev libgtest-dev \
+                 libopenmpi-dev openmpi-bin python3-dev python3-venv xsltproc
 ```
 
-> **请勿通过 `apt` 安装 Boost。** ALPS 默认从源码编译 Boost（推荐做法），原因有二（也可以传入 `-DALPS_USE_SYSTEM_BOOST=ON` 使用已安装的 Boost ≥ 1.69，但此时需自行处理下面两点；针对 NumPy ≥ 2.0 构建时需要 Boost ≥ 1.87）：
-> 1. **自定义编译器标志** — ALPS 需要 `-DBOOST_NO_AUTO_PTR` 和 `-DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF` 以兼容 C++17/20；`libboost-dev` 软件包不设置这些标志，会导致链接错误。
-> 2. **Python ABI 匹配** — `Boost.Python` 组件必须针对 ALPS 使用的同一 Python 解释器进行编译。预构建软件包针对系统 Python，若使用其他解释器则会出现不匹配。
->
-> CMake 会自动处理：若未设置 `Boost_SRC_DIR`，则在配置时下载并编译 Boost 1.87（需要网络连接）。如需离线构建，请参阅下方编译步骤中的替代方案。
-</details>
+在 Ubuntu 22.04 和 Debian 12 上，Boost 版本过低。请按下面[Boost 低于 1.76](#boost-too-old)的方法安装。
+{{< /tab >}}
 
-<details>
-<summary><strong> macOS (通过 Homebrew)</strong> </summary>
+{{< tab name="Rocky / RHEL 9" >}}
 
 ```ShellSession
-brew update
-brew install cmake hdf5 \
-               openblas open-mpi # 或: mpich
-
-# 安装 Python 库:
-pip3 install numpy scipy
+sudo dnf install -y epel-release 'dnf-command(config-manager)'
+sudo dnf config-manager --set-enabled crb
+sudo dnf install -y gcc gcc-c++ git hdf5-devel openblas-devel eigen3-devel \
+    openmpi-devel environment-modules python3.11 python3.11-devel libxslt
 ```
 
-> **请勿通过 Homebrew 安装 Boost。** ALPS 默认从源码编译 Boost（推荐做法），原因有二（也可以传入 `-DALPS_USE_SYSTEM_BOOST=ON` 使用已安装的 Boost ≥ 1.69，但此时需自行处理下面两点；针对 NumPy ≥ 2.0 构建时需要 Boost ≥ 1.87）：
-> 1. **自定义编译器标志** — ALPS 需要 `-DBOOST_NO_AUTO_PTR` 和 `-DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF` 以兼容 C++17/20；Homebrew 的 `boost` formula 不设置这些标志，会导致链接错误。
-> 2. **Python ABI 匹配** — `Boost.Python` 组件必须针对 ALPS 使用的同一 Python 解释器进行编译。Homebrew Boost 针对 Homebrew 自带的 Python，与其他解释器会出现不匹配。
->
-> CMake 会自动处理：若未设置 `Boost_SRC_DIR`，则在配置时下载并编译 Boost 1.87（需要网络连接）。如需离线构建或复用已解压的存档，请先手动下载：
-> ```ShellSession
-> curl -LO https://archives.boost.io/release/1.87.0/source/boost_1_87_0.tar.gz
-> tar -xzf boost_1_87_0.tar.gz
-> ```
-</details>
-
-<details>
-<summary><strong> macOS (通过 MacPorts)</strong> </summary>
+系统自带的 Boost 版本过低。请按下面[Boost 低于 1.76](#boost-too-old)的方法安装。
+然后现在执行以下几行，并在每个用于构建或运行 ALPS 的新 shell 中重复执行：
 
 ```ShellSession
-sudo port selfupdate
-sudo port install cmake \
-                   hdf5 \
-                   OpenBLAS \
-                   openmpi-clang20   # 请参阅下方关于选择变体的说明
+source /etc/profile.d/modules.sh
+module load mpi/openmpi-x86_64
+```
+
+请用 `python3.11 -m venv` 创建下面的 Python 环境。
+{{< /tab >}}
+
+{{< tab name="Homebrew" >}}
+
+```ShellSession
+brew install boost hdf5 openblas eigen googletest open-mpi python
+```
+
+在每个用于构建的 shell 中执行以下命令，以便 CMake 找到这些库：
+
+```ShellSession
+export CMAKE_PREFIX_PATH="$(brew --prefix boost):$(brew --prefix hdf5):$(brew --prefix openblas):$(brew --prefix eigen)"
+```
+{{< /tab >}}
+
+{{< tab name="MacPorts" >}}
+
+```ShellSession
+sudo port install boost hdf5 OpenBLAS eigen3 python313 openmpi-clang20
 sudo port select --set mpi openmpi-clang20-fortran
-
-# 安装 Python 库:
-pip3 install numpy scipy
 ```
 
-> **选择 OpenMPI 变体：** MacPorts 为每个编译器版本提供独立的端口，命名为 `openmpi-<compiler><version>`（例如 `openmpi-clang20`、`openmpi-gcc15`）。上示的 `clang20` 变体对应 LLVM Clang 20 端口，可与 Xcode 的 Apple Clang 共存。若使用不同编译器，请安装对应变体并相应调整 `port select` 命令。
->
-> `port select` 步骤是必须的：若不执行此步骤，CMake 搜索的裸 `mpirun`、`mpicc`、`mpicxx` 包装器将不存在。
-
-> **请勿通过 MacPorts 安装 Boost。** ALPS 默认从源码编译 Boost（推荐做法），原因有二（也可以传入 `-DALPS_USE_SYSTEM_BOOST=ON` 使用已安装的 Boost ≥ 1.69，但此时需自行处理下面两点；针对 NumPy ≥ 2.0 构建时需要 Boost ≥ 1.87）：
-> 1. **自定义编译器标志** — ALPS 需要 `-DBOOST_NO_AUTO_PTR` 和 `-DBOOST_FILESYSTEM_NO_CXX20_ATOMIC_REF` 以兼容 C++17/20；MacPorts 的 `boost` 端口不设置这些标志，会导致链接错误。
-> 2. **Python ABI 匹配** — `Boost.Python` 组件必须针对 ALPS 使用的同一 Python 解释器进行编译。MacPorts Boost 针对 MacPorts 自带的 Python，与其他解释器会出现不匹配。
->
-> CMake 会自动处理：若未设置 `Boost_SRC_DIR`，则在配置时下载并编译 Boost 1.87（需要网络连接）。如需离线构建或复用已解压的存档，请先手动下载：
-> ```ShellSession
-> curl -LO https://archives.boost.io/release/1.87.0/source/boost_1_87_0.tar.gz
-> tar -xzf boost_1_87_0.tar.gz
-> ```
-</details>
-
-### 验证依赖项
+在每个用于构建的 shell 中执行以下命令（换成您的 Boost 版本）：
 
 ```ShellSession
-gcc -v              # 必须 ≥ 10.5.0
-cmake --version     # 必须 ≥ 3.22
-mpirun --version    # 需为 OpenMPI 4.0 或 MPICH 4
-python3 --version   # 必须 ≥ 3.10
-python3 -c "import numpy, scipy; print('numpy', numpy.__version__, 'scipy', scipy.__version__)"
+ls /opt/local/libexec/boost/                 # 例如：1.87
+export Boost_ROOT=/opt/local/libexec/boost/1.87
 ```
 
-> **macOS — CMake 将使用哪个 Python？** macOS 上的 CMake 在搜索 `$PATH` 之前会先搜索 Apple 的框架路径，即使通过 Homebrew 或 MacPorts 安装了更新版本的 Python，也可能默认选择 Xcode 自带的 Python 3.9。在 `cmake` 配置时，请查找如下输出行：
-> ```
-> -- Found Python: /path/to/python (found version "X.Y.Z")
-> ```
-> 若路径或版本不符合预期，请在 `cmake` 命令中添加 `-DPython3_EXECUTABLE=/path/to/your/python3` 显式指定。典型路径为 `/opt/homebrew/bin/python3`（Homebrew）或 `/opt/local/bin/python3`（MacPorts）。请确保 CMake 使用的 Python 已安装 `numpy` 和 `scipy`。
+请用 `python3.13 -m venv` 创建下面的 Python 环境。
+{{< /tab >}}
+
+{{< tab name="HPC 集群" >}}
+
+```ShellSession
+module load gcc python boost hdf5 openmpi openblas eigen   # 名称因站点而异
+```
+
+请使用站点提供的 MPI，而不是来自 conda 或 `pip` 的 MPI：只有站点的 MPI 才能使用集群的
+高速网络。
+{{< /tab >}}
+
+{{< /tabs >}}
+
+<details id="boost-too-old" class="install-section">
+<summary><strong>Boost 低于 1.76（Ubuntu 22.04、Debian 12、Rocky 9）</strong></summary>
+
+将新版 Boost 安装到您的主目录中。只安装头文件，大约需要一分钟。
+
+```ShellSession
+curl -LO https://github.com/boostorg/boost/releases/download/boost-1.87.0/boost-1.87.0-b2-nodocs.tar.gz
+tar -xzf boost-1.87.0-b2-nodocs.tar.gz
+cd boost-1.87.0
+./bootstrap.sh --prefix=$HOME/boost
+./b2 install --with-headers
+cd ..
+export Boost_ROOT=$HOME/boost          # 在每个用于构建的 shell 中执行
+```
+</details>
+
+然后使用您自己的 Python 环境（[venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) 或
+[conda](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)）或新建一个，并在其中安装 CMake 和 Ninja：
+
+```ShellSession
+python3 -m venv alps-env
+source alps-env/bin/activate
+pip install "cmake>=3.27" ninja
+```
 
 ### 下载与编译
 
-现在可以下载并编译 ALPS v3.0.0 正式版。在以下命令中，请将 `</path/to/install/dir>` 替换为您系统的实际安装目录。
-
-> **运行这些命令之前，请注意以下两个预期等待：**
-> 1. **`cmake` 配置（约 1–3 分钟）：** CMake 在配置时会静默下载 Boost 1.87（约 130 MB）。下载完成前终端将无任何输出，等待一两分钟是正常的，请勿中断。
-> 2. **`cmake --build`（5–20 分钟）：** 即使使用全部 CPU 核心，从源码编译 ALPS 和 Boost 也需要数分钟。终端将持续打印编译输出——这也是正常现象。
-
 ```ShellSession
-git clone --branch v3.0.0 https://github.com/alpsim/ALPS alps-src
-cmake -S alps-src -B alps-build                                     \
-     -DCMAKE_INSTALL_PREFIX=</path/to/install/dir>
-# ^ Boost（约 130 MB）在此处下载；1–3 分钟内无输出属正常
-cmake --build alps-build -j$(nproc 2>/dev/null || sysctl -n hw.logicalcpu)
-cmake --build alps-build -t test
+git clone --branch v3.1.0 --depth 1 https://github.com/ALPSim/ALPS alps-src
+cd alps-src
+cmake --preset mpi --install-prefix "$VIRTUAL_ENV"
+cmake --build --preset mpi
 ```
 
-> **`-j` 控制并行编译数。** 上述表达式在 Linux（`nproc`）和 macOS（`sysctl -n hw.logicalcpu`）上均可自动使用全部逻辑 CPU 核心。也可手动指定，如 8 核时使用 `-j 8`。
+使用 conda 时，请把 `$VIRTUAL_ENV` 换成 `$CONDA_PREFIX`。不使用 MPI 时，请在此处及下文中把
+`mpi` 换成 `default`。在 4 核机器上构建大约需要 20 分钟；在内存较小的机器上，请在构建命令中加上
+`--parallel 2`。
 
-> **离线或低速连接构建：** 默认情况下 CMake 在配置时下载 Boost 1.87。如需避免下载，请先手动解压存档并指定路径：
-> ```ShellSession
-> cmake -S alps-src -B alps-build                                     \
->      -DCMAKE_INSTALL_PREFIX=</path/to/install/dir>                  \
->      -DBoost_SRC_DIR=</path/to/boost_1_87_0>
-> ```
+如需构建尚未发布的 `master` 分支（例如为 ALPS 贡献代码），请去掉 `--branch v3.1.0`，并参阅
+[CONTRIBUTING.md](https://github.com/ALPSim/ALPS/blob/master/CONTRIBUTING.md#getting-started-with-the-code)。
 
-### 故障排除
-<details>
-
-* **需使用其他 MPI/BLAS？** <br> 将上述包名替换为您集群的模块（如 [Intel MKL/OneAPI](https://www.intel.com/content/www/us/en/developer/tools/oneapi/onemkl.html), [AMD AOCL](https://www.amd.com/en/developer/aocl.html) 等）。[CMake](https://cmake.org/) 会自动定位这些包并生成编译指令。
-* **Python 错误** <br> 请确保 Python ≥ 3.10 已安装，且 `numpy` 和 `scipy` 安装在 CMake 所选的同一 Python 下。在 macOS 上，CMake 可能选择 Xcode 自带的 Python 而非 Homebrew/MacPorts 的 Python——请检查 CMake 输出中的 `Found Python:` 行，必要时使用 `-DPython3_EXECUTABLE=/path/to/python3` 指定解释器（参见[验证依赖项](#验证依赖项)步骤）。
-* **MPI 版本不匹配？** <br> 确保 CMake 使用的 MPI 版本与 `mpirun --version` 一致。
-* **Boost 错误** <br> 针对 NumPy ≥ 2.0 构建 ALPS Python 绑定需要 Boost ≥ 1.87（NumPy 2.0 引入的 API 变更仅 Boost 1.87+ 支持）。Boost 1.76–1.86 仅支持 NumPy < 2.0。已测试的编译器/Boost/Python 组合请参阅编译说明。
-
-</details>
-
-#### 编译说明
-
-{{% tabs %}}
-{{% tab name="Linux" %}}
-以下 Boost、Python 和 C++ 编译器的组合已通过测试：
-  - GCC 10.5.0, Python 3.9.19 (NumPy < 2.0), `Boost` 1.76.0
-  - GCC 11.4.0, Python 3.10.14 (NumPy < 2.0), `Boost` 1.81.0, 1.86.0
-  - GCC 12.3.0, Python 3.10.14 (NumPy < 2.0), `Boost` 1.81.0, 1.86.0
-  - Clang 13.0.1, Python 3.10.14 (NumPy < 2.0), `Boost` 1.81.0, 1.86.0
-  - Clang 14.0.0, Python 3.10.14 (NumPy < 2.0), `Boost` 1.81.0, 1.86.0
-  - Clang 15.0.7, Python 3.10.14 (NumPy < 2.0), `Boost` 1.81.0, 1.86.0
-
-  **NumPy ≥ 2.0** 时，ALPS 的 Boost.Python 绑定需要 Boost 1.87.0 或更高版本（CMake 自动下载）。
-{{% /tab %}}
-{{% tab name="Mac" %}}
-ALPS 已在 ARM 架构的 macOS 系统上通过 Apple Xcode Clang 和第三方编译器（Homebrew GCC、MacPorts GCC/Clang）使用 Boost 1.86.0+ 完成测试。
-
-**`SDKROOT` — 何时以及如何设置**
-
-`SDKROOT` 告知编译器 macOS 系统头文件和框架的位置。Apple 的 Clang（安装 Xcode 或 Command Line Tools 后可用的 `cc`/`c++`）会自动定位 SDK——**使用 Apple Clang 时无需设置 `SDKROOT`**。
-
-第三方编译器（Homebrew GCC、MacPorts GCC 或 LLVM Clang 等）无法自动找到 SDK，会因缺少系统头文件而构建失败。运行 `cmake` 之前，请设置：
+### 测试与安装
 
 ```ShellSession
-export SDKROOT=$(xcrun --show-sdk-path)
-```
-
-`xcrun --show-sdk-path` 无论安装了哪个版本的 Xcode 或 Command Line Tools，始终返回正确路径。请勿硬编码类似 `MacOSX14.sdk` 的版本特定路径——每次 Xcode 更新后都会失效。
-
-要检查 CMake 将使用哪个编译器，请查看 cmake 输出开头的 `C compiler identification` 行。若显示 `AppleClang`，无需设置 `SDKROOT`；若显示 `GNU` 或 `Clang`（不含"Apple"），请按上述方式设置。
-
-**Python 选择：** macOS 上的 CMake 在搜索 `$PATH` 之前会先搜索 Apple 框架路径，即使通过 Homebrew 或 MacPorts 安装了更新版本的 Python，也常会选择 Xcode 自带的 Python 3.9（`/Applications/Xcode.app/.../python3.9`）。请通过配置时输出的 `Found Python:` 行确认 CMake 找到的 Python。若不符合预期，请显式指定——不要依赖 `$(which python3)`，因为它仍可能指向错误的解释器。请使用完整路径：
-
-```ShellSession
-# Homebrew（Apple Silicon）:
-cmake -S alps-src -B alps-build ... -DPython3_EXECUTABLE=/opt/homebrew/bin/python3
-
-# Homebrew（Intel）:
-cmake -S alps-src -B alps-build ... -DPython3_EXECUTABLE=/usr/local/bin/python3
-
-# MacPorts:
-cmake -S alps-src -B alps-build ... -DPython3_EXECUTABLE=/opt/local/bin/python3
-```
-
-无论 CMake 使用哪个 Python，请确保该 Python 已安装 `numpy` 和 `scipy`（`/path/to/that/python3 -m pip install numpy scipy`）。
-
-{{% /tab %}}
-
-{{% /tabs %}}
-
-若依赖包安装在非标准路径，CMake 可能无法定位。ALPS 使用标准 CMake 机制（FindXXX.cmake）定位包，可参考：
-  - MPI: 参考 [cmake with mpi](https://cmake.org/cmake/help/latest/module/FindMPI.html)
-  - BLAS: 参考 [cmake with BLAS](https://cmake.org/cmake/help/latest/module/FindBLAS.html)
-  - HDF5: 参考 [cmake with HDF5](https://cmake.org/cmake/help/latest/module/FindHDF5.html)
-
-***
-
-成功编译后需执行安装。安装路径由配置时的 `-DCMAKE_INSTALL_PREFIX=/path/to/install/directory` 参数指定，也可在安装阶段通过 `--prefix` 参数修改（参见 [cmake manual](https://cmake.org/cmake/help/latest/manual/cmake.1.html#cmdoption-cmake--install-0)）。
-<br>
-运行安装命令：
-
-```ShellSession
-cmake --install alps-build
-```
-
-### 配置环境
-
-安装目录是自包含的，但您的 shell 尚不知晓其位置。ALPS 提供了一个设置脚本，可将正确目录添加到 `PATH`、`LD_LIBRARY_PATH` 和 `PYTHONPATH`。使用 ALPS 前请先加载该脚本：
-
-```ShellSession
-# bash / zsh:
-source </path/to/install/dir>/bin/alpsvars.sh
-
-# csh / tcsh:
-source </path/to/install/dir>/bin/alpsvars.csh
-```
-
-为避免每次打开新终端都需执行此命令，请将 `source` 行添加到 shell 启动文件（`~/.bashrc`、`~/.zshrc` 或 `~/.cshrc`）中。
-
-**验证安装** — 运行任一 ALPS 可执行文件：
-
-```ShellSession
+ctest --preset mpi --parallel 4
+cmake --install _build/mpi
 spinmc --help
 ```
 
-若命令可找到并打印帮助信息，则 ALPS 安装和环境配置均已成功。
+ALPS 现在已安装到您的环境中。在每个新的 shell 和批处理作业脚本中，请激活环境并重复第一步中的
+`export` 和 `module load` 行。并行运行请使用 `mpirun -np 4 spinmc --mpi parm.in.xml`
+（[详情](../../documentation/intro/runalps/commandline)）。
+
+### 安装 pyalps
+
+大多数[教程](../../tutorials)使用 Python 包 `pyalps`。请基于您的安装构建它。
+`OFF` 表示使用您刚安装的程序，而不再打包一份副本：
+
+```ShellSession
+PYALPS_BUNDLE_APPLICATIONS=OFF pip install ./python/pyalps
+```
 
 {{% /steps %}}
+
+## 自定义编译器或库
+
+请在第一条 `cmake` 命令之前进行以下设置。如果已经运行过，请在该命令中加上 `--fresh`。
+
+- **编译器：** `export CC=gcc CXX=g++`
+- **位于其他位置的库：** `export CMAKE_PREFIX_PATH=/path/to/hdf5:/path/to/openblas`
+- **BLAS：** 在第一条 `cmake` 命令中添加 `-DBLA_VENDOR=Intel10_64lp`（MKL）或
+  `-DBLA_VENDOR=OpenBLAS`。
+
+## 使用编程智能体
+
+编程智能体可以替您完成这些步骤。例如：
+
+```text
+Install ALPS 3.1.0 from source following https://alps.comp-phys.org/zh-cn/install/source/.
+Ask me before using sudo or editing my shell startup files.
+Finish by running a short simulation.
+```
+
+仍未解决？请[提交 issue](https://github.com/ALPSim/ALPS/issues)，或在
+[Discord](https://discord.com/invite/JRNWnnva9g) 上提问。
