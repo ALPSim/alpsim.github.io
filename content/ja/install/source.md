@@ -29,8 +29,9 @@ HDF5 ≥ 1.10.5、BLAS/LAPACK、Eigen、MPI。新しいシステムでは、ま�
 ```ShellSession
 sudo apt update
 sudo apt install build-essential git libboost-dev libhdf5-dev \
-                 libopenblas-dev libeigen3-dev libgtest-dev \
-                 libopenmpi-dev openmpi-bin python3-dev python3-venv xsltproc
+                 libopenblas-dev libeigen3-dev libgsl-dev libsqlite3-dev \
+                 libgtest-dev libopenmpi-dev openmpi-bin \
+                 python3-dev python3-venv xsltproc
 ```
 {{< /tab >}}
 
@@ -40,7 +41,8 @@ sudo apt install build-essential git libboost-dev libhdf5-dev \
 sudo dnf install -y epel-release 'dnf-command(config-manager)'
 sudo dnf config-manager --set-enabled crb
 sudo dnf install -y gcc gcc-c++ git hdf5-devel openblas-devel eigen3-devel \
-    openmpi-devel environment-modules python3.11 python3.11-devel libxslt
+    gsl-devel sqlite-devel openmpi-devel environment-modules \
+    python3.11 python3.11-devel libxslt
 ```
 
 次の行を今実行し、ALPSをビルドまたは実行する新しいシェルでも毎回実行してください：
@@ -56,7 +58,7 @@ module load mpi/openmpi-x86_64
 {{< tab name="Homebrew" >}}
 
 ```ShellSession
-brew install boost hdf5 openblas eigen googletest open-mpi python
+brew install boost hdf5 openblas eigen gsl googletest open-mpi python
 ```
 
 CMakeがライブラリを見つけられるよう、ビルドを行うすべてのシェルで次を実行してください：
@@ -69,7 +71,7 @@ export CMAKE_PREFIX_PATH="$(brew --prefix boost):$(brew --prefix hdf5):$(brew --
 {{< tab name="MacPorts" >}}
 
 ```ShellSession
-sudo port install boost hdf5 OpenBLAS eigen3 python313 openmpi-clang20
+sudo port install boost hdf5 OpenBLAS eigen3 gsl python313 openmpi-clang20
 sudo port select --set mpi openmpi-clang20-fortran
 ```
 
@@ -86,7 +88,7 @@ export Boost_ROOT=/opt/local/libexec/boost/1.87
 {{< tab name="HPCクラスタ" >}}
 
 ```ShellSession
-module load gcc python boost hdf5 openmpi openblas eigen   # 名前はサイトによって異なります
+module load gcc python boost hdf5 openmpi openblas eigen gsl   # 名前はサイトによって異なります
 ```
 
 condaや`pip`のMPIではなく、サイトのMPIを使ってください。クラスタの高速ネットワークを使えるのは
