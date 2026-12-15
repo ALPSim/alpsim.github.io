@@ -14,8 +14,8 @@ cascade:
 pip install pyalps
 ```
 
-root権限がない場合は、[venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/)または
-[condaの環境](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)にインストールする必要があるかもしれません。例：
+pipがシステムのPythonへのインストールを拒否する場合は、[venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/)または
+[condaの環境](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)を使ってください。例：
 
 ```ShellSession
 python3 -m venv alps-env
