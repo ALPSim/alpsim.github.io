@@ -79,7 +79,7 @@ sudo port select --set mpi openmpi-clang20-fortran
 在每个用于构建的 shell 中执行以下命令（换成您的 Boost 版本）：
 
 ```ShellSession
-ls /opt/local/libexec/boost/                 # for example: 1.87
+ls /opt/local/libexec/boost/                 # 例如：1.87
 export Boost_ROOT=/opt/local/libexec/boost/1.87
 ```
 
@@ -89,7 +89,7 @@ export Boost_ROOT=/opt/local/libexec/boost/1.87
 {{< tab name="HPC 集群" >}}
 
 ```ShellSession
-module load gcc python boost hdf5 openmpi openblas eigen   # names vary by site
+module load gcc python boost hdf5 openmpi openblas eigen   # 名称因站点而异
 ```
 
 请使用站点提供的 MPI，而不是来自 conda 或 `pip` 的 MPI：只有站点的 MPI 才能使用集群的
@@ -110,7 +110,7 @@ cd boost-1.87.0
 ./bootstrap.sh --prefix=$HOME/boost
 ./b2 install --with-headers
 cd ..
-export Boost_ROOT=$HOME/boost          # in every shell you build in
+export Boost_ROOT=$HOME/boost          # 在每个用于构建的 shell 中执行
 ```
 </details>
 

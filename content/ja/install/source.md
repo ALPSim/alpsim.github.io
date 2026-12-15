@@ -80,7 +80,7 @@ sudo port select --set mpi openmpi-clang20-fortran
 ビルドを行うすべてのシェルで、お使いのBoostのバージョンに合わせて次を実行してください：
 
 ```ShellSession
-ls /opt/local/libexec/boost/                 # for example: 1.87
+ls /opt/local/libexec/boost/                 # 例：1.87
 export Boost_ROOT=/opt/local/libexec/boost/1.87
 ```
 
@@ -90,7 +90,7 @@ export Boost_ROOT=/opt/local/libexec/boost/1.87
 {{< tab name="HPCクラスタ" >}}
 
 ```ShellSession
-module load gcc python boost hdf5 openmpi openblas eigen   # names vary by site
+module load gcc python boost hdf5 openmpi openblas eigen   # 名前はサイトによって異なります
 ```
 
 condaや`pip`のMPIではなく、サイトのMPIを使ってください。クラスタの高速ネットワークを使えるのは
@@ -112,7 +112,7 @@ cd boost-1.87.0
 ./bootstrap.sh --prefix=$HOME/boost
 ./b2 install --with-headers
 cd ..
-export Boost_ROOT=$HOME/boost          # in every shell you build in
+export Boost_ROOT=$HOME/boost          # ビルドを行うすべてのシェルで実行
 ```
 </details>
 
