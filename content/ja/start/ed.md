@@ -2,12 +2,12 @@
 title: 厳密対角化法
 linkTitle: 厳密対角化法
 description: "疎行列厳密対角化を用いた S=1 ハイゼンベルク鎖のハルデンギャップ計算。"
-weight: 5
+weight: 14
 math: true
 ---
 
 {{< callout type="info" >}}
-このチュートリアルは pyalps がすでにインストールされていることを前提としています。まだセットアップしていない場合は、[入門ガイド](../)を参照してください。
+この例には`pyalps`が必要です。まだの場合は[インストール](../install/)を参照してください。
 {{< /callout >}}
 
 ## 厳密対角化とは？
@@ -178,7 +178,7 @@ fw.fit(None, f, pars, np.array(gapplot.y)[2:], np.sort(lengths)[2:])  # L >= 8 �
 x = np.linspace(0.0001, 1./min(lengths), 100)
 plt.plot(x, f(None, 1/x, pars))
 
-plt.show()
+plt.show()  # ディスプレイがない場合（SSH、HPC）：代わりに plt.savefig('gap.png')
 ```
 
 ## 結果

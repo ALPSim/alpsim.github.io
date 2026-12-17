@@ -1,16 +1,17 @@
 ---
 title: 从源码构建
 description: "ALPS 安装指南"
-weight: 2
-toc: true
+weight: 3
 aliases:
-  - source-master
+  - /install/source/
+  - /install/source-master/
+toc: true
 cascade:
     type: docs
 ---
 
 本页面介绍如何从源码构建 **ALPS 3.1.0 正式版**。对大多数用户来说，
-[通过 pip 安装](../binary)（`pip install pyalps`）更合适。如果您需要并行（MPI）运行、
+[通过 pip 安装](../install/)（`pip install pyalps`）更合适。如果您需要并行（MPI）运行、
 使用自己的编译器或数值库，或者使用 ALPS 的 C++ 库，再从源码构建。
 
 > **从 3.0.0 升级？** 请从新的克隆开始。`alpsvars.sh` 已移除。

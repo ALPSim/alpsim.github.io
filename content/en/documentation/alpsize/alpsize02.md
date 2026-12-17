@@ -16,7 +16,7 @@ The following are required:
 
 |       |          |
 | :---- | :------- |
-| ALPS  | Built with the `ALPS_BUILD_FORTRAN` CMake option enabled (see [Installation](#installation) below). See the [ALPS installation page](https://alps.comp-phys.org/install/) for general operating environment requirements. |
+| ALPS  | Built with the `ALPS_BUILD_FORTRAN` CMake option enabled (see [Installation](#installation) below). See the [ALPS installation page](https://alps.comp-phys.org/start/install/) for general operating environment requirements. |
 | CMake | Version 3.22 or later. Used to compile both ALPS itself and your Fortran client code. |
 | Fortran compiler (GNU/Intel/Fujitsu) | Must be the same compiler used to build ALPS, since Fortran name-mangling and runtime libraries are not compatible across compilers. Refer to each compiler's manual for installation instructions. |
 
@@ -28,7 +28,7 @@ ALPS Fortran support is built directly into the main ALPS source tree (as `src/a
 $ cmake -DALPS_BUILD_FORTRAN=ON ...
 ```
 
-(add this alongside whatever other options you already pass when [building ALPS from source](https://alps.comp-phys.org/install/)). Building ALPS with this option enabled produces the following additional files (where `${ALPS_ROOT}` is your ALPS installation prefix, e.g. `/opt/alps`):
+(add this alongside whatever other options you already pass when [building ALPS from source](https://alps.comp-phys.org/start/source/)). Building ALPS with this option enabled produces the following additional files (where `${ALPS_ROOT}` is your ALPS installation prefix, e.g. `/opt/alps`):
 
 - `${ALPS_ROOT}/lib/libalps_fortran.a`
 - `${ALPS_ROOT}/include/alps/fortran/alps_fortran.h`

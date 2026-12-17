@@ -10,7 +10,7 @@ weight: 2
 
 CMake is a cross-platform build-configuration tool. Rather than writing a Makefile by hand — which quickly becomes a tangle of platform-specific compiler and linker flags — you describe *what* to build in a short, portable file called **CMakeLists.txt**, and CMake generates the actual build files for your platform (a Makefile on Linux/macOS, a Visual Studio project on Windows, and so on). You then compile with `cmake` followed by `make`.
 
-ALPS itself is built with CMake, and it ships a set of CMake configuration files that describe how to find and link against it. Using CMake for your own program lets you reuse that infrastructure directly, instead of working out the correct compiler and linker flags yourself. ALPS requires **CMake 3.22 or later** — see the [installation guide](https://alps.comp-phys.org/install/) if you need to install or upgrade it.
+ALPS itself is built with CMake, and it ships a set of CMake configuration files that describe how to find and link against it. Using CMake for your own program lets you reuse that infrastructure directly, instead of working out the correct compiler and linker flags yourself. ALPS requires **CMake 3.22 or later** — see the [installation guide](https://alps.comp-phys.org/start/install/) if you need to install or upgrade it.
 
 This page walks through the `CMakeLists.txt` used in [Integration-00](../alpsize00) line by line. If you just want to copy a working example and move on, see the code block below; if you want to understand what each line does, read on.
 

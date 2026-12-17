@@ -1,16 +1,17 @@
 ---
 title: Build from source
 description: "ALPS Installation"
-weight: 2
-toc: true
+weight: 3
 aliases:
-  - source-master
+  - /install/source/
+  - /install/source-master/
+toc: true
 cascade:
     type: docs
 ---
 
 This page builds the **ALPS 3.1.0 release** from source. Most users are better served by
-[installing with pip](../binary) (`pip install pyalps`). Build from source for parallel (MPI) runs,
+[installing with pip](../install/) (`pip install pyalps`). Build from source for parallel (MPI) runs,
 for your own compilers or numerical libraries, or to use the ALPS C++ libraries.
 
 > **Coming from 3.0.0?** Start from a new clone. `alpsvars.sh` is gone.

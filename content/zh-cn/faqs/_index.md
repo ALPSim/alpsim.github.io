@@ -31,10 +31,10 @@ ALPS 及其所有应用均以 [MIT 许可证](https://github.com/ALPSim/ALPS/blo
 
 ### 如何安装 ALPS？
 
-详细安装说明请参阅我们的安装页面。我们支持[二进制](../install/binary/)、[Spack](../install/spack/) 和[源码](../install/source/)三种安装方式。
+详细安装说明请参阅我们的安装页面。我们支持[二进制](../start/install/)、[Spack](../start/spack/) 和[源码](../start/source/)三种安装方式。
 
 <div class="btn-grid">
-{{< cta-button text="安装说明" link="../install/" icon="download" >}}
+{{< cta-button text="安装说明" link="../start/install/" icon="download" >}}
 </div>
 
 ### 如何为 ALPS 贡献代码？

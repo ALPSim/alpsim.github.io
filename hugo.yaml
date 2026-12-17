@@ -25,13 +25,9 @@ languages:
     weight: 1
     menu:
       main:
-        - identifier: installation
-          name: Installation
-          pageRef: /install
-          weight: 1
         - identifier: start
           name: Getting Started
-          pageRef: /start
+          pageRef: /start/install
           weight: 2
         - identifier: tutorials
           name: Tutorials
@@ -100,13 +96,9 @@ languages:
     weight: 2
     menu:
       main:
-        - identifier: installation
-          name: 安装指南
-          pageRef: /install
-          weight: 1
         - identifier: start
           name: 快速入门
-          pageRef: /start
+          pageRef: /start/install
           weight: 2
         - identifier: tutorials
           name: 教程资源
@@ -175,13 +167,9 @@ languages:
     weight: 3
     menu:
       main:
-        - identifier: installation
-          name: インストール
-          pageRef: /install
-          weight: 1
         - identifier: start
           name: はじめに
-          pageRef: /start
+          pageRef: /start/install
           weight: 2
         - identifier: tutorials
           name: チュートリアル

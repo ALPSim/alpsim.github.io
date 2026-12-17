@@ -31,10 +31,10 @@ ALPSを活用して科学的な成果を発表される場合は、論文の引�
 
 ### ALPSのインストール方法は？
 
-詳細なインストール手順はインストールページをご覧ください。[バイナリ](../install/binary/)、[Spack](../install/spack/)、[ソース](../install/source/)の3種類のインストール方法に対応しています。
+詳細なインストール手順はインストールページをご覧ください。[バイナリ](../start/install/)、[Spack](../start/spack/)、[ソース](../start/source/)の3種類のインストール方法に対応しています。
 
 <div class="btn-grid">
-{{< cta-button text="インストール" link="../install/" icon="download" >}}
+{{< cta-button text="インストール" link="../start/install/" icon="download" >}}
 </div>
 
 ### ALPSへの貢献方法は？
