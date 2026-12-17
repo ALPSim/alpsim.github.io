@@ -49,19 +49,17 @@
                  'get alps', 'how to install', 'requirements', 'prerequisites',
                  'linux', 'mac', 'macos'],
       response:
-        'ALPS can be installed in three ways:<ul>' +
-        '<li><a href="{lang}/start/install">Binary packages</a> — easiest, pre-compiled</li>' +
-        '<li><a href="{lang}/start/source">From source</a> — full control, requires compilation</li>' +
-        '<li><a href="{lang}/start/spack">Via Spack</a> — ideal for HPC clusters</li>' +
-        '</ul>' +
-        '&#8594; Full <a href="{lang}/start/install">Installation guide</a>'
+        'Install ALPS with <code>pip install pyalps</code> (Linux x86_64, macOS on Apple silicon, Windows via WSL).<br><br>' +
+        'For other systems, parallel (MPI) runs, or your own compilers and libraries, ' +
+        '<a href="{lang}/start/source">build from source</a> or <a href="{lang}/start/spack">install with Spack</a>.<br><br>' +
+        '&#8594; <a href="{lang}/start/install">Installation guide</a>'
     },
     {
       keywords: ['binary', 'prebuilt', 'pre-built', 'binary package', 'conda', 'pip',
                  'package manager', 'easiest install', 'no compile'],
       response:
-        'The <strong>binary installation</strong> is the easiest way — no compilation required.<br><br>' +
-        '&#8594; <a href="{lang}/start/install">Binary installation guide</a>'
+        '<code>pip install pyalps</code> is the easiest way: no compilation required.<br><br>' +
+        '&#8594; <a href="{lang}/start/install">Installation guide</a>'
     },
     {
       keywords: ['build from source', 'compile', 'cmake', 'git clone', 'source code',
