@@ -41,10 +41,6 @@ languages:
           name: Documentation
           pageRef: /documentation
           weight: 4
-        - identifier: about
-          name: About
-          pageRef: /about
-          weight: 5
         - identifier: govern
           name: Governance
           pageRef: /govern
@@ -116,10 +112,6 @@ languages:
           name: 文档中心
           pageRef: /documentation
           weight: 4
-        - identifier: about
-          name: 关于我们
-          pageRef: /about
-          weight: 5
         - identifier: govern
           name: 领导团队
           pageRef: /govern
@@ -191,10 +183,6 @@ languages:
           name: ドキュメント
           pageRef: /documentation
           weight: 4
-        - identifier: about
-          name: 概要
-          pageRef: /about
-          weight: 5
         - identifier: govern
           name: 運営体制
           pageRef: /govern
