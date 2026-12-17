@@ -41,7 +41,7 @@ ALPSを活用して科学的な成果を発表される場合は、論文の引�
 
 ALPSへの貢献はさまざまなレベルで歓迎しています。既存コードのメンテナンスの引き受け、独自コードの提供、オープンなIssueやバグの修正など、多様な形での参加が可能です。まずは[コミュニティ運営委員会](../govern#alps-community-steering-committee)にご連絡ください。あなたの取り組みがプロジェクトにどのように貢献できるか、喜んでご相談いたします。
 
-ALPSへの参加に関心のある学部生の方は、[学生向けオンボーディングステートメント](../govern/onboard/)をぜひご覧ください。
+学生の方の参加も歓迎します。どこから始めればよいかは[ALPS への貢献](../govern/contribute/)ページをご覧ください。
 
 <div class="btn-grid">
 {{< cta-button text="ガバナンス" link="../govern/" icon="account_balance" >}}

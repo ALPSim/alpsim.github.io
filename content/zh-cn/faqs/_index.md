@@ -41,7 +41,7 @@ ALPS 及其所有应用均以 [MIT 许可证](https://github.com/ALPSim/ALPS/blo
 
 欢迎以多种方式为 ALPS 做出贡献——从承担现有代码的维护工作、贡献您自己的代码，到协助修复已知问题和错误，各种层次的参与都受到欢迎。第一步是联系我们的[社区指导委员会](../govern#alps-community-steering-committee)，他们将乐于探讨如何将您的工作融入项目。
 
-有意参与 ALPS 的本科生，欢迎阅读我们专为学生准备的[新人入门说明](../govern/onboard/)。
+也欢迎学生参与：[参与贡献](../govern/contribute/)页面介绍了从哪里开始。
 
 <div class="btn-grid">
 {{< cta-button text="治理" link="../govern/" icon="account_balance" >}}
