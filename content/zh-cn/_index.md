@@ -1,5 +1,8 @@
 ---
 layout: alps-home
+aliases:
+  - /about/
+  - /about/sys/
 toc: true
 ---
 
@@ -11,7 +14,7 @@ toc: true
 
 ALPS（物理模拟算法与程序库）是一款面向量子和经典凝聚态系统数值模拟的开源软件包。它提供了适用于自旋、玻色子和费米子格点模型的一流量子算法的生产级实现。Python 接口与标准化文件格式使模拟的搭建、运行（笔记本电脑或高性能集群均可）以及结果分析变得简便高效。
 
-自诞生以来，ALPS 已被来自至少 52 个国家的数百位研究人员使用，支撑了数千篇论文发表，并已应用于 20 多个研究领域。
+自诞生以来，ALPS 已被来自至少 52 个国家的数百位研究人员使用，支撑了数千篇论文发表，并已应用于 20 多个研究领域。ALPS 是基于 [MIT 许可证](https://github.com/ALPSim/ALPS/blob/master/LICENSE.txt) 的免费开源软件。
 
 </div>
 <div class="rightX" >
