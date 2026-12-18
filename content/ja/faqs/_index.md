@@ -47,3 +47,7 @@ ALPSへの参加に関心のある学部生の方は、[学生向けオンボー
 {{< cta-button text="ガバナンス" link="../govern/" icon="account_balance" >}}
 {{< cta-button text="Issues" link="https://github.com/ALPSim/ALPS/issues" icon="bug_report" >}}
 </div>
+
+### AI アシスタントに ALPS について質問できますか？
+
+はい。ただし、先に ALPS のドキュメントを読ませてください。ChatGPT、Claude などのアシスタントに 1 ページまたはサイト全体を渡す方法は、[AI アシスタント](../start/ai/)を参照してください。

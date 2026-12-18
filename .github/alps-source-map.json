@@ -768,6 +768,7 @@
     "install/spack.md": "the Spack package lives in the Spack repository",
     "install/videos.md": "video walkthroughs recorded for earlier ALPS versions; no ALPS source files define it",
     "start/_index.md": "section index",
+    "start/ai.md": "about using the website with AI assistants; it does not describe ALPS code",
     "tutorials/_index.md": "section index",
     "tutorials/dmft/_index.md": "section index",
     "tutorials/dmrg/_index.md": "section index",

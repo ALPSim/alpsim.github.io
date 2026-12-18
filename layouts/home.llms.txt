@@ -1,0 +1,29 @@
+{{- /*
+  llms.txt (https://llmstxt.org): an index of the site for AI assistants. Each
+  link points to the Markdown copy of the page; llms-full.txt has all of them.
+  Replaces the Hextra version, which links to the HTML pages.
+*/ -}}
+# ALPS: Algorithms and Libraries for Physics Simulations
+
+> {{ i18n "llmsDescription" | default site.Params.description }}
+
+{{ i18n "llmsLinks" (dict "site" site.Home.Permalink "full" (site.Home.OutputFormats.Get "llmsfull").Permalink) }}
+{{- with site.GetPage "/start/ai" }}
+{{ i18n "llmsHowTo" }} [{{ .Title }}]({{ (.OutputFormats.Get "markdown").Permalink }})
+{{- end }}
+{{ range site.Home.Sections }}
+{{- template "llms-section" dict "page" . "level" 2 }}
+{{- end }}
+{{- define "llms-section" }}
+
+{{ strings.Repeat .level "#" }} [{{ .page.Title }}]({{ (.page.OutputFormats.Get "markdown").Permalink }})
+{{ with partial "ai/summary.html" .page }}{{ . }}
+{{ end }}
+{{- range .page.RegularPages }}
+- [{{ .Title }}]({{ (.OutputFormats.Get "markdown").Permalink }}){{ with partial "ai/summary.html" . }}: {{ . }}{{ end }}
+{{- end }}
+{{- $level := add .level 1 }}
+{{- range .page.Sections }}
+{{- template "llms-section" dict "page" . "level" (cond (gt $level 4) 4 $level) }}
+{{- end }}
+{{- end }}
