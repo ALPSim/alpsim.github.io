@@ -26,7 +26,7 @@ Since its inception, ALPS has been used by hundreds of researchers across at lea
 <div class="btn-grid">
 {{< cta-button text="Get Started" link="start/install" icon="rocket_launch" color="#3B5B8C" >}}
 {{< cta-button text="GitHub Source" link="https://github.com/ALPSim/ALPS" icon="code" >}}
-{{< cta-button text="Events" link="events" icon="event" >}}
+{{< cta-button text="News & Events" link="events" icon="event" >}}
 {{< cta-button text="Issues" link="https://github.com/ALPSim/ALPS/issues" icon="bug_report" >}}
 {{< cta-button text="Governance" link="govern" icon="account_balance" >}}
 {{< cta-button text="Tutorials" link="tutorials/" icon="school" >}}

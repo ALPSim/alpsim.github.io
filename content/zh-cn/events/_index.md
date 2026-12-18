@@ -1,5 +1,5 @@
 ---
-title: 活动日程
+title: 新闻与活动
 description: "开发者会议与用户研讨会"
 weight: 7
 toc: false

@@ -1,5 +1,5 @@
 ---
-title: Events
+title: News & Events
 description: "Developer Meetings and User Workshops"
 weight: 7
 toc: false
