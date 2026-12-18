@@ -2,7 +2,7 @@
 title: AI 助手
 linkTitle: AI 助手
 description: "把 ALPS 文档交给 ChatGPT、Claude 等 AI 助手：单个页面或整个网站。"
-weight: 6
+weight: 20
 ---
 
 ChatGPT、Claude、Gemini、Copilot 等 AI 助手可以帮助你准备和理解 ALPS 模拟，但仅凭自身，它们常常弄错 ALPS 的细节：参数名、晶格名，或者应该运行哪个程序。让它们读取 ALPS 文档后，回答会准确得多。本网站以助手容易读取的形式提供文档。

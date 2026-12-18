@@ -2,7 +2,7 @@
 title: AI Assistants
 linkTitle: AI Assistants
 description: "Give ChatGPT, Claude or another AI assistant the ALPS documentation, one page or the whole site."
-weight: 6
+weight: 20
 ---
 
 AI assistants such as ChatGPT, Claude, Gemini or Copilot can help you set up and understand ALPS simulations, but on their own they often get ALPS details wrong: parameter names, lattice names, or which program to run. They give much better answers when they can read the ALPS documentation. This website provides it in a form assistants read easily.
