@@ -2,12 +2,12 @@
 title: 杂质求解器
 linkTitle: 杂质求解器
 description: "使用 CT-HYB 量子杂质求解器模拟磁性杂质的近藤屏蔽效应。"
-weight: 3
+weight: 12
 math: true
 ---
 
 {{< callout type="info" >}}
-本教程假设 pyalps 已完成安装。如果尚未安装，请参阅[入门指南](../)。
+本示例需要 `pyalps`。如果尚未安装，请参阅[安装](../install/)。
 {{< /callout >}}
 
 本教程演示**连续时间杂化展开**（CT-HYB）量子蒙特卡洛求解器——一种针对量子杂质模型的精确、无偏数值方法，由 Werner 等人最初提出（[Phys. Rev. Lett. 97, 076405, 2006](https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.97.076405)）。我们模拟**近藤效应**：随着温度降低，传导电子逐渐屏蔽磁性杂质，有效局域磁矩不断减小。无量纲有效磁矩为 $4T\chi_{dd}$，其中 $\chi_{dd}$ 为局域自旋磁化率。在高温下其趋近于无关联电子的值 1/2（自由自旋 $S = 1/2$ 才给出 1）；当 Coulomb 相互作用 $U > 0$ 时，低温下它趋向于零，标志着完全近藤屏蔽的出现。我们使用半椭圆态密度作为杂化函数——这是对应 Bethe 格子的标准选择，在动力学平均场理论（DMFT）计算中十分常见。
@@ -176,7 +176,7 @@ for un in range(len(Uvalues)):
     plt.errorbar(Tvalues, values[un], yerr=errors[un], label="U=%.1f"%Uvalues[un])
 plt.xscale('log')
 plt.legend()
-plt.show()
+plt.show()  # 无显示器（SSH、HPC）时改用：plt.savefig('kondo.png')
 ```
 
 图表显示了 $4T\chi_{dd}$ 随温度（对数坐标）的变化。$U = 0$ 时有效磁矩在低温下与 $T$ 成正比地减小（非相互作用极限的 Pauli 顺磁性）；$U = 2$ 时，有效磁矩在低温下趋向零，证明了传导电子对杂质自旋的近藤屏蔽效应。

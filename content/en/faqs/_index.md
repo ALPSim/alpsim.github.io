@@ -31,10 +31,10 @@ If you have found a bug, please file an issue in our GitHub repository. When doi
 
 ### How can I install ALPS?
 
-Full installation instructions are available on our installation page. We support [binary](../install/binary/), [Spack](../install/spack/), and [source](../install/source/) installation.
+Run `pip install pyalps`. The Installation page lists the supported systems and covers building from source and Spack.
 
 <div class="btn-grid">
-{{< cta-button text="Installation" link="../install/" icon="download" >}}
+{{< cta-button text="Installation" link="../start/install/" icon="download" >}}
 </div>
 
 

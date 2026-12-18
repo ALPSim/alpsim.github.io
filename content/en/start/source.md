@@ -1,16 +1,17 @@
 ---
 title: Build from source
 description: "ALPS Installation"
-weight: 2
-toc: true
+weight: 3
 aliases:
-  - source-master
+  - /install/source/
+  - /install/source-master/
+toc: true
 cascade:
     type: docs
 ---
 
 This page builds the **ALPS 3.1.0 release** from source. Most users are better served by
-[installing with pip](../binary) (`pip install pyalps`). Build from source for parallel (MPI) runs,
+[installing with pip](../install/) (`pip install pyalps`). Build from source for parallel (MPI) runs,
 for your own compilers or numerical libraries, or to use the ALPS C++ libraries.
 
 > **Coming from 3.0.0?** Start from a new clone. `alpsvars.sh` is gone.
@@ -179,7 +180,7 @@ Set these before the first `cmake` command. If you already ran it, add `--fresh`
 A coding agent can do these steps for you. For example:
 
 ```text
-Install ALPS 3.1.0 from source following https://alps.comp-phys.org/install/source/.
+Install ALPS 3.1.0 from source following https://alps.comp-phys.org/start/source/.
 Ask me before using sudo or editing my shell startup files.
 Finish by running a short simulation.
 ```

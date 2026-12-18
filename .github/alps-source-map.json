@@ -2,7 +2,6 @@
   "description": "Which pages of this site describe which files of ALPSim/ALPS. Pages are paths under content/en; the zh-cn and ja pages at the same paths follow them. Sources are glob patterns over the ALPS repository (** spans directories, * does not), pointing at the files that define what a page documents: parameters, command-line options, models and lattices, install steps, public headers. Every ALPS pull request lists the pages whose sources it changes (.github/scripts/website_pages.py there); scripts/check_source_map.py here checks that the pages exist and the patterns still match.",
   "repository": "ALPSim/ALPS",
   "watched": [
-    "install/",
     "start/",
     "documentation/",
     "tutorials/"
@@ -19,7 +18,7 @@
         "python/pyalps/src/pyalps_cli/__init__.py"
       ],
       "pages": [
-        "install/binary.md"
+        "start/install.md"
       ]
     },
     {
@@ -30,7 +29,7 @@
         ".github/dependencies.json"
       ],
       "pages": [
-        "install/source.md"
+        "start/source.md"
       ]
     },
     {
@@ -764,10 +763,11 @@
     "documentation/pubs/_index.md": "section index",
     "documentation/pubs/papers.md": "list of papers",
     "documentation/pubs/refs.md": "built from CITATION.cff and CITATIONS.yaml when the site is built",
-    "install/_index.md": "section index: a short overview that links to the mapped pages below it",
-    "install/spack.md": "the Spack package lives in the Spack repository",
-    "install/videos.md": "video walkthroughs recorded for earlier ALPS versions; no ALPS source files define it",
+    "start/spack.md": "the Spack package lives in the Spack repository",
+    "start/videos.md": "video walkthroughs recorded for earlier ALPS versions; no ALPS source files define it",
     "start/_index.md": "section index",
+    "start/sidebar-install.md": "sidebar heading, not rendered",
+    "start/sidebar-quickstart.md": "sidebar heading, not rendered",
     "start/ai.md": "about using the website with AI assistants; it does not describe ALPS code",
     "tutorials/_index.md": "section index",
     "tutorials/dmft/_index.md": "section index",

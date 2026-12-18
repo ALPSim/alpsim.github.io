@@ -16,7 +16,7 @@ weight: 3
 
 |       |          |
 | :---- | :------- |
-| ALPS  | `ALPS_BUILD_FORTRAN` という CMake オプションを有効にしてビルドしたもの（下記の[インストール](#インストール)を参照）。一般的な動作環境の要件については [ALPS インストールページ](https://alps.comp-phys.org/install/) を参照してください。 |
+| ALPS  | `ALPS_BUILD_FORTRAN` という CMake オプションを有効にしてビルドしたもの（下記の[インストール](#インストール)を参照）。一般的な動作環境の要件については [ALPS インストールページ](https://alps.comp-phys.org/start/install/) を参照してください。 |
 | CMake | バージョン 3.22 以降。ALPS 本体とあなたの Fortran クライアントコードの両方のコンパイルに使用します。 |
 | Fortran コンパイラ（GNU/Intel/Fujitsu） | ALPS のビルドに使用したものと同じコンパイラが必要です。Fortran の名前修飾（name mangling）やランタイムライブラリはコンパイラ間で互換性がないためです。インストール手順は各コンパイラのマニュアルを参照してください。 |
 
@@ -28,7 +28,7 @@ ALPS Fortran のサポートは ALPS のメインソースツリーに直接組�
 $ cmake -DALPS_BUILD_FORTRAN=ON ...
 ```
 
-（[ソースから ALPS をビルドする](https://alps.comp-phys.org/install/)際にすでに指定している他のオプションと一緒に追加してください）。このオプションを有効にして ALPS をビルドすると、以下のファイルが追加で生成されます（`${ALPS_ROOT}` は ALPS のインストールプレフィックス、例：`/opt/alps`）。
+（[ソースから ALPS をビルドする](https://alps.comp-phys.org/start/source/)際にすでに指定している他のオプションと一緒に追加してください）。このオプションを有効にして ALPS をビルドすると、以下のファイルが追加で生成されます（`${ALPS_ROOT}` は ALPS のインストールプレフィックス、例：`/opt/alps`）。
 
 - `${ALPS_ROOT}/lib/libalps_fortran.a`
 - `${ALPS_ROOT}/include/alps/fortran/alps_fortran.h`

@@ -1,16 +1,17 @@
 ---
 title: ソースからビルド
 description: "ALPSインストールガイド"
-weight: 2
-toc: true
+weight: 3
 aliases:
-  - source-master
+  - /install/source/
+  - /install/source-master/
+toc: true
 cascade:
     type: docs
 ---
 
 このページでは、**ALPS 3.1.0リリース**をソースからビルドします。ほとんどのユーザーには
-[pipでのインストール](../binary)（`pip install pyalps`）の方が適しています。並列（MPI）実行をしたい場合、
+[pipでのインストール](../install/)（`pip install pyalps`）の方が適しています。並列（MPI）実行をしたい場合、
 独自のコンパイラや数値ライブラリを使いたい場合、ALPSのC++ライブラリを使いたい場合に、ソースからビルドしてください。
 
 > **3.0.0から移行する場合：** 新しくクローンして始めてください。`alpsvars.sh`は廃止されました。
@@ -178,7 +179,7 @@ PYALPS_BUNDLE_APPLICATIONS=OFF pip install ./python/pyalps
 コーディングエージェントに、これらの手順を任せることができます。例：
 
 ```text
-Install ALPS 3.1.0 from source following https://alps.comp-phys.org/ja/install/source/.
+Install ALPS 3.1.0 from source following https://alps.comp-phys.org/ja/start/source/.
 Ask me before using sudo or editing my shell startup files.
 Finish by running a short simulation.
 ```

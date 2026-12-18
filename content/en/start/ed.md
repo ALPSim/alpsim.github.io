@@ -2,12 +2,12 @@
 title: Exact Diagonalization
 linkTitle: Exact Diagonalization
 description: "Compute the Haldane gap of the S=1 Heisenberg chain using sparse exact diagonalization."
-weight: 5
+weight: 14
 math: true
 ---
 
 {{< callout type="info" >}}
-This tutorial assumes that pyalps is already installed. If you have not set it up yet, see the [Getting Started](../) guide.
+This example needs `pyalps`. If you have not installed it yet, see [Installation](../install/).
 {{< /callout >}}
 
 ## What is exact diagonalization?
@@ -179,7 +179,7 @@ fw.fit(None, f, pars, np.array(gapplot.y)[2:], np.sort(lengths)[2:])  # fit L >=
 x = np.linspace(0.0001, 1./min(lengths), 100)
 plt.plot(x, f(None, 1/x, pars))
 
-plt.show()
+plt.show()  # without a display (SSH, HPC): plt.savefig('gap.png') instead
 ```
 
 ## Result

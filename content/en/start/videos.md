@@ -1,7 +1,9 @@
 ---
 title: Video walkthroughs
 description: "ALPS installation videos"
-weight: 4
+weight: 5
+aliases:
+  - /install/videos/
 toc: true
 cascade:
     type: docs
