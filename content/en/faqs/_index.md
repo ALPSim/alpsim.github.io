@@ -48,3 +48,7 @@ Undergraduate students interested in getting involved with ALPS are encouraged t
 {{< cta-button text="Governance" link="../govern/" icon="account_balance" >}}
 {{< cta-button text="Issues" link="https://github.com/ALPSim/ALPS/issues" icon="bug_report" >}}
 </div>
+
+### Can an AI assistant help me with ALPS?
+
+Yes, if it reads the ALPS documentation first. [AI Assistants](../start/ai/) shows how to give ChatGPT, Claude or another assistant one page or the whole site.

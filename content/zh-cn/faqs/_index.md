@@ -47,3 +47,7 @@ ALPS 及其所有应用均以 [MIT 许可证](https://github.com/ALPSim/ALPS/blo
 {{< cta-button text="治理" link="../govern/" icon="account_balance" >}}
 {{< cta-button text="Issues" link="https://github.com/ALPSim/ALPS/issues" icon="bug_report" >}}
 </div>
+
+### AI 助手能帮我使用 ALPS 吗？
+
+可以，但请先让它读取 ALPS 文档。[AI 助手](../start/ai/)介绍了如何把单个页面或整个网站交给 ChatGPT、Claude 等助手。

@@ -768,6 +768,7 @@
     "start/_index.md": "section index",
     "start/sidebar-install.md": "sidebar heading, not rendered",
     "start/sidebar-quickstart.md": "sidebar heading, not rendered",
+    "start/ai.md": "about using the website with AI assistants; it does not describe ALPS code",
     "tutorials/_index.md": "section index",
     "tutorials/dmft/_index.md": "section index",
     "tutorials/dmrg/_index.md": "section index",
