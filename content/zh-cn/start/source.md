@@ -175,7 +175,7 @@ PYALPS_BUNDLE_APPLICATIONS=OFF pip install ./python/pyalps
 编程智能体可以替您完成这些步骤。例如：
 
 ```text
-Install ALPS 3.1.0 from source following https://alps.comp-phys.org/zh-cn/install/source/.
+Install ALPS 3.1.0 from source following https://alps.comp-phys.org/zh-cn/start/source/.
 Ask me before using sudo or editing my shell startup files.
 Finish by running a short simulation.
 ```

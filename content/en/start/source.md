@@ -180,7 +180,7 @@ Set these before the first `cmake` command. If you already ran it, add `--fresh`
 A coding agent can do these steps for you. For example:
 
 ```text
-Install ALPS 3.1.0 from source following https://alps.comp-phys.org/install/source/.
+Install ALPS 3.1.0 from source following https://alps.comp-phys.org/start/source/.
 Ask me before using sudo or editing my shell startup files.
 Finish by running a short simulation.
 ```
