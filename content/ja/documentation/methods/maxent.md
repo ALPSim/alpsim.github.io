@@ -207,11 +207,9 @@ Python 関数と同じ結果が得られます。`BASENAME` を指定してく�
 - **デフォルトモデルを変えてみてください。** 平坦なデフォルトモデルとガウス型のデフォルトモデルで変わらない構造はデータに裏付けられています。変わる構造はそうではありません。
 - **スペクトル全体を覆ってください。** `OMEGA_MAX` はバンド幅より十分大きくなければなりません。範囲外のスペクトル重みは範囲内に押し込まれます。
 
-## 引用
-
-手法については Bryan の論文と Jarrell と Gubernatis の論文を、実装については Levy、LeBlanc、Gull の論文を引用してください。`maxent --citations` で全一覧が表示されます。一覧は[引用のページ](../../pubs/refs/)にもあります。
-
 ## 参考文献
+
+`maxent` で得た結果を発表するときは、[論文](../../pubs/papers/)のページにある ALPS のリリース論文と、[実装論文とアルゴリズム論文](../../pubs/refs/#maxent)のページで `maxent` に挙げられている論文を引用してください。
 
 - R. K. Bryan, Maximum entropy analysis of oversampled data problems, Eur. Biophys. J. 18, 165 (1990).
 - M. Jarrell and J. E. Gubernatis, Bayesian inference and the analytic continuation of imaginary-time quantum Monte Carlo data, Phys. Rep. 269, 133 (1996).

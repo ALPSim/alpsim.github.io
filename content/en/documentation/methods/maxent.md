@@ -207,11 +207,9 @@ The spectra are densities at the centers of the frequency bins. `maxent` always 
 - **Vary the default model.** Features that do not change between a flat and a Gaussian default model are supported by the data; features that do are not.
 - **Cover the spectrum.** `OMEGA_MAX` must be well beyond the bandwidth; spectral weight outside the range is forced into it.
 
-## Citing
-
-Cite the papers on the method by Bryan and by Jarrell and Gubernatis, and the implementation by Levy, LeBlanc and Gull. `maxent --citations` prints the full list, which is also on the [citations page](../../pubs/refs/).
-
 ## References
+
+When you publish results obtained with `maxent`, cite the ALPS release paper on the [Papers](../../pubs/papers/) page and the papers listed for `maxent` on the [Implementation and Algorithm Papers](../../pubs/refs/#maxent) page.
 
 - R. K. Bryan, Maximum entropy analysis of oversampled data problems, Eur. Biophys. J. 18, 165 (1990).
 - M. Jarrell and J. E. Gubernatis, Bayesian inference and the analytic continuation of imaginary-time quantum Monte Carlo data, Phys. Rep. 269, 133 (1996).

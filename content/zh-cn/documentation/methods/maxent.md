@@ -207,11 +207,9 @@ maxent twopeaks.in.h5
 - **改变默认模型。** 在平坦和高斯默认模型下都不变的结构是数据所支持的；会改变的则不是。
 - **覆盖整个谱。** `OMEGA_MAX` 必须远大于带宽；范围外的谱权重会被挤进范围内。
 
-## 引用
-
-方法方面请引用 Bryan 以及 Jarrell 和 Gubernatis 的论文，实现方面请引用 Levy、LeBlanc 和 Gull 的论文。`maxent --citations` 列出完整列表，该列表也在[引用页面](../../pubs/refs/)上。
-
 ## 参考文献
+
+发表用 `maxent` 得到的结果时，请引用[论文](../../pubs/papers/)页面上的 ALPS 发布论文，以及[实现论文与算法论文](../../pubs/refs/#maxent)页面上为 `maxent` 列出的论文。
 
 - R. K. Bryan, Maximum entropy analysis of oversampled data problems, Eur. Biophys. J. 18, 165 (1990).
 - M. Jarrell and J. E. Gubernatis, Bayesian inference and the analytic continuation of imaginary-time quantum Monte Carlo data, Phys. Rep. 269, 133 (1996).
