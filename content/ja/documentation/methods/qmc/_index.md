@@ -8,6 +8,12 @@ weight: 3
 <br>
 {{< hextra/feature-grid maxcolumns="2" >}}
   {{< hextra/feature-card
+    title="Loop"
+    subtitle="量子スピン模型のためのループ（マルチクラスター）アルゴリズム"
+    link="loop"
+    icon=""
+  >}}
+  {{< hextra/feature-card
     title="SSE"
     subtitle="SSE による有向ループアルゴリズム"
     link="sse"
