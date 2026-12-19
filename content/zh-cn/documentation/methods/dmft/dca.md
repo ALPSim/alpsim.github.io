@@ -175,11 +175,9 @@ with h5py.File("alps_solver_in.h5gf", "r") as fin, h5py.File("alps_solver_out.h5
 请在各自独立的目录中运行每个计算。若 `dca.G0_OMEGA_INPUT` 已存在，`dca` 会从它开始；即使在写出该文件后改变了 `U`、`MU` 等 `dca` 不检查的参数，也是如此。
 {{< /callout >}}
 
-## 引用
-
-对于方法本身，请引用 Maier 等人关于量子团簇理论的综述。该实现本身没有专门的论文；请引用使用了其正常态和超导框架的论文，以及您所用杂质求解器的论文。`dca --citations` 会打印完整列表，该列表也可在[引用页面](../../../pubs/refs/)上找到。
-
 ## 参考文献
+
+发表用 `dca` 得到的结果时，请引用[论文](../../../pubs/papers/)页面上的 ALPS 发布论文，以及[实现论文与算法论文](../../../pubs/refs/#dca)页面上为 `dca` 列出的论文。
 
 - M. H. Hettler, A. N. Tahvildar-Zadeh, M. Jarrell, T. Pruschke and H. R. Krishnamurthy, Nonlocal dynamical correlations of strongly interacting electron systems, Phys. Rev. B 58, R7475 (1998).
 - T. Maier, M. Jarrell, T. Pruschke and M. H. Hettler, Quantum cluster theories, Rev. Mod. Phys. 77, 1027 (2005).

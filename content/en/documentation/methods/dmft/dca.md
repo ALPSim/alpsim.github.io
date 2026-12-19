@@ -175,11 +175,9 @@ To continue a run, start `dca` again with `dca.G0_OMEGA_INPUT` set to the previo
 Run each calculation in its own directory. If `dca.G0_OMEGA_INPUT` exists, `dca` starts from it, also when `U`, `MU` or other parameters that it does not check have changed since the file was written.
 {{< /callout >}}
 
-## Citing
-
-For the method, cite the review of quantum cluster theories by Maier et al. There is no paper on this implementation; cite the papers that used its normal-state and superconducting frameworks, and the papers of your impurity solver. `dca --citations` prints the full list, which is also on the [citations page](../../../pubs/refs/).
-
 ## References
+
+When you publish results obtained with `dca`, cite the ALPS release paper on the [Papers](../../../pubs/papers/) page and the papers listed for `dca` on the [Implementation and Algorithm Papers](../../../pubs/refs/#dca) page.
 
 - M. H. Hettler, A. N. Tahvildar-Zadeh, M. Jarrell, T. Pruschke and H. R. Krishnamurthy, Nonlocal dynamical correlations of strongly interacting electron systems, Phys. Rev. B 58, R7475 (1998).
 - T. Maier, M. Jarrell, T. Pruschke and M. H. Hettler, Quantum cluster theories, Rev. Mod. Phys. 77, 1027 (2005).

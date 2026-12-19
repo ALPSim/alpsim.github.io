@@ -175,11 +175,9 @@ with h5py.File("alps_solver_in.h5gf", "r") as fin, h5py.File("alps_solver_out.h5
 計算はそれぞれ別のディレクトリで実行してください。`dca.G0_OMEGA_INPUT` が存在すると、`dca` はそこから計算を始めます。ファイルを書いた後に `U`、`MU` など `dca` が確認しないパラメータを変えた場合でも同じです。
 {{< /callout >}}
 
-## 引用
-
-手法については、Maier らによる量子クラスター理論のレビューを引用してください。この実装についての論文はないため、その常態と超伝導の枠組みを用いた論文と、使用した不純物ソルバーの論文を引用してください。`dca --citations` で全一覧が表示されます。一覧は[引用のページ](../../../pubs/refs/)にもあります。
-
 ## 参考文献
+
+`dca` で得た結果を発表するときは、[論文](../../../pubs/papers/)のページにある ALPS のリリース論文と、[実装論文とアルゴリズム論文](../../../pubs/refs/#dca)のページで `dca` に挙げられている論文を引用してください。
 
 - M. H. Hettler, A. N. Tahvildar-Zadeh, M. Jarrell, T. Pruschke and H. R. Krishnamurthy, Nonlocal dynamical correlations of strongly interacting electron systems, Phys. Rev. B 58, R7475 (1998).
 - T. Maier, M. Jarrell, T. Pruschke and M. H. Hettler, Quantum cluster theories, Rev. Mod. Phys. 77, 1027 (2005).
