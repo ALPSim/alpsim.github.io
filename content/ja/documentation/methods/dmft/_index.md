@@ -13,4 +13,10 @@ weight: 4
     link="dmft"
     icon=""
   >}}
+  {{< hextra/feature-card
+    title="DCA"
+    subtitle="動的クラスター近似"
+    link="dca"
+    icon=""
+  >}}
 {{< /hextra/feature-grid >}}
