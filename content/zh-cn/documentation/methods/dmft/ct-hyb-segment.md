@@ -203,18 +203,9 @@ HDF5 输出文件（从 Python 为 `BASENAME.out.h5`，从命令行为 `sim.h5` 
 
 在 `cthyb.MEASURE_freq`（默认）下，总会写出文本文件 `Gw.dat`、`Fw.dat` 和 `Sw.dat`，每行对应一个频率：$\omega_n$，然后是每个味的实部和虚部。设置 `cthyb.TEXT_OUTPUT` 时，求解器还会写出 `Gt.dat`（$G(\tau)$）、`observables.dat`（密度）、`orders.dat`（展开阶数直方图）和 `simulation.dat`（符号、每个味的平均展开阶数和接受率），以及其他测量的文本文件。
 
-## 检查
-
-- **符号**（结果中的 `Sign`，`simulation.dat` 中的 "average sign"）对于对角杂化函数和密度-密度相互作用为 1。
-- **展开阶数**决定计算量。它随 $\beta$ 和杂化增大，随 $U$ 减小；`N_HISTOGRAM_ORDERS` 必须大于出现的最大阶数。
-- **$\Sigma(i\omega_n)$ 在高频处噪声大**，即使使用改进估计量也是如此。在 DMFT 循环中，用高频展开替换其尾部，或使用勒让德测量。
-- **误差棒。** 运行足够长的时间，使 `/simulation/results` 中 `density_i` 和 $G(\tau)$ 的误差棒相比所研究的效应足够小。
-
-## 引用
-
-请引用 Werner 等人关于杂化展开的论文、Gull 等人的综述，以及 Hafermann、Werner 和 Gull 关于实现的论文。`ct-hyb-segment --citations` 列出完整列表，该列表也在[引用页面](../../../pubs/refs/)上。
-
 ## 参考文献
+
+发表用 `ct-hyb-segment` 得到的结果时，请引用[论文](../../../pubs/papers/)页面上的 ALPS 发布论文，以及[实现论文与算法论文](../../../pubs/refs/#cthyb_segment)页面上为 `ct-hyb-segment` 列出的论文。
 
 - P. Werner, A. Comanac, L. de' Medici, M. Troyer and A. J. Millis, Continuous-time solver for quantum impurity models, Phys. Rev. Lett. 97, 076405 (2006).
 - P. Werner and A. J. Millis, Hybridization expansion impurity solver: General formulation and application to Kondo lattice and two-orbital models, Phys. Rev. B 74, 155107 (2006).

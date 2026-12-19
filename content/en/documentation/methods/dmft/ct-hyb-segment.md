@@ -203,18 +203,9 @@ The HDF5 output file (`BASENAME.out.h5` from Python, `sim.h5` or the given file 
 
 With `cthyb.MEASURE_freq` (the default), the text files `Gw.dat`, `Fw.dat` and `Sw.dat` are always written, with one row per frequency: $\omega_n$, then the real and imaginary part for each flavor. With `cthyb.TEXT_OUTPUT`, the solver also writes `Gt.dat` ($G(\tau)$), `observables.dat` (densities), `orders.dat` (histograms of the expansion order) and `simulation.dat` (sign, mean expansion order per flavor and acceptance rates), as well as text files for the other measurements.
 
-## Checks
-
-- **The sign** (`Sign` in the results, the "average sign" in `simulation.dat`) is 1 for diagonal hybridization functions and density-density interactions.
-- **The expansion order** sets the cost. It grows with $\beta$ and with the hybridization, and decreases with $U$; `N_HISTOGRAM_ORDERS` must exceed the largest orders that occur.
-- **$\Sigma(i\omega_n)$ is noisy at high frequencies**, even with the improved estimator. In a DMFT loop, replace its tail with the high-frequency expansion, or use the Legendre measurement.
-- **Error bars.** Run long enough that the error bars of `density_i` and $G(\tau)$ in `/simulation/results` are small compared with the effects you study.
-
-## Citing
-
-Cite the papers on the hybridization expansion by Werner et al., the review by Gull et al., and the implementation by Hafermann, Werner and Gull. `ct-hyb-segment --citations` prints the full list, which is also on the [citations page](../../../pubs/refs/).
-
 ## References
+
+When you publish results obtained with `ct-hyb-segment`, cite the ALPS release paper on the [Papers](../../../pubs/papers/) page and the papers listed for `ct-hyb-segment` on the [Implementation and Algorithm Papers](../../../pubs/refs/#cthyb_segment) page.
 
 - P. Werner, A. Comanac, L. de' Medici, M. Troyer and A. J. Millis, Continuous-time solver for quantum impurity models, Phys. Rev. Lett. 97, 076405 (2006).
 - P. Werner and A. J. Millis, Hybridization expansion impurity solver: General formulation and application to Kondo lattice and two-orbital models, Phys. Rev. B 74, 155107 (2006).

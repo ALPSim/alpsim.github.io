@@ -203,18 +203,9 @@ HDF5 出力ファイル（Python からは `BASENAME.out.h5`、コマンドラ�
 
 `cthyb.MEASURE_freq`（既定）のとき、テキストファイル `Gw.dat`、`Fw.dat`、`Sw.dat` が常に書き出されます。各行は 1 つの振動数に対応し、$\omega_n$ に続いて各フレーバーの実部と虚部が並びます。`cthyb.TEXT_OUTPUT` のとき、ソルバーはさらに `Gt.dat`（$G(\tau)$）、`observables.dat`（密度）、`orders.dat`（展開次数のヒストグラム）、`simulation.dat`（符号、フレーバーごとの平均展開次数、採択率）と、その他の測定のテキストファイルを書き出します。
 
-## 確認事項
-
-- **符号**（結果の `Sign`、`simulation.dat` の "average sign"）は、対角の混成関数と密度-密度相互作用では 1 です。
-- **展開次数**が計算コストを決めます。$\beta$ と混成とともに増え、$U$ とともに減ります。`N_HISTOGRAM_ORDERS` は現れる最大の次数より大きくなければなりません。
-- **$\Sigma(i\omega_n)$ は高振動数で雑音が大きくなります。** 改良推定量を使っても同様です。DMFT ループでは、その裾を高振動数展開で置き換えるか、ルジャンドル測定を使ってください。
-- **誤差棒。** `/simulation/results` の `density_i` と $G(\tau)$ の誤差棒が、調べる効果に比べて小さくなるまで十分長く実行してください。
-
-## 引用
-
-混成展開については Werner らの論文を、レビューとして Gull らの論文を、実装については Hafermann、Werner、Gull の論文を引用してください。`ct-hyb-segment --citations` で全一覧が表示されます。一覧は[引用のページ](../../../pubs/refs/)にもあります。
-
 ## 参考文献
+
+`ct-hyb-segment` で得た結果を発表するときは、[論文](../../../pubs/papers/)のページにある ALPS のリリース論文と、[実装論文とアルゴリズム論文](../../../pubs/refs/#cthyb_segment)のページで `ct-hyb-segment` に挙げられている論文を引用してください。
 
 - P. Werner, A. Comanac, L. de' Medici, M. Troyer and A. J. Millis, Continuous-time solver for quantum impurity models, Phys. Rev. Lett. 97, 076405 (2006).
 - P. Werner and A. J. Millis, Hybridization expansion impurity solver: General formulation and application to Kondo lattice and two-orbital models, Phys. Rev. B 74, 155107 (2006).
