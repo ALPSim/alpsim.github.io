@@ -215,7 +215,7 @@
         "src/alps/model/include/**"
       ],
       "pages": [
-        "documentation/lib/model/reference.md"
+        "documentation/lib/model/_index.md"
       ]
     },
     {
@@ -369,8 +369,7 @@
         "src/alps/graph/include/**"
       ],
       "pages": [
-        "documentation/lib/bgl/graph.md",
-        "documentation/lib/bgl/subgraph.md"
+        "documentation/lib/overview/_index.md"
       ]
     },
     {
@@ -397,8 +396,7 @@
         "src/alps/random/include/**"
       ],
       "pages": [
-        "documentation/lib/random/random.md",
-        "documentation/lib/random/reference.md"
+        "documentation/lib/random/random.md"
       ]
     },
     {
@@ -738,12 +736,9 @@
     "documentation/intro/modeldef/_index.md": "section index: a short overview that links to the mapped pages below it",
     "documentation/intro/runalps/_index.md": "section index: a short overview that links to the mapped pages below it",
     "documentation/lib/_index.md": "section index",
-    "documentation/lib/bgl/_index.md": "section index: a short overview that links to the mapped pages below it",
     "documentation/lib/general/_index.md": "section index",
     "documentation/lib/general/intro.md": "overview, no code details",
     "documentation/lib/hdf5/_index.md": "section index: a short overview that links to the mapped pages below it",
-    "documentation/lib/model/_index.md": "section index: a short overview that links to the mapped pages below it",
-    "documentation/lib/overview/_index.md": "overview, no code details",
     "documentation/lib/random/_index.md": "section index: a short overview that links to the mapped pages below it",
     "documentation/methods/_index.md": "section index",
     "documentation/methods/dmft/_index.md": "section index: a short overview that links to the mapped pages below it",
