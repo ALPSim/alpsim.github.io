@@ -40,11 +40,11 @@ The hello application consists of:
 Below, `${ALPS_ROOT}` is your ALPS installation prefix and `${SAMPLES}` is the ALPS `tutorials/` directory.
 
 ```bash
-$ mkdir -p ${HOME}/alps_fortran_build/hello
-$ cd ${HOME}/alps_fortran_build/hello
-$ export ALPS_DIR=${ALPS_ROOT}/share/alps
-$ cmake ${SAMPLES}/alpsize-10-fortran-scheduler
-$ make
+mkdir -p ${HOME}/alps_fortran_build/hello
+cd ${HOME}/alps_fortran_build/hello
+export ALPS_DIR=${ALPS_ROOT}/share/alps
+cmake ${SAMPLES}/alpsize-10-fortran-scheduler
+make
 ```
 
 This creates the executable `hello` in the build directory.
@@ -54,7 +54,7 @@ This creates the executable `hello` in the build directory.
 To confirm that the build works, feed the parameter file to `hello` on standard input, as in [Integration-00, Step 9](../alpsize00#step-9--full-integration-with-the-alpsparapack-scheduler):
 
 ```bash
-$ ./hello <${SAMPLES}/alpsize-10-fortran-scheduler/hello_params
+./hello <${SAMPLES}/alpsize-10-fortran-scheduler/hello_params
 ```
 
 It should print one block of output for each of the five parameter sets in `hello_params` (shown below).
@@ -66,8 +66,8 @@ It should print one block of output for each of the five parameter sets in `hell
    Convert the parameter file to XML with `parameter2xml`. With XML input the scheduler writes result and checkpoint files and can resume a run.
 
    ```bash
-   $ cp ${SAMPLES}/alpsize-10-fortran-scheduler/hello_params .
-   $ parameter2xml hello_params
+   cp ${SAMPLES}/alpsize-10-fortran-scheduler/hello_params .
+   parameter2xml hello_params
    ```
 
    The parameter file lists five parameter sets, one per `{ ... }` block. The scheduler runs each of them as a separate task:
@@ -84,7 +84,7 @@ It should print one block of output for each of the five parameter sets in `hell
 2. **Run**
 
    ```bash
-   $ ./hello --total-threads 4 hello_params.in.xml
+   ./hello --total-threads 4 hello_params.in.xml
    ```
 
    The scheduler uses one thread unless you pass `--total-threads` (a number or `auto`). It distributes the tasks over that many "thread groups". For each task, `alps_init` prints the `X`, `Y` and `WORLD` parameters it read and whether `Z` is defined (only in the first set). The output for the first task looks like this (timestamps omitted; the thread counts depend on your machine):
@@ -113,7 +113,7 @@ It should print one block of output for each of the five parameter sets in `hell
 If ALPS was built with MPI, add the `--mpi` flag and start the program with `mpirun` (Open MPI syntax shown). The scheduler then distributes the tasks over the MPI processes:
 
 ```bash
-$ mpirun -np 4 -x OMP_NUM_THREADS=1 ./hello --mpi hello_params.in.xml
+mpirun -np 4 -x OMP_NUM_THREADS=1 ./hello --mpi hello_params.in.xml
 ```
 
 ## What's Next?

@@ -59,8 +59,11 @@ hello: hello.C
 ```
 
 ```bash
-$ make
-$ ./hello
+make
+./hello
+```
+
+```text
 hello, world
 ```
 
@@ -73,10 +76,13 @@ hello, world
 CMake が ALPS を見つけられるよう、`ALPS_DIR` に ALPS インストール先の `share/alps` ディレクトリを設定してからビルドします。
 
 ```bash
-$ export ALPS_DIR=/path/to/alps/share/alps
-$ cmake .
-$ make
-$ ./hello
+export ALPS_DIR=/path/to/alps/share/alps
+cmake .
+make
+./hello
+```
+
+```text
 hello, world
 ```
 
@@ -89,7 +95,10 @@ hello, world
 物理計算コードの出発点は `wolff.c` です。ALPS や C++ の機能を一切使わない、自己完結した Wolff アルゴリズムの C 実装です。格子サイズ（`L = 32`）、温度（`T = 2.2`）、モンテカルロスイープ数はハードコードされた `#define` 定数で、近傍リスト・クラスタースタック・スピン配置は普通の C 配列です。多くの研究コードはこのような形から始まります。
 
 ```bash
-$ ./wolff
+./wolff
+```
+
+```text
 Magnetization = -0.002925
 Magnetization^2 = 0.625430
 Magnetization^4 = 0.408379
@@ -110,7 +119,7 @@ Binder Ratio of Magnetization = 0.957841
 - C++ スタイルのコメントに変更
 
 ```bash
-$ ./wolff
+./wolff
 ```
 
 ### ステップ 4 — C++ 標準テンプレートライブラリの使用
@@ -123,7 +132,7 @@ $ ./wolff
 - `std::stack<>` が手書きのクラスタースタックを置き換える
 
 ```bash
-$ ./wolff
+./wolff
 ```
 
 ### ステップ 5 — Boost C++ ライブラリの使用
@@ -136,7 +145,10 @@ $ ./wolff
 - `<boost/random.hpp>`：メルセンヌ・ツイスタ乱数生成器。C 標準ライブラリの `rand()` を置き換える
 
 ```bash
-$ ./wolff
+./wolff
+```
+
+```text
 Magnetization = -0.000368834
 Magnetization^2 = 0.626016
 Magnetization^4 = 0.408456
@@ -165,7 +177,10 @@ T = 2.2
 ```
 
 ```bash
-$ ./wolff <wolff.ip
+./wolff <wolff.ip
+```
+
+```text
 Magnetization = -0.000368834
 Magnetization^2 = 0.626016
 Magnetization^4 = 0.408456
@@ -199,7 +214,10 @@ binder = m2 * m2 / m4;
 ```
 
 ```bash
-$ ./wolff <wolff.ip
+./wolff <wolff.ip
+```
+
+```text
 Binder Ratio of Magnetization: 0.959454 +/- 0.000919
 Magnetization: -0.000368834 +/- 0.00213; tau = -0.381
     bin #1   : 32768    entries: error = 0.004371
@@ -232,12 +250,21 @@ L = 4
 ```
 
 ```bash
-$ ./lattice <lattice.ip
+./lattice <lattice.ip
+```
+
+```text
 lattice name = square lattice
 number of sites = 16
 number of bonds = 32
 ...
-$ ./wolff <wolff.ip
+```
+
+```bash
+./wolff <wolff.ip
+```
+
+```text
 Binder Ratio of Magnetization: 0.958369 +/- 0.0011
 ...
 ```
@@ -293,7 +320,10 @@ L = 32
 ```
 
 ```bash
-$ ./wolff <wolff.ip
+./wolff <wolff.ip
+```
+
+```text
 ...
 T = 2.2;
 ...
@@ -304,8 +334,8 @@ Binder Ratio of Magnetization: 0.95905 +/- 0.001
 このディレクトリには、`NUM_CLONES = 16` を追加して各温度につき 16 個の独立なレプリカ（「クローン」）を実行する `wolff_params` と、最小限の `hello` Worker（`./hello <hello.ip`）も含まれています。本番の計算では、まずパラメータファイルを XML に変換してください。こうするとスケジューラが結果ファイルとチェックポイントファイルを書き出し、中断した実行を再開できます。
 
 ```bash
-$ parameter2xml wolff_params
-$ ./wolff wolff_params.in.xml
+parameter2xml wolff_params
+./wolff wolff_params.in.xml
 ```
 
 ## 次のステップ

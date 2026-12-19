@@ -59,8 +59,11 @@ hello: hello.C
 ```
 
 ```bash
-$ make
-$ ./hello
+make
+./hello
+```
+
+```text
 hello, world
 ```
 
@@ -73,10 +76,13 @@ This step builds the same `hello.C`, now through a `CMakeLists.txt` that finds A
 Set `ALPS_DIR` to the `share/alps` directory of your ALPS installation so that CMake finds it, then build:
 
 ```bash
-$ export ALPS_DIR=/path/to/alps/share/alps
-$ cmake .
-$ make
-$ ./hello
+export ALPS_DIR=/path/to/alps/share/alps
+cmake .
+make
+./hello
+```
+
+```text
 hello, world
 ```
 
@@ -89,7 +95,10 @@ Directory: `tutorials/alpsize-02-original-c`
 The starting point for the physics code is `wolff.c`, a self-contained C implementation of the Wolff algorithm that uses no ALPS or C++ features. The lattice size (`L = 32`), temperature (`T = 2.2`), and number of Monte Carlo sweeps are hard-coded `#define` constants; the neighbor lists, cluster stack, and spin configuration are plain C arrays. Many research codes start out like this.
 
 ```bash
-$ ./wolff
+./wolff
+```
+
+```text
 Magnetization = -0.002925
 Magnetization^2 = 0.625430
 Magnetization^4 = 0.408379
@@ -110,7 +119,7 @@ The C code from Step 2 is converted to C++ with no change in behavior:
 - Adopt C++-style comments
 
 ```bash
-$ ./wolff
+./wolff
 ```
 
 ### Step 4 — Using the C++ Standard Template Library
@@ -123,7 +132,7 @@ Raw C arrays and manual bookkeeping are replaced with standard containers, which
 - `std::stack<>` replaces the hand-written cluster stack
 
 ```bash
-$ ./wolff
+./wolff
 ```
 
 ### Step 5 — Using the Boost C++ Library
@@ -136,7 +145,10 @@ Two Boost components replace hand-written code:
 - `<boost/random.hpp>`: the Mersenne Twister random-number generator, replacing the C library's `rand()`
 
 ```bash
-$ ./wolff
+./wolff
+```
+
+```text
 Magnetization = -0.000368834
 Magnetization^2 = 0.626016
 Magnetization^4 = 0.408456
@@ -165,7 +177,10 @@ T = 2.2
 ```
 
 ```bash
-$ ./wolff <wolff.ip
+./wolff <wolff.ip
+```
+
+```text
 Magnetization = -0.000368834
 Magnetization^2 = 0.626016
 Magnetization^4 = 0.408456
@@ -199,7 +214,10 @@ binder = m2 * m2 / m4;
 ```
 
 ```bash
-$ ./wolff <wolff.ip
+./wolff <wolff.ip
+```
+
+```text
 Binder Ratio of Magnetization: 0.959454 +/- 0.000919
 Magnetization: -0.000368834 +/- 0.00213; tau = -0.381
     bin #1   : 32768    entries: error = 0.004371
@@ -232,12 +250,21 @@ L = 4
 ```
 
 ```bash
-$ ./lattice <lattice.ip
+./lattice <lattice.ip
+```
+
+```text
 lattice name = square lattice
 number of sites = 16
 number of bonds = 32
 ...
-$ ./wolff <wolff.ip
+```
+
+```bash
+./wolff <wolff.ip
+```
+
+```text
 Binder Ratio of Magnetization: 0.958369 +/- 0.0011
 ...
 ```
@@ -293,7 +320,10 @@ L = 32
 ```
 
 ```bash
-$ ./wolff <wolff.ip
+./wolff <wolff.ip
+```
+
+```text
 ...
 T = 2.2;
 ...
@@ -304,8 +334,8 @@ Binder Ratio of Magnetization: 0.95905 +/- 0.001
 The directory also contains `wolff_params`, which adds `NUM_CLONES = 16` to run 16 independent replicas ("clones") of each temperature, and a minimal `hello` worker (`./hello <hello.ip`). For production runs, convert the parameter file to XML first, so that the scheduler writes result and checkpoint files and can resume an interrupted run:
 
 ```bash
-$ parameter2xml wolff_params
-$ ./wolff wolff_params.in.xml
+parameter2xml wolff_params
+./wolff wolff_params.in.xml
 ```
 
 ## What's Next?

@@ -40,8 +40,11 @@ target_link_libraries(hello PRIVATE ALPS::alps)
 Tell CMake where ALPS is installed by setting `ALPS_DIR` to the `share/alps` directory of your installation:
 
 ```bash
-$ export ALPS_DIR=/path/to/alps/share/alps
-$ cmake /path/to/your/source
+export ALPS_DIR=/path/to/alps/share/alps
+cmake /path/to/your/source
+```
+
+```text
 ...
 -- Configuring done (0.9s)
 -- Generating done (0.0s)
@@ -59,11 +62,20 @@ Alternatively, pass the installation prefix on the command line with `-DCMAKE_PR
 CMake generates a Makefile; run `make` to build the program:
 
 ```bash
-$ make
+make
+```
+
+```text
 [ 50%] Building CXX object CMakeFiles/hello.dir/hello.C.o
 [100%] Linking CXX executable hello
 [100%] Built target hello
-$ ./hello
+```
+
+```bash
+./hello
+```
+
+```text
 hello, world
 ```
 

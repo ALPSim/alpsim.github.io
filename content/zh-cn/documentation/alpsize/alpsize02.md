@@ -39,11 +39,11 @@ hello 应用程序由以下文件组成：
 下文中，`${ALPS_ROOT}` 是您的 ALPS 安装前缀，`${SAMPLES}` 是 ALPS 的 `tutorials/` 目录。
 
 ```bash
-$ mkdir -p ${HOME}/alps_fortran_build/hello
-$ cd ${HOME}/alps_fortran_build/hello
-$ export ALPS_DIR=${ALPS_ROOT}/share/alps
-$ cmake ${SAMPLES}/alpsize-10-fortran-scheduler
-$ make
+mkdir -p ${HOME}/alps_fortran_build/hello
+cd ${HOME}/alps_fortran_build/hello
+export ALPS_DIR=${ALPS_ROOT}/share/alps
+cmake ${SAMPLES}/alpsize-10-fortran-scheduler
+make
 ```
 
 这会在构建目录中生成可执行文件 `hello`。
@@ -53,7 +53,7 @@ $ make
 要确认构建正常，可以像 [Integration-00 第 9 步](../alpsize00#第-9-步--与-alpsparapack-调度器完全集成)那样，通过标准输入把参数文件传给 `hello`：
 
 ```bash
-$ ./hello <${SAMPLES}/alpsize-10-fortran-scheduler/hello_params
+./hello <${SAMPLES}/alpsize-10-fortran-scheduler/hello_params
 ```
 
 它应为 `hello_params`（见下文）中的五组参数各打印一段输出。
@@ -65,8 +65,8 @@ $ ./hello <${SAMPLES}/alpsize-10-fortran-scheduler/hello_params
    用 `parameter2xml` 将参数文件转换为 XML。使用 XML 输入时，调度器会写出结果文件和检查点文件，并能恢复运行。
 
    ```bash
-   $ cp ${SAMPLES}/alpsize-10-fortran-scheduler/hello_params .
-   $ parameter2xml hello_params
+   cp ${SAMPLES}/alpsize-10-fortran-scheduler/hello_params .
+   parameter2xml hello_params
    ```
 
    参数文件列出了五组参数，每个 `{ ... }` 块一组。调度器将它们各自作为一个独立的任务运行：
@@ -83,7 +83,7 @@ $ ./hello <${SAMPLES}/alpsize-10-fortran-scheduler/hello_params
 2. **运行**
 
    ```bash
-   $ ./hello --total-threads 4 hello_params.in.xml
+   ./hello --total-threads 4 hello_params.in.xml
    ```
 
    除非传入 `--total-threads`（一个数字或 `auto`），调度器只使用一个线程。它将各个任务分配到相应数量的「线程组」上。对于每个任务，`alps_init` 打印它读取到的 `X`、`Y` 和 `WORLD` 参数，以及 `Z` 是否已定义（只有第一组定义了）。第一个任务的输出如下（省略了时间戳；线程数取决于您的机器）：
@@ -112,7 +112,7 @@ $ ./hello <${SAMPLES}/alpsize-10-fortran-scheduler/hello_params
 如果 ALPS 构建时启用了 MPI，请添加 `--mpi` 参数并用 `mpirun` 启动程序（下面是 Open MPI 的语法）。调度器随后会把任务分配到各个 MPI 进程上：
 
 ```bash
-$ mpirun -np 4 -x OMP_NUM_THREADS=1 ./hello --mpi hello_params.in.xml
+mpirun -np 4 -x OMP_NUM_THREADS=1 ./hello --mpi hello_params.in.xml
 ```
 
 ## 接下来做什么？

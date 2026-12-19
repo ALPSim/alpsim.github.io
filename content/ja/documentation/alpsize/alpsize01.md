@@ -40,8 +40,11 @@ target_link_libraries(hello PRIVATE ALPS::alps)
 `ALPS_DIR` に ALPS インストール先の `share/alps` ディレクトリを設定して、CMake に ALPS の場所を伝えます。
 
 ```bash
-$ export ALPS_DIR=/path/to/alps/share/alps
-$ cmake /path/to/your/source
+export ALPS_DIR=/path/to/alps/share/alps
+cmake /path/to/your/source
+```
+
+```text
 ...
 -- Configuring done (0.9s)
 -- Generating done (0.0s)
@@ -59,11 +62,20 @@ $ cmake /path/to/your/source
 CMake は Makefile を生成します。`make` を実行してプログラムをビルドしてください。
 
 ```bash
-$ make
+make
+```
+
+```text
 [ 50%] Building CXX object CMakeFiles/hello.dir/hello.C.o
 [100%] Linking CXX executable hello
 [100%] Built target hello
-$ ./hello
+```
+
+```bash
+./hello
+```
+
+```text
 hello, world
 ```
 

@@ -578,14 +578,14 @@ end subroutine alps_load
 按照与 [Integration-02](../alpsize02#编译) 中 `hello` 示例相同的方式构建并运行：
 
 ```bash
-$ mkdir -p ${HOME}/alps_fortran_build/ising
-$ cd ${HOME}/alps_fortran_build/ising
-$ export ALPS_DIR=${ALPS_ROOT}/share/alps
-$ cmake ${SAMPLES}/alpsize-11-fortran-ising
-$ make
-$ cp ${SAMPLES}/alpsize-11-fortran-ising/ising_params .
-$ parameter2xml ising_params
-$ ./ising ising_params.in.xml
+mkdir -p ${HOME}/alps_fortran_build/ising
+cd ${HOME}/alps_fortran_build/ising
+export ALPS_DIR=${ALPS_ROOT}/share/alps
+cmake ${SAMPLES}/alpsize-11-fortran-ising
+make
+cp ${SAMPLES}/alpsize-11-fortran-ising/ising_params .
+parameter2xml ising_params
+./ising ising_params.in.xml
 ```
 
 参数文件 `ising_params` 定义了四个任务，它们的温度、晶格大小和扫描次数各不相同：

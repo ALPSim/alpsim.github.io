@@ -40,11 +40,11 @@ hello アプリケーションは以下のファイルで構成されていま�
 以下では、`${ALPS_ROOT}` は ALPS のインストールプレフィックス、`${SAMPLES}` は ALPS の `tutorials/` ディレクトリです。
 
 ```bash
-$ mkdir -p ${HOME}/alps_fortran_build/hello
-$ cd ${HOME}/alps_fortran_build/hello
-$ export ALPS_DIR=${ALPS_ROOT}/share/alps
-$ cmake ${SAMPLES}/alpsize-10-fortran-scheduler
-$ make
+mkdir -p ${HOME}/alps_fortran_build/hello
+cd ${HOME}/alps_fortran_build/hello
+export ALPS_DIR=${ALPS_ROOT}/share/alps
+cmake ${SAMPLES}/alpsize-10-fortran-scheduler
+make
 ```
 
 ビルドディレクトリに実行ファイル `hello` が生成されます。
@@ -54,7 +54,7 @@ $ make
 ビルドが動作することを確認するため、[Integration-00 のステップ 9](../alpsize00#ステップ-9--alpsparapack-スケジューラとの完全な統合)と同様に、パラメータファイルを標準入力から `hello` に渡します。
 
 ```bash
-$ ./hello <${SAMPLES}/alpsize-10-fortran-scheduler/hello_params
+./hello <${SAMPLES}/alpsize-10-fortran-scheduler/hello_params
 ```
 
 `hello_params`（下記）の 5 つのパラメータセットそれぞれについて 1 ブロックの出力が表示されるはずです。
@@ -66,8 +66,8 @@ $ ./hello <${SAMPLES}/alpsize-10-fortran-scheduler/hello_params
    `parameter2xml` でパラメータファイルを XML に変換します。XML 入力を使うと、スケジューラは結果ファイルとチェックポイントファイルを書き出し、実行を再開できます。
 
    ```bash
-   $ cp ${SAMPLES}/alpsize-10-fortran-scheduler/hello_params .
-   $ parameter2xml hello_params
+   cp ${SAMPLES}/alpsize-10-fortran-scheduler/hello_params .
+   parameter2xml hello_params
    ```
 
    パラメータファイルには `{ ... }` ブロックごとに 1 つ、合計 5 つのパラメータセットが列挙されています。スケジューラはそれぞれを別のタスクとして実行します。
@@ -84,7 +84,7 @@ $ ./hello <${SAMPLES}/alpsize-10-fortran-scheduler/hello_params
 2. **実行**
 
    ```bash
-   $ ./hello --total-threads 4 hello_params.in.xml
+   ./hello --total-threads 4 hello_params.in.xml
    ```
 
    `--total-threads`（数値または `auto`）を指定しない限り、スケジューラは 1 スレッドを使います。タスクはその数の「スレッドグループ」に振り分けられます。各タスクで `alps_init` は読み込んだ `X`、`Y`、`WORLD` パラメータと、`Z` が定義されているかどうか（最初のセットのみ）を表示します。最初のタスクの出力は次のようになります（タイムスタンプは省略、スレッド数はマシンによって異なります）。
@@ -113,7 +113,7 @@ $ ./hello <${SAMPLES}/alpsize-10-fortran-scheduler/hello_params
 ALPS が MPI 付きでビルドされている場合は、`--mpi` フラグを追加し、`mpirun` でプログラムを起動します（Open MPI の構文）。スケジューラはタスクを MPI プロセスに分散させます。
 
 ```bash
-$ mpirun -np 4 -x OMP_NUM_THREADS=1 ./hello --mpi hello_params.in.xml
+mpirun -np 4 -x OMP_NUM_THREADS=1 ./hello --mpi hello_params.in.xml
 ```
 
 ## 次のステップ

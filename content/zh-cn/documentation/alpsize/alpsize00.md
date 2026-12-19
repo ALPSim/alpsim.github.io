@@ -58,8 +58,11 @@ hello: hello.C
 ```
 
 ```bash
-$ make
-$ ./hello
+make
+./hello
+```
+
+```text
 hello, world
 ```
 
@@ -72,10 +75,13 @@ hello, world
 将 `ALPS_DIR` 设为 ALPS 安装目录下的 `share/alps` 目录，以便 CMake 找到它，然后构建：
 
 ```bash
-$ export ALPS_DIR=/path/to/alps/share/alps
-$ cmake .
-$ make
-$ ./hello
+export ALPS_DIR=/path/to/alps/share/alps
+cmake .
+make
+./hello
+```
+
+```text
 hello, world
 ```
 
@@ -88,7 +94,10 @@ hello, world
 物理代码的起点是 `wolff.c`，一个完全不使用 ALPS 或 C++ 特性的自包含 C 语言 Wolff 算法实现。晶格大小（`L = 32`）、温度（`T = 2.2`）以及蒙特卡洛扫描次数都是硬编码的 `#define` 常量；近邻列表、团簇栈和自旋组态都是普通的 C 数组。许多研究代码最初就是这样的。
 
 ```bash
-$ ./wolff
+./wolff
+```
+
+```text
 Magnetization = -0.002925
 Magnetization^2 = 0.625430
 Magnetization^4 = 0.408379
@@ -109,7 +118,7 @@ Binder Ratio of Magnetization = 0.957841
 - 改用 C++ 风格注释
 
 ```bash
-$ ./wolff
+./wolff
 ```
 
 ### 第 4 步 — 使用 C++ 标准模板库
@@ -122,7 +131,7 @@ $ ./wolff
 - `std::stack<>` 替代手写的团簇栈
 
 ```bash
-$ ./wolff
+./wolff
 ```
 
 ### 第 5 步 — 使用 Boost C++ 库
@@ -135,7 +144,10 @@ $ ./wolff
 - `<boost/random.hpp>`：Mersenne Twister 随机数生成器，替代 C 标准库中的 `rand()`
 
 ```bash
-$ ./wolff
+./wolff
+```
+
+```text
 Magnetization = -0.000368834
 Magnetization^2 = 0.626016
 Magnetization^4 = 0.408456
@@ -164,7 +176,10 @@ T = 2.2
 ```
 
 ```bash
-$ ./wolff <wolff.ip
+./wolff <wolff.ip
+```
+
+```text
 Magnetization = -0.000368834
 Magnetization^2 = 0.626016
 Magnetization^4 = 0.408456
@@ -198,7 +213,10 @@ binder = m2 * m2 / m4;
 ```
 
 ```bash
-$ ./wolff <wolff.ip
+./wolff <wolff.ip
+```
+
+```text
 Binder Ratio of Magnetization: 0.959454 +/- 0.000919
 Magnetization: -0.000368834 +/- 0.00213; tau = -0.381
     bin #1   : 32768    entries: error = 0.004371
@@ -231,12 +249,21 @@ L = 4
 ```
 
 ```bash
-$ ./lattice <lattice.ip
+./lattice <lattice.ip
+```
+
+```text
 lattice name = square lattice
 number of sites = 16
 number of bonds = 32
 ...
-$ ./wolff <wolff.ip
+```
+
+```bash
+./wolff <wolff.ip
+```
+
+```text
 Binder Ratio of Magnetization: 0.958369 +/- 0.0011
 ...
 ```
@@ -292,7 +319,10 @@ L = 32
 ```
 
 ```bash
-$ ./wolff <wolff.ip
+./wolff <wolff.ip
+```
+
+```text
 ...
 T = 2.2;
 ...
@@ -303,8 +333,8 @@ Binder Ratio of Magnetization: 0.95905 +/- 0.001
 该目录还包含 `wolff_params`，它添加了 `NUM_CLONES = 16`，为每个温度运行 16 个独立副本（"clone"），以及一个最简的 `hello` Worker（`./hello <hello.ip`）。正式运行时，请先将参数文件转换为 XML，这样调度器会写出结果文件和检查点文件，并能恢复中断的运行：
 
 ```bash
-$ parameter2xml wolff_params
-$ ./wolff wolff_params.in.xml
+parameter2xml wolff_params
+./wolff wolff_params.in.xml
 ```
 
 ## 接下来做什么？

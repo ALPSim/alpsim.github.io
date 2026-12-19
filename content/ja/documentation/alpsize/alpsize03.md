@@ -578,14 +578,14 @@ end subroutine alps_load
 [Integration-02](../alpsize02#コンパイル) の `hello` サンプルと同じようにビルドして実行します。
 
 ```bash
-$ mkdir -p ${HOME}/alps_fortran_build/ising
-$ cd ${HOME}/alps_fortran_build/ising
-$ export ALPS_DIR=${ALPS_ROOT}/share/alps
-$ cmake ${SAMPLES}/alpsize-11-fortran-ising
-$ make
-$ cp ${SAMPLES}/alpsize-11-fortran-ising/ising_params .
-$ parameter2xml ising_params
-$ ./ising ising_params.in.xml
+mkdir -p ${HOME}/alps_fortran_build/ising
+cd ${HOME}/alps_fortran_build/ising
+export ALPS_DIR=${ALPS_ROOT}/share/alps
+cmake ${SAMPLES}/alpsize-11-fortran-ising
+make
+cp ${SAMPLES}/alpsize-11-fortran-ising/ising_params .
+parameter2xml ising_params
+./ising ising_params.in.xml
 ```
 
 パラメータファイル `ising_params` は、温度・格子サイズ・スイープ数の異なる 4 つのタスクを定義しています。

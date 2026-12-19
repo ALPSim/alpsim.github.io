@@ -578,14 +578,14 @@ With thread-level parallelism, several clones run at the same time in different 
 Build and run it like the `hello` sample in [Integration-02](../alpsize02#compiling):
 
 ```bash
-$ mkdir -p ${HOME}/alps_fortran_build/ising
-$ cd ${HOME}/alps_fortran_build/ising
-$ export ALPS_DIR=${ALPS_ROOT}/share/alps
-$ cmake ${SAMPLES}/alpsize-11-fortran-ising
-$ make
-$ cp ${SAMPLES}/alpsize-11-fortran-ising/ising_params .
-$ parameter2xml ising_params
-$ ./ising ising_params.in.xml
+mkdir -p ${HOME}/alps_fortran_build/ising
+cd ${HOME}/alps_fortran_build/ising
+export ALPS_DIR=${ALPS_ROOT}/share/alps
+cmake ${SAMPLES}/alpsize-11-fortran-ising
+make
+cp ${SAMPLES}/alpsize-11-fortran-ising/ising_params .
+parameter2xml ising_params
+./ising ising_params.in.xml
 ```
 
 The parameter file `ising_params` defines four tasks that differ in temperature, lattice size and sweep counts:
