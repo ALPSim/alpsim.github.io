@@ -10,15 +10,13 @@ aliases:
 
 ## CMake とは何か、ALPS はなぜそれを使うのか
 
-CMake はクロスプラットフォームのビルド構成ツールです。Makefile を手書きすると、すぐにプラットフォーム固有のコンパイラ・リンカオプションが絡み合った代物になってしまいますが、その代わりに **CMakeLists.txt** という短く可搬性のあるファイルで「何をビルドするか」を記述すれば、CMake がお使いのプラットフォーム向けの実際のビルドファイル（Linux/macOS なら Makefile、Windows なら Visual Studio プロジェクトなど）を生成してくれます。その後は `cmake` に続けて `make` を実行するだけでコンパイルできます。
+CMake はクロスプラットフォームのビルド構成ツールです。**CMakeLists.txt** という短く可搬性のあるファイルに「何をビルドするか」を記述すると、CMake がお使いのプラットフォーム向けのビルドファイル（例えば Linux/macOS なら Makefile）を生成します。
 
-ALPS 自体も CMake でビルドされており、ALPS を見つけてリンクする方法を記述した CMake 設定ファイル一式が付属しています。自分のプログラムにも CMake を使うことで、正しいコンパイラ・リンカオプションを自分で調べることなく、この基盤をそのまま再利用できます。
-
-このページでは、[Integration-00](../alpsize00) で使われている `CMakeLists.txt` を 1 行ずつ解説します。動作するサンプルをコピーしてすぐ先に進みたい場合は下のコードブロックだけを見れば十分です。各行が何をしているのか理解したい場合は、このまま読み進めてください。
+ALPS 自体も CMake でビルドされており、ALPS にリンクする方法を記述した CMake 設定ファイルをインストールします。CMake プロジェクトはこれをそのまま利用できるので、コンパイラ・リンカオプションを自分で調べる必要はありません。
 
 ## CMakeLists.txt の構造
 
-`CMakeLists.txt` は 3 つの部分で構成されています：ヘッダー、ALPS のインポート、ビルドするターゲットの記述です。以下は [Integration-00](../alpsize00) のステップ 1 で使われている完全なファイルです。完全なソースファイル一式は [ALPS リポジトリ](https://github.com/ALPSim/ALPS)で入手できます。
+ALPS プロジェクトの `CMakeLists.txt` は 3 つの部分で構成されています：ヘッダー、ALPS のインポート、ビルドするターゲットです。以下は [Integration-00](../alpsize00) のステップ 1 の完全なファイルです（[ALPS リポジトリ](https://github.com/ALPSim/ALPS)の `tutorials/alpsize-01-cmake`）。
 
 ```cmake
 cmake_minimum_required(VERSION 3.27...4.3)
@@ -31,11 +29,11 @@ add_executable(hello hello.C)
 target_link_libraries(hello PRIVATE ALPS::alps)
 ```
 
-- **`cmake_minimum_required` / `project(alpsize LANGUAGES C CXX)`** — このファイルが対象とする CMake のバージョンを宣言し、プロジェクトに名前を付けます。`LANGUAGES C CXX` は C と C++ のコンパイラを有効にします。`hello.C` 自体は C++ しか必要としませんが、このチュートリアルの後のステップで C ファイル（`wolff.c`）が加わるため、同じテンプレートで両方を有効にしています。
+- **`cmake_minimum_required` / `project(alpsize LANGUAGES C CXX)`**：このファイルが対象とする CMake のバージョンを宣言し、プロジェクトに名前を付け、C と C++ のコンパイラを有効にします。
 
-- **`find_package(ALPS CONFIG REQUIRED)`** — ALPS が `share/alps` にインストールする `ALPSConfig.cmake` ファイルを通じて、ALPS のインストールを見つけます（下記の [CMake の実行](#cmake-の実行)を参照）。`REQUIRED` により、ALPS が見つからない場合はコンパイル時やリンク時まで待たず、設定の段階で明確なエラーとして即座に失敗します。
+- **`find_package(ALPS CONFIG REQUIRED)`**：ALPS が `share/alps` にインストールする `ALPSConfig.cmake` ファイルを通じて、ALPS のインストールを見つけます（[CMake の実行](#cmake-の実行)を参照）。`REQUIRED` により、ALPS が見つからない場合は設定の段階で明確なエラーとして停止します。
 
-- **`add_executable(hello hello.C)` / `target_link_libraries(hello PRIVATE ALPS::alps)`** — `hello.C` から `hello` という実行ファイルをビルドし、`ALPS::alps` ターゲットにリンクします。このターゲットは ALPS に必要なインクルードパス、コンパイラ設定、依存ライブラリを持っているため、正しい `-I` や `-L` オプションを自分で探す必要はありません。
+- **`add_executable(hello hello.C)` / `target_link_libraries(hello PRIVATE ALPS::alps)`**：`hello.C` から実行ファイル `hello` をビルドし、`ALPS::alps` ターゲットにリンクします。このターゲットは ALPS に必要なインクルードパス、コンパイラ設定、依存ライブラリを持っています。
 
 ## CMake の実行
 
@@ -44,16 +42,16 @@ target_link_libraries(hello PRIVATE ALPS::alps)
 ```bash
 $ export ALPS_DIR=/path/to/alps/share/alps
 $ cmake /path/to/your/source
-[snip]
--- Configuring done
--- Generating done
+...
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
 -- Build files have been written to: /home/alps/tutorial
 ```
 
 代わりに、コマンドラインで `-DCMAKE_PREFIX_PATH=/path/to/alps` としてインストール先を渡すこともできます。
 
 {{< callout type="info" >}}
-このページの例では、チュートリアルを簡単にするために、ソースディレクトリ内で直接 `cmake`（例：`cmake .`）を実行する*イン・ソース*ビルドを行っています。継続して開発していくプロジェクトでは、代わりに*アウト・オブ・ソース*ビルドを採用することをお勧めします。別途ビルド用ディレクトリを作成し、その中から `cmake /path/to/source` を実行することで、生成されたファイルがソースファイルと混ざらないようにできます。
+[Integration-00](../alpsize00) では簡単のため、ソースディレクトリ内で `cmake .` を実行しています（*イン・ソース*ビルド）。自分のプロジェクトでは*アウト・オブ・ソース*ビルドをお勧めします。別のビルド用ディレクトリを作成してその中で `cmake /path/to/source` を実行すれば、生成されたファイルがソースと混ざりません。
 {{< /callout >}}
 
 ## ビルド
@@ -62,15 +60,13 @@ CMake は Makefile を生成します。`make` を実行してプログラムを
 
 ```bash
 $ make
-[100%] Building CXX object CMakeFiles/hello.dir/hello.C.o
-Linking CXX executable hello
+[ 50%] Building CXX object CMakeFiles/hello.dir/hello.C.o
+[100%] Linking CXX executable hello
 [100%] Built target hello
 $ ./hello
 hello, world
 ```
 
-チュートリアルのディレクトリには、期待される出力 `hello, world` を収めた `hello.op` ファイルが付属しています。後のステップにも `.op` ファイルが付属しているので、自分の出力と比較できます。
-
 ## 次のステップ
 
-`CMakeLists.txt` の仕組みを理解したところで、[Integration-00：はじめに・概要](../alpsize00)に戻り、同じ `cmake` / `make` の流れが、素の C から完全に ALPS へ統合されたプログラムまで Wolff クラスターモンテカルロのチュートリアルを構築する各ステップでどのように使われるかを見てください。
+[Integration-00](../alpsize00) に戻ってください。すべてのステップでこの `cmake` / `make` の流れを使います。

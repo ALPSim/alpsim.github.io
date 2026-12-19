@@ -6,107 +6,71 @@ toc: true
 weight: 3
 ---
 
-This chapter explains how to build and use ALPS Fortran, ALPS's support for integrating existing Fortran simulation codes with the ALPS Parapack scheduler. It assumes the reader has basic knowledge of Fortran programming; no prior familiarity with ALPS's C++ interface is required, though readers who have worked through [Integration-00](../alpsize00) will recognize the same scheduler concepts (Worker classes, observables, checkpointing) reappearing here in Fortran form.
+ALPS Fortran lets an existing Fortran simulation code run under the ALPS Parapack scheduler. You need basic Fortran knowledge, but no C++.
 
-Concretely, ALPS Fortran works by providing a small C++ "wrapper" Worker class, `alps::fortran_wrapper`, that plugs into the ALPS Parapack scheduler exactly like the hand-written `wolff_worker` class from [Integration-00, Step 9](../alpsize00#step-9--full-integration-with-the-alpsparapack-scheduler) — except that instead of C++ member functions, it calls a fixed set of Fortran subroutines (`alps_init`, `alps_run`, `alps_progress`, and so on) that you implement. This is why your Fortran program gets the same benefits described in the [Integration-00 overview](../alpsize00#why-integrate-an-existing-program-with-alps) — parameter-driven parallelization, checkpoint/restart, automatic result aggregation — without writing any C++ yourself.
+ALPS Fortran provides a C++ Worker class, `alps::fortran_wrapper`, that plugs into the scheduler like the hand-written `wolff_worker` from [Integration-00, Step 9](../alpsize00#step-9--full-integration-with-the-alpsparapack-scheduler). Instead of C++ member functions, it calls a fixed set of Fortran subroutines (`alps_init`, `alps_run`, `alps_progress`, and so on) that you implement. Your program gets the [same benefits](../alpsize00#why-integrate-an-existing-program-with-alps) as a C++ worker.
 
-## Operating Environment
+## Requirements
 
-The following are required:
+- The ALPS C++ SDK, which you get by [building ALPS from source](https://alps.comp-phys.org/start/source/); the pip package does not include it. Fortran support is part of every such build, with no separate download or build option.
+- A Fortran compiler (GNU, Intel or Fujitsu). Use the same compiler that built ALPS.
 
-|       |          |
-| :---- | :------- |
-| ALPS  | The C++ SDK from [building ALPS from source](https://alps.comp-phys.org/start/source/), which includes Fortran support (see [Installation](#installation) below). The pip package does not include it. |
-| CMake | Used to compile both ALPS itself and your Fortran client code. |
-| Fortran compiler (GNU/Intel/Fujitsu) | Must be the same compiler used to build ALPS, since Fortran name-mangling and runtime libraries are not compatible across compilers. Refer to each compiler's manual for installation instructions. |
-
-## Installation
-
-ALPS Fortran support is built directly into the main ALPS source tree (as `src/alps/fortran/`); there is no separate download, patch step or build option. Every ALPS build installs the following files (where `${ALPS_ROOT}` is your ALPS installation prefix, e.g. `/opt/alps`):
-
-- `libalps_fortran.a` in the library directory, `${ALPS_ROOT}/lib` or `${ALPS_ROOT}/lib64`
-- `${ALPS_ROOT}/include/alps/fortran/alps_fortran.h`
-- `${ALPS_ROOT}/include/alps/fortran/fortran_wrapper.h`
-- `${ALPS_ROOT}/include/alps/fortran/fwrapper_impl.h`
-
-Your own project's `CMakeLists.txt` requests it with `find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)` and links against the `ALPS::fortran` target (see [Integration-03](../alpsize03#editing-the-cmakeliststxt)).
+Your own project's `CMakeLists.txt` requests the Fortran support with `find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)` and links against the `ALPS::fortran` target (see [Integration-03](../alpsize03#editing-the-cmakeliststxt)).
 
 ## Sample Source Code
 
-ALPS ships two Fortran sample applications, as complete tutorial directories in the [ALPS repository](https://github.com/ALPSim/ALPS):
+The [ALPS repository](https://github.com/ALPSim/ALPS) contains two Fortran samples:
 
-- **`tutorials/alpsize-10-fortran-scheduler`** ("hello") — performs no real calculation; it simply reads back and prints the contents of the parameter file, which is useful for confirming that parameters are being passed through correctly.
-- **`tutorials/alpsize-11-fortran-ising`** ("ising") — a complete worked example that ports a legacy Fortran Ising model program to ALPS Fortran; this is covered in depth in [Integration-03: Fortran Application Development](../alpsize03).
+- **`tutorials/alpsize-10-fortran-scheduler`** ("hello") does no calculation. It reads the parameter file and prints its contents, which confirms that parameters reach your Fortran code.
+- **`tutorials/alpsize-11-fortran-ising`** ("ising") ports a legacy Fortran Ising model program to ALPS Fortran. It is the subject of [Integration-03](../alpsize03).
 
-The rest of this page explains how to build and run the `hello` application. The `ising` application follows the same build and run procedure; see Integration-03 for what its subroutines actually do.
+This page builds and runs `hello`. The `ising` sample is built and run the same way.
 
 ### "hello" Application
 
-The hello application consists of the following files:
+The hello application consists of:
 
-- `hello_impl.f90` — the Fortran subroutines (`alps_init`, `alps_run`, …) that ALPS calls into
-- `hello.C` — a short C++ file that registers `alps::fortran_wrapper` with the scheduler via `PARAPACK_REGISTER_WORKER` and starts it; you do not need to modify this file for your own programs beyond its version/copyright strings, exactly as described for plain C++ workers in [Integration-00, Step 9](../alpsize00#step-9--full-integration-with-the-alpsparapack-scheduler)
-- `hello_params` — an ALPS parameter file, in the same text format used throughout [Integration-00](../alpsize00)
-- `CMakeLists.txt` — build configuration
+- `hello_impl.f90`: the Fortran subroutines (`alps_init`, `alps_run`, …) that ALPS calls
+- `hello.C`: a short C++ file that registers `alps::fortran_wrapper` with the scheduler and starts it (see [Entry Point](../alpsize03#entry-point))
+- `hello_params`: an ALPS parameter file
+- `CMakeLists.txt`: the build configuration
 
 ### Compiling
 
-1. **Create a build directory**
+Below, `${ALPS_ROOT}` is your ALPS installation prefix and `${SAMPLES}` is the ALPS `tutorials/` directory.
 
-   ```bash
-   $ mkdir -p ${HOME}/alps_fortran_build/hello
-   $ cd ${HOME}/alps_fortran_build/hello
-   ```
+```bash
+$ mkdir -p ${HOME}/alps_fortran_build/hello
+$ cd ${HOME}/alps_fortran_build/hello
+$ export ALPS_DIR=${ALPS_ROOT}/share/alps
+$ cmake ${SAMPLES}/alpsize-10-fortran-scheduler
+$ make
+```
 
-2. **Run CMake**
-
-   Set `ALPS_DIR` to the `share/alps` directory of your ALPS installation and specify the source directory (`${SAMPLES}` is wherever you checked out or extracted the ALPS `tutorials/` directory):
-
-   ```bash
-   $ export ALPS_DIR=${ALPS_ROOT}/share/alps
-   $ cmake ${SAMPLES}/alpsize-10-fortran-scheduler
-   ```
-
-3. **Build**
-
-   ```bash
-   $ make
-   ```
-
-   After a successful build, the executable `hello` appears in the current directory.
+This creates the executable `hello` in the build directory.
 
 ### Quick Sanity Check
 
-Before setting up thread or MPI parallelization, it is worth confirming the build actually works. Because `hello.C` starts the same Parapack scheduler used in [Integration-00, Step 9](../alpsize00#step-9--full-integration-with-the-alpsparapack-scheduler), you can feed it the parameter file directly on standard input, exactly as in that step:
+To confirm that the build works, feed the parameter file to `hello` on standard input, as in [Integration-00, Step 9](../alpsize00#step-9--full-integration-with-the-alpsparapack-scheduler):
 
 ```bash
-$ ./hello <hello_params
+$ ./hello <${SAMPLES}/alpsize-10-fortran-scheduler/hello_params
 ```
 
-If this prints one block of output per parameter set in `hello_params` (five, for the sample file shown below), your build is working correctly and you can move on to running it the standard way, described next.
+It should print one block of output for each of the five parameter sets in `hello_params` (shown below).
 
 ### Thread-level Parallelization
 
-1. **Go to the build directory**
+1. **Prepare the parameter file**
 
-   ```bash
-   $ cd ${HOME}/alps_fortran_build/hello
-   ```
-
-   If any result files (`hello_param.out.*`) are present from a previous run, delete them before proceeding.
-
-2. **Prepare the parameter file**
-
-   Generate an XML input file from the parameter file:
+   Convert the parameter file to XML with `parameter2xml`. With XML input the scheduler writes result and checkpoint files and can resume a run.
 
    ```bash
    $ cp ${SAMPLES}/alpsize-10-fortran-scheduler/hello_params .
    $ parameter2xml hello_params
    ```
 
-   See the [ALPS documentation](https://alps.comp-phys.org) for details on the `parameter2xml` command. Converting to XML this way (rather than piping the file directly, as in the sanity check above) is what lets the scheduler manage multiple parallel clones and write structured, resumable result files.
-
-   The parameter file itself lists five parameter sets, one per `{ ... }` block — the scheduler runs all five, each as an independent clone:
+   The parameter file lists five parameter sets, one per `{ ... }` block. The scheduler runs each of them as a separate task:
 
    ```
    ALGORITHM = "hello"
@@ -117,83 +81,41 @@ If this prints one block of output per parameter set in `hello_params` (five, fo
    { WORLD = "wistaria"; X = 3; Y = 0 }
    ```
 
-3. **Run**
+2. **Run**
 
    ```bash
-   $ ./hello hello_params.in.xml
+   $ ./hello --total-threads 4 hello_params.in.xml
    ```
 
-   Each clone calls `alps_init`, which reads back its own `X`, `Y`, and `WORLD` parameters and reports whether `Z` was defined for that clone (only the first is). With multiple CPU cores available, the scheduler dispatches clones to separate "thread groups" so several run concurrently — this is the "parameter parallelization with no extra code" benefit from the [Integration-00 overview](../alpsize00#why-integrate-an-existing-program-with-alps) in action. Illustrative output:
+   The scheduler uses one thread unless you pass `--total-threads` (a number or `auto`). It distributes the tasks over that many "thread groups". For each task, `alps_init` prints the `X`, `Y` and `WORLD` parameters it read and whether `Z` is defined (only in the first set). The output for the first task looks like this (timestamps omitted; the thread counts depend on your machine):
 
    ```
-   ##### alps_init() #####
-   parameter X     =    3.2000000000000002
-   parameter Y     =            0
-   parameter WORLD = world
-   defined parameter Z =            1
-
-   [2011-May-13 11:45:42]: dispatching a new clone[1,1] on threadgroup[3]
-
-   ##### alps_init() #####
-   parameter X     =   -3.1000000000000001
-   parameter Y     =            6
-   parameter WORLD = alps
-   defined parameter Z =            0
-
-   [2011-May-13 11:45:42]: dispatching a new clone[2,1] on threadgroup[8]
-
-   ##### alps_init() #####
-   parameter X     =   1.00000000000000002E-003
-   parameter Y     =         -100
-   parameter WORLD = looper
-   defined parameter Z =            0
-
-   [2011-May-13 11:45:43]: dispatching a new clone[3,1] on threadgroup[7]
-   [2011-May-13 11:45:43]: clone[3,1] finished on threadgroup[7]
-
-   ##### alps_init() #####
-   parameter X     =    100.00000000000000
-   parameter Y     =            2
-   parameter WORLD = japan
-   defined parameter Z =            0
-
-   [2011-May-13 11:45:43]: dispatching a new clone[4,1] on threadgroup[1]
-   [2011-May-13 11:45:43]: clone[4,1] finished on threadgroup[1]
-
-   ##### alps_init() #####
-   parameter X     =    3.0000000000000000
-   parameter Y     =            0
-   parameter WORLD = wistaria
-   defined parameter Z =            0
+   [...]: dispatching a new clone[1,1] on threadgroup[1]
+    ----- OMP INFO -----
+    MAX THREADS =            4
+    NUM THREADS =            1
+    THREAD ID =            0
+    --------------------
+     ##### alps_init() #####
+      parameter X     =    3.2000000000000002
+      parameter Y     =            0
+      parameter WORLD = world
+      defined parameter Z =            1
+   [...]: clone[1,1] finished on threadgroup[1]
    ```
 
-   Note that `Y = 3*2` in the parameter file is evaluated by the ALPS parameter parser to `6`, and `X = 0.001` prints in Fortran's scientific notation as `1.00000000000000002E-003` — both are expected, not bugs.
+   In the second task, `Y = 3*2` is printed as `6`: the ALPS parameter parser evaluates expressions.
+
+   A second run in the same directory finds the tasks already completed and does nothing. To start over, delete the `hello_params.*` files and repeat step 1.
 
 ### MPI Parallelization
 
-1. **Go to the build directory**
+If ALPS was built with MPI, add the `--mpi` flag and start the program with `mpirun` (Open MPI syntax shown). The scheduler then distributes the tasks over the MPI processes:
 
-   ```bash
-   $ cd ${HOME}/alps_fortran_build/hello
-   ```
-
-   As above, delete any existing result files (`hello_param.out.*`) before proceeding.
-
-2. **Prepare the parameter file**
-
-   ```bash
-   $ cp ${SAMPLES}/alpsize-10-fortran-scheduler/hello_params .
-   $ parameter2xml hello_params
-   ```
-
-3. **Run with MPI**
-
-   ```bash
-   $ mpirun -np 4 -x OMP_NUM_THREADS=1 ./hello --mpi hello_params.in.xml
-   ```
-
-   The `--mpi` flag tells the scheduler to distribute the five clones across the 4 MPI processes instead of (or in addition to) threads within one process — useful once a single machine's core count is no longer enough. The parameters defined in `hello_params` are printed to standard output, as in the thread-level example above.
+```bash
+$ mpirun -np 4 -x OMP_NUM_THREADS=1 ./hello --mpi hello_params.in.xml
+```
 
 ## What's Next?
 
-Once the `hello` sample builds and runs, move on to [Integration-03: Fortran Application Development](../alpsize03), which documents the full set of `alps_*` subroutines used above and walks through porting a real, pre-existing Fortran Ising model program (`ising_original.f`, from `tutorials/alpsize-11-fortran-ising`) into this framework step by step.
+[Integration-03: Fortran Application Development](../alpsize03) documents the `alps_*` subroutines and ports an existing Fortran Ising model program to ALPS Fortran step by step.

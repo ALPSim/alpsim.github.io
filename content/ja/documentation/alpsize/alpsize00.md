@@ -8,49 +8,50 @@ weight: 1
 
 ## 既存プログラムを ALPS と統合する理由
 
-すでに動作するシミュレーションコードをお持ちなら——外部依存のない単一の C や C++ ファイルであっても——書き直すことなく ALPS の恩恵を受けられます。コードを CMake でパッケージングし ALPS ライブラリとリンクすることで、既存プログラムに ALPS の **Parameters** パラメータファイル形式、**Alea** 測定・誤差解析ライブラリ、**Parapack** スケジューラへのアクセスを、物理計算のコードそのものは変えずに段階的に持たせることができます。各機能は独立に、自分のペースで導入できます。
+すでに動作するシミュレーションコードをお持ちなら、単一の C や C++ ファイルであっても、書き直すことなく ALPS の恩恵を受けられます。CMake でビルドして ALPS ライブラリとリンクし、必要な機能を 1 つずつ導入してください：**Parameters** パラメータファイル形式、**Alea** 測定・誤差解析ライブラリ、**Lattice** ライブラリ、そして **Parapack** スケジューラです。
 
-ALPS スケジューラを使うと次のような利点があります。
+スケジューラを使うと次のことが可能になります。
 
-- コードを追加することなくパラメータ並列化が可能：1 つのパラメータファイルに複数のパラメータセット（例えば複数の温度）を列挙でき、スケジューラがそれらすべての実行と管理を行います。
-- 同一バイナリでノート PC・クラスタサーバー・スーパーコンピュータすべてで動作。
-- 結果の集約と後処理が組み込み済みで、統計誤差の自動推定も含まれます。
-- 既に並列化されたコードの多段並列化も簡単。
+- コードを追加することなくパラメータ並列化：1 つのパラメータファイルに複数のパラメータセット（例えば複数の温度）を列挙すると、スケジューラがそれらすべての実行と管理を行います。
+- 同一バイナリでノート PC・クラスタ・スーパーコンピュータのいずれでも動作。
+- チェックポイントとリスタート。
+- 統計誤差の自動推定を含む結果の集約。
+- 既に並列化されたコードの多段並列化。
 - レプリカ交換法などの高度な手法向けのアダプタがすぐに利用可能。
 
-本チュートリアルでは、この移行が実際にどのようなものかを具体的に示します。ごく単純な C プログラムから出発し、CMake によるパッケージング、続いて `ALPS/parameters`、`ALPS/alea`、`ALPS/lattice`、最後に `ALPS/parapack` スケジューラという順に、ALPS の機能を 1 つずつ追加していきます。各段階で何がどう変わり、なぜそうするのかを具体的に確認できます。
+本チュートリアルでは単純な C プログラムから出発し、ステップごとに ALPS の機能を 1 つずつ追加します。各ステップで何がどう変わり、なぜそうするのかを確認できます。
 
 ## 題材：Wolff アルゴリズムによる 2 次元 Ising モデル
 
-このチュートリアルを通して、同じ小さな物理の問題を題材として使います：周期境界条件を持つ $L \times L$ の 2 次元正方格子 Ising モデルを、Wolff の単一クラスターモンテカルロ法でシミュレートします。
+題材は、周期境界条件を持つ $L \times L$ の正方格子上の 2 次元 Ising モデルで、Wolff の単一クラスターモンテカルロ法でシミュレートします。
 
-Wolff アルゴリズムは、Metropolis 法のように 1 つずつスピンを反転させるのではなく、ランダムに選んだ種となるサイトから出発して、揃った向きのスピンからなる「クラスター」を成長させます。クラスターに隣接する、向きの揃ったスピンは、それぞれ確率
+Wolff アルゴリズムは、Metropolis 法のように 1 つずつスピンを反転させるのではなく、ランダムに選んだ種となるサイトから、向きの揃ったスピンからなる「クラスター」を成長させます。向きの揃った隣接スピンはそれぞれ確率
 
 $$
 p = 1 - e^{-2/T}
 $$
 
-（ここで結合定数 $J$ とボルツマン定数 $k_B$ はともに 1 とする単位系を用いています）でクラスターに追加され、最終的にクラスター全体が一括で反転されます。この方法は、1 スピンずつの更新に比べて相転移付近での*臨界減速*を大幅に軽減します——[古典モンテカルロチュートリアル](../../../start/mc)で解説されているのと同じ利点です。この例題プログラムは磁化とその 2 次モーメント・4 次モーメントを測定し、そこから相転移の位置を特定する標準的な指標である Binder 比 $\langle m^2\rangle^2/\langle m^4\rangle$ を計算します。
+（$J = k_B = 1$ とする単位系）でクラスターに追加され、最後にクラスター全体が一括で反転されます。これにより相転移付近での*臨界減速*が大幅に軽減されます。[古典モンテカルロチュートリアル](../../../start/mc)を参照してください。プログラムは磁化とその 2 次・4 次モーメントを測定し、そこから相転移の位置を特定する標準的な指標である Binder 比 $\langle m^2\rangle^2/\langle m^4\rangle$ を計算します。
 
-物理モデル自体はチュートリアルを通じて一切変わらないため、各ステップ間で見られる違いはすべて ALPS との統合によるものであり、アルゴリズム自体の変化ではありません。
+物理モデルはチュートリアルを通じて変わらないため、ステップ間の違いはすべて ALPS との統合によるものです。
 
 ## はじめる前に
 
 {{< callout type="info" >}}
-本チュートリアルには ALPS C++ SDK が必要です。SDK は [ALPS をソースからビルド](https://alps.comp-phys.org/start/source/)すると得られます。pip パッケージには含まれていません。また、コマンドラインで C/C++ コードをある程度コンパイルできることを前提としています。
+本チュートリアルには ALPS C++ SDK が必要です。SDK は [ALPS をソースからビルド](https://alps.comp-phys.org/start/source/)すると得られます。pip パッケージには含まれていません。コマンドラインで C/C++ コードをコンパイルできることを前提としています。
 {{< /callout >}}
 
-各ステップのソースファイルは ALPS 本体と一緒に配布されており、`tutorials/alpsize-00-make` から `tutorials/alpsize-09-scheduler` までの名前を持つ、独立したサンプルディレクトリとして [ALPS リポジトリ](https://github.com/ALPSim/ALPS)に含まれています。各ディレクトリは単独でビルドできます。以下のコマンドを実行する前に、該当するステップのディレクトリに `cd` してください。
+各ステップのソースファイルは [ALPS リポジトリ](https://github.com/ALPSim/ALPS)の `tutorials/alpsize-00-make` から `tutorials/alpsize-09-scheduler` までのディレクトリにあります。各ディレクトリは単独でビルドできます。ステップのコマンドを実行する前に、そのディレクトリに `cd` してください。ほとんどのディレクトリには期待される出力を収めた `.op` ファイルが付属しているので、比較できます。
 
 ## チュートリアル：純粋な C から完全に統合された ALPS プログラムまでの 10 ステップ
 
-以下のステップを順番に進めてください。各ステップは前のステップのコードを出発点とし、次の ALPS の概念を導入するために必要な部分だけを変更します。
+ステップを順番に進めてください。各ステップは前のステップのコードを出発点とし、次の概念に必要な部分だけを変更します。
 
 ### ステップ 0 — 素の Makefile でコンパイルする
 
 ディレクトリ：`tutorials/alpsize-00-make`
 
-CMake を導入する前に、このステップでは手書きの素の Makefile で `hello.C` をビルドします。`hello.C` はまだ ALPS を使いません——コンパイラが動作することを確認するためだけのものです。Makefile 自体は短いものです。
+このステップでは手書きの Makefile で `hello.C` をビルドします。まだ ALPS は使わず、コンパイラが動作することを確認するだけです。Makefile のルールは次のとおりです。
 
 ```make
 hello: hello.C
@@ -67,7 +68,7 @@ hello, world
 
 ディレクトリ：`tutorials/alpsize-01-cmake`
 
-ここから先はすべて、手書きの Makefile ではなく CMake でビルドします。このステップではステップ 0 と同じ `hello.C` をビルドしますが、ALPS を検出してリンクする `CMakeLists.txt` を経由します。このファイルの詳しい仕組みについては、[Integration-01：CMake によるパッケージング](../alpsize01)を参照してください。
+このステップでは同じ `hello.C` を、ALPS を検出してリンクする `CMakeLists.txt` を経由してビルドします。このファイルは [Integration-01：CMake によるパッケージング](../alpsize01)で 1 行ずつ説明しています。
 
 CMake が ALPS を見つけられるよう、`ALPS_DIR` に ALPS インストール先の `share/alps` ディレクトリを設定してからビルドします。
 
@@ -79,15 +80,15 @@ $ ./hello
 hello, world
 ```
 
+以降のステップもすべて同じ方法（`cmake .` の後に `make`）でビルドするため、ここから先は実行コマンドだけを示します。
+
 ### ステップ 2 — 純粋な C による Wolff アルゴリズムの実装
 
 ディレクトリ：`tutorials/alpsize-02-original-c`
 
-これが物理計算コードの出発点です：`wolff.c` は、ALPS や C++ の機能を一切使わない、自己完結した C 言語実装です。格子サイズ（`L = 32`）、温度（`T = 2.2`）、モンテカルロスイープ数はすべてハードコードされた `#define` 定数であり、近傍リスト・クラスタースタック・スピン配置はすべて普通の C 配列です。これは、多くの研究グループが最初に持っている類のコード——外部依存が一切ない、動作するシミュレーション——を表しています。
+物理計算コードの出発点は `wolff.c` です。ALPS や C++ の機能を一切使わない、自己完結した Wolff アルゴリズムの C 実装です。格子サイズ（`L = 32`）、温度（`T = 2.2`）、モンテカルロスイープ数はハードコードされた `#define` 定数で、近傍リスト・クラスタースタック・スピン配置は普通の C 配列です。多くの研究コードはこのような形から始まります。
 
 ```bash
-$ cmake .
-$ make
 $ ./wolff
 ```
 
@@ -95,7 +96,7 @@ $ ./wolff
 
 ディレクトリ：`tutorials/alpsize-03-basic-cpp`
 
-ステップ 2 の C コードを、動作を変えずに慣用的な C++ に変換します。
+ステップ 2 の C コードを、動作を変えずに C++ に変換します。
 
 - `<math.h>` を `<cmath>` に置き換える（他の C ヘッダも同様に C++ 版に変更）
 - `std` 名前空間の使用
@@ -103,8 +104,6 @@ $ ./wolff
 - C++ スタイルのコメントに変更
 
 ```bash
-$ cmake .
-$ make
 $ ./wolff
 ```
 
@@ -112,14 +111,12 @@ $ ./wolff
 
 ディレクトリ：`tutorials/alpsize-04-stl`
 
-生の C 配列と手動のメモリ管理が標準コンテナに置き換えられ、手書きの添字計算ではなくコンパイラがメモリを管理するようになります。
+生の C 配列と手動の管理が、自分でメモリを管理する標準コンテナに置き換えられます。
 
-- `std::vector<>` が固定サイズの近傍リストとスピン配列を置き換えます——サイズは自動的に確保・解放され、要素の型（ユーザー定義型を含む）はテンプレートパラメータで指定します
-- `std::stack<>` が手書きのクラスタースタックを置き換え、同様に自動的なメモリ管理を行います
+- `std::vector<>` が固定サイズの近傍リストとスピン配列を置き換える
+- `std::stack<>` が手書きのクラスタースタックを置き換える
 
 ```bash
-$ cmake .
-$ make
 $ ./wolff
 ```
 
@@ -127,14 +124,12 @@ $ ./wolff
 
 ディレクトリ：`tutorials/alpsize-05-boost`
 
-これまでの間に合わせの実装のうち 2 か所が、Boost が提供する対応部品に置き換えられます。
+2 つの Boost コンポーネントが手書きのコードを置き換えます。
 
-- `<boost/array.hpp>`：固定長配列。手書きの 4 要素近傍構造体を置き換える
-- `<boost/random.hpp>`：本格的な乱数生成器（メルセンヌ・ツイスタ）。C 標準ライブラリの `rand()` を置き換え、一様分布・正規分布・ポアソン分布・指数分布などの分布も利用可能にする
+- `<boost/array.hpp>`：固定長配列。4 要素の近傍構造体を置き換える
+- `<boost/random.hpp>`：メルセンヌ・ツイスタ乱数生成器。C 標準ライブラリの `rand()` を置き換える
 
 ```bash
-$ cmake .
-$ make
 $ ./wolff
 Magnetization = -0.000368834
 Magnetization^2 = 0.626016
@@ -142,13 +137,13 @@ Magnetization^4 = 0.408456
 Binder Ratio of Magnetization = 0.959457
 ```
 
-この数値を覚えておいてください——物理モデルと乱数シードは変わらないため、ステップ 7 で ALPS が測定を管理するようになった後も、同じ中心値が再び現れます。
+この数値を覚えておいてください。物理モデルと乱数シードは変わらないため、ステップ 6 と 7 で同じ中心値が再び現れます。
 
 ### ステップ 6 — ALPS/parameters によるパラメータ読み込み
 
 ディレクトリ：`tutorials/alpsize-06-parameters`
 
-ステップ 2 でハードコードされていた定数（`L`、`T`、スイープ数、熱化ステップ数、乱数シード）が、`alps::Parameters` を通じてパラメータファイルから読み込まれる値に置き換えられます。
+ハードコードされていた定数（`L`、`T`、スイープ数、熱化ステップ数、乱数シード）を、`alps::Parameters` を通じて ALPS パラメータファイルから読み込むようにします。
 
 ```cpp
 alps::Parameters params(std::cin);
@@ -156,7 +151,7 @@ const int L = params.value_or_default("L", 32);
 const double T = params.value_or_default("T", 2.2);
 ```
 
-`value_or_default` は、パラメータファイルに該当するパラメータが指定されていない場合、以前のハードコードされた値にフォールバックするため、パラメータファイルが不完全でもプログラムは動作し続けます。パラメータファイル自体は単なるテキストです。
+`value_or_default` は、パラメータが指定されていない場合に以前のハードコードされた値を使います。パラメータファイル `wolff.ip` は単なるテキストです。
 
 ```
 L = 32
@@ -164,8 +159,6 @@ T = 2.2
 ```
 
 ```bash
-$ cmake .
-$ make
 $ ./wolff <wolff.ip
 Magnetization = -0.000368834
 Magnetization^2 = 0.626016
@@ -173,24 +166,24 @@ Magnetization^4 = 0.408456
 Binder Ratio of Magnetization = 0.959457
 ```
 
-`wolff.ip` が指定する `L` と `T` は以前と同じ値なので、結果はステップ 5 と完全に一致します——変わったのはパラメータが*どのように*プログラムに渡されるかだけです。
+`wolff.ip` は以前と同じ `L` と `T` を指定するので、結果はステップ 5 と完全に一致します。
 
 ### ステップ 7 — ALPS/alea による可観測量の測定
 
 ディレクトリ：`tutorials/alpsize-07-alea`
 
-`m`、`m2`、`m4` の手動での積算が `alps::ObservableSet` に置き換えられます。これは測定値を積算するだけでなく、その統計誤差も自動的に推定します。
+磁化とそのモーメントの手書きの積算を `alps::ObservableSet` に置き換えます。これは測定値を積算し、その統計誤差を推定します。
 
 ```cpp
 alps::ObservableSet measurements;
-measurements << alps::RealObservable("Magnetization")
-             << alps::RealObservable("Magnetization^2")
-             << alps::RealObservable("Magnetization^4");
+measurements << alps::RealObservable("Magnetization");
+measurements << alps::RealObservable("Magnetization^2");
+measurements << alps::RealObservable("Magnetization^4");
 ...
 measurements["Magnetization"] << dsz;
 ```
 
-Binder 比のような派生量は、`alps::RealObsevaluator` オブジェクトに対する通常の算術演算として直接計算できます——Alea は統計誤差をその計算の中で自動的に伝播させます。
+Binder 比のような派生量は `alps::RealObsevaluator` オブジェクトに対する通常の算術演算で計算でき、Alea が統計誤差を伝播させます。
 
 ```cpp
 alps::RealObsevaluator m2 = measurements["Magnetization^2"];
@@ -200,8 +193,6 @@ binder = m2 * m2 / m4;
 ```
 
 ```bash
-$ cmake .
-$ make
 $ ./wolff <wolff.ip
 Binder Ratio of Magnetization: 0.959454 +/- 0.000919
 Magnetization: -0.000368834 +/- 0.00213; tau = -0.381
@@ -210,24 +201,24 @@ Magnetization: -0.000368834 +/- 0.00213; tau = -0.381
     ...
 ```
 
-ステップ 5 と比較すると、中心値（`-0.000368834`、`0.959454` ≈ `0.959457`）は同じですが、Alea は誤差棒と自己相関時間の推定値（`tau`）も報告するようになっています。これらはすべて自動的に行われるビニング（binning）解析によって計算されており、そのために追加のコードは一切必要ありませんでした。
+中心値はステップ 5 と一致し、さらに Alea は自動的なビニング解析による誤差棒と自己相関時間の推定値（`tau`）も報告します。
 
 ### ステップ 8 — ALPS/lattice による格子の記述
 
 ディレクトリ：`tutorials/alpsize-08-lattice`
 
-これまでのステップで手書きされていた最近接近傍表が `alps::graph_helper<>` に置き換えられます。これはコードではなく `LATTICE` パラメータから格子の幾何構造を構築します。
+手書きの最近接近傍表を、`LATTICE` パラメータから格子を構築する `alps::graph_helper<>` に置き換えます。
 
 ```cpp
 alps::graph_helper<> graph(params);
 const int N = graph.num_sites();
 ...
-BOOST_FOREACH(alps::graph_helper<>::site_descriptor const& sn, graph.neighbors(sc)) { ... }
+for (alps::graph_helper<>::site_descriptor const& sn : boost::make_iterator_range(graph.neighbors(sc))) { ... }
 ```
 
-これにより、「サイトとボンドがどこにあるか」（格子）と「そこで何が起きるか」（物理）が分離されます。これこそが `ALPS/lattice` ライブラリの狙いです：格子の幾何構造はハードコードされたロジックではなくパラメータになり、ソースコードではなくパラメータファイルを編集するだけで、まったく別の格子を使えるようになります。組み込みの格子の一覧については [ALPS 格子ライブラリ](../../intro/latticehowtos)を参照してください。
+格子はコードではなくパラメータになったので、パラメータファイルを編集するだけで別の格子に切り替えられます。組み込みの格子については [ALPS 格子ライブラリ](../../intro/latticehowtos)を参照してください。
 
-このステップには、読み込んだ幾何構造をそのまま表示するだけの、独立した 2 つ目のデモプログラム `lattice.C` も含まれています。
+このステップには、`lattice.ip` から読み込んだ幾何構造を表示する小さなデモプログラム `lattice.C` も含まれています。
 
 ```
 LATTICE = "square lattice"
@@ -235,8 +226,6 @@ L = 4
 ```
 
 ```bash
-$ cmake .
-$ make
 $ ./lattice <lattice.ip
 lattice name = square lattice
 number of sites = 16
@@ -247,25 +236,25 @@ Binder Ratio of Magnetization: 0.958369 +/- 0.0011
 ...
 ```
 
-$4\times4$ の周期的な正方格子には 16 個のサイトと $16 \times 4 / 2 = 32$ 本のボンドがあります（各サイトは 4 個の近傍を持ち、各ボンドは 2 個のサイトで共有されるため）——これはまさに `lattice.C` が報告する値と一致します。
+期待どおり、$4\times4$ の周期的な正方格子には 16 個のサイトと $16 \times 4 / 2 = 32$ 本のボンドがあります。
 
 ### ステップ 9 — ALPS/Parapack スケジューラとの完全な統合
 
 ディレクトリ：`tutorials/alpsize-09-scheduler`
 
-最後のステップでは、シミュレーションの制御を完全に ALPS Parapack スケジューラに委ねます。シミュレーション全体を実行していた `main` 関数は、単にスケジューラを起動するだけになります。
+最後のステップでは Parapack スケジューラが制御を引き継ぎます。`main` はスケジューラを起動するだけです。
 
 ```cpp
 #include <alps/parapack/parapack.h>
 int main(int argc, char** argv) { return alps::parapack::start(argc, argv); }
 ```
 
-シミュレーションロジックはすべて `Worker` クラスに移り、スケジューラが必要に応じてそれを呼び出します。
+シミュレーションは `Worker` クラス（`wolff_worker.h`）に移り、スケジューラが必要に応じてそのメソッドを呼び出します。
 
 - コンストラクタと `init_observables` がシミュレーションのセットアップと可観測量の登録を行う
 - `run` が 1 単位のモンテカルロ処理（ここでは 1 回のクラスター更新）を実行する
-- `is_thermalized` と `progress` が、熱化が完了したか、実行が終了までどれくらい進んだかをスケジューラに伝える
-- `save` と `load` がチェックポイントデータの書き込みと読み込みを行い、これによって再起動サポートが無償で得られる
+- `is_thermalized` と `progress` が、熱化が終わったか、実行がどこまで進んだかをスケジューラに伝える
+- `save` と `load` がチェックポイントデータの書き込みと読み込みを行い、これによってプログラムはリスタートに対応する
 
 ```cpp
 class wolff_worker : public alps::parapack::lattice_mc_worker<> {
@@ -278,31 +267,42 @@ class wolff_worker : public alps::parapack::lattice_mc_worker<> {
 };
 ```
 
-Worker はマクロを使ってスケジューラに登録されます。`lattice_mc_worker` は ALPS の `lattice_helper` と `rng_helper` の両方を組み合わせたクラスであるため、Worker はそこから格子へのアクセス（`neighbors`、`num_sites`）と乱数生成（`random_01`）をそのまま継承して直接利用できます。
+Worker は格子へのアクセス（`neighbors`、`num_sites`）と乱数（`random_01`）を `lattice_mc_worker` から継承します。実行後には evaluator クラスが Binder 比を計算します。どちらも、`ALGORITHM` パラメータで選択される名前でスケジューラに登録されます。
 
 ```cpp
 PARAPACK_REGISTER_WORKER(wolff_worker, "wolff");
+PARAPACK_REGISTER_EVALUATOR(wolff_evaluator, "wolff");
 ```
 
-ここに至って、このページ冒頭で挙げた最初の利点が具体的な形を取ります：スケジューラ用のパラメータファイルには複数のパラメータセットを列挙でき、スケジューラは追加のコードなしにそれらすべての実行と管理を行います。例えば `wolff_params` は、3 つの異なる温度それぞれについて 16 個の独立な並列レプリカ（「クローン」）を要求します。
+パラメータファイル `wolff.ip` には 3 つのパラメータセットが列挙されており、スケジューラはそのすべてを実行します。
 
 ```
 ALGORITHM = "wolff"
+SEED = 93812
 LATTICE = "square lattice"
 L = 32
-NUM_CLONES = 16
 { T = 2.2 }
 { T = 2.4 }
 { T = 2.6 }
 ```
 
 ```bash
-$ cmake .
-$ make
-$ ./hello <hello.ip
 $ ./wolff <wolff.ip
+...
+T = 2.2;
+...
+Binder Ratio of Magnetization: 0.95905 +/- 0.001
+...
+```
+
+このディレクトリには、`NUM_CLONES = 16` を追加して各温度につき 16 個の独立なレプリカ（「クローン」）を実行する `wolff_params` と、最小限の `hello` Worker（`./hello <hello.ip`）も含まれています。本番の計算では、まずパラメータファイルを XML に変換してください。こうするとスケジューラが結果ファイルとチェックポイントファイルを書き出し、中断した実行を再開できます。
+
+```bash
+$ parameter2xml wolff_params
+$ ./wolff wolff_params.in.xml
 ```
 
 ## 次のステップ
 
-既存のコードが C や C++ ではなく Fortran で書かれている場合、ALPS はここで紹介した方法とは別に専用のラッパーライブラリを提供しています。始めるには [Integration-02：Fortran 入門](../alpsize02)を、既存の Fortran プログラムを ALPS に移植する完全な実例については [Integration-03：Fortran アプリケーション開発](../alpsize03)を参照してください。このチュートリアルで使われている CMake ビルドシステムについてさらに詳しく知りたい場合は、[Integration-01：CMake によるパッケージング](../alpsize01)を参照してください。
+- Fortran のコード：[Integration-02：Fortran 入門](../alpsize02)と[Integration-03：Fortran アプリケーション開発](../alpsize03)。
+- CMake の設定の詳細：[Integration-01：CMake によるパッケージング](../alpsize01)。

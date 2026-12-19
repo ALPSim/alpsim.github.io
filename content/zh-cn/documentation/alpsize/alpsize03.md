@@ -1,4 +1,3 @@
-
 ---
 title: Integration-03 Fortran 应用程序开发
 math: true
@@ -6,7 +5,7 @@ toc: true
 weight: 4
 ---
 
-ALPS Fortran 为 ALPS 系统提供了 Fortran 接口模块。只需实现一小组固定的必需子程序，就可以让 Fortran 程序在 ALPS 调度器下运行，并利用其并行化、参数管理和结果汇总功能——这与 [Integration-00](../alpsize00) 中用 C++ 演示的好处完全相同，也是 [Integration-02](../alpsize02) 中构建 "hello" 示例所依赖的机制。本章完整介绍这套子程序接口，并通过一个完整、真实的例子加以说明：将一个已有的、未经修改的 Fortran 程序——一个写于 1993 年的二维 Ising 模型蒙特卡洛仿真程序——移植到 ALPS Fortran 框架中。
+只需实现一小组固定的子程序，就可以让 Fortran 程序在 ALPS 调度器下运行，并利用其并行化、参数处理和结果汇总功能。本页介绍这套子程序接口，然后将一个已有的程序——一个写于 1993 年的二维 Ising 模型蒙特卡洛仿真程序——移植到 ALPS Fortran。本页以 [Integration-02](../alpsize02) 中的 "hello" 示例为基础。
 
 ## ALPS Fortran 简介
 
@@ -14,17 +13,19 @@ ALPS Fortran 为 ALPS 系统提供了 Fortran 接口模块。只需实现一小�
 
 ![ALPS Fortran 模块](../figs/fortranmodule.png)
 
-ALPS Fortran 是一层薄薄的 C++ 代码，位于 C++ 编写的 ALPS 调度器与您的 Fortran 代码之间。ALPS 用普通的 C++ 调用 ALPS Fortran，ALPS Fortran 再以普通的 Fortran 子程序调用方式调用您程序中的子程序——这正是 ALPS 能够以控制 C++ `Worker` 类完全相同的方式（作业调度、检查点、进程控制）来控制 Fortran 程序的原因，参见 [Integration-00 第 9 步](../alpsize00#第-9-步--与-alpsparapack-调度器完全集成)。ALPS Fortran 还提供了反方向的通道：一组子程序（`alps_get_parameter`、`alps_accumulate_observable` 等），让您的 Fortran 代码可以像调用普通 Fortran 子程序一样回调 ALPS，因此您完全不需要编写或调用任何 C++ 代码。
+ALPS Fortran 是位于 ALPS 调度器与您的 Fortran 代码之间的一层薄薄的 C++ 代码。调度器调用 ALPS Fortran，ALPS Fortran 再调用您程序中的 Fortran 子程序，因此 ALPS 控制 Fortran 程序（作业调度、检查点、进程控制）的方式与控制 C++ `Worker` 类完全相同（[Integration-00 第 9 步](../alpsize00#第-9-步--与-alpsparapack-调度器完全集成)）。在反方向上，ALPS Fortran 提供一组子程序（`alps_get_parameter`、`alps_accumulate_observable` 等），供您的 Fortran 代码调用以使用 ALPS。除了几行固定代码之外，您无需编写任何 C++。
 
 ## 调用流程
 
-下图展示了 ALPS 系统与用户程序在一次运行的生命周期中的调用流程，分为三个阶段：**初始化**、**计算循环**和**结束处理**。
+一次运行分为三个阶段：**初始化**、**计算循环**和**结束处理**。
 
 ![调用流程](../figs/callflow.png)
 
-在初始化阶段，ALPS 调用一次 `alps_init`，您的代码通常会在其中回调 `alps_get_parameter` 和 `alps_parameter_defined` 来读取参数；随后 ALPS 调用 `alps_init_observables`，您的代码在其中调用 `alps_init_observable` 注册每个测量量。接下来 ALPS 反复调用 `alps_run`——真正的计算部分——并穿插调用 `alps_is_thermalized` 和 `alps_progress`，直到进度达到 1.0；每次 `alps_run` 通常都会回调 `alps_accumulate_observable` 记录测量结果。最后，在结束阶段，ALPS 调用 `alps_save`（其中会调用 `alps_dump` 写出检查点数据）以及 `alps_finalize`。下面的子程序参考文档详细说明了这张图中的每一个环节。
+1. **初始化。** ALPS 调用一次 `alps_init`，您的代码通常在其中用 `alps_get_parameter` 和 `alps_parameter_defined` 读取参数。随后 ALPS 调用 `alps_init_observables`，您的代码在其中用 `alps_init_observable` 注册每个测量量。
+2. **计算循环。** ALPS 反复调用 `alps_run`，并穿插调用 `alps_is_thermalized` 和 `alps_progress`，直到进度达到 1.0。每次 `alps_run` 通常用 `alps_accumulate_observable` 记录测量结果。
+3. **结束处理。** ALPS 调用 `alps_save`（其中用 `alps_dump` 写出检查点数据）和 `alps_finalize`。
 
-学习过 [Integration-00](../alpsize00) 的读者会认出这正是同一个三阶段结构——它与第 9 步中 `wolff_worker` C++ 类的生命周期完全一致，只是分散到了 Fortran 子程序中，而不是 C++ 成员函数：
+这就是 Integration-00 中 `wolff_worker` C++ 类的生命周期，只是分散到了各个 Fortran 子程序中：
 
 | ALPS Fortran 子程序 | 对应的 C++ `Worker` 方法（Integration-00 第 9 步） |
 | :----------------------- | :------------------------------------------------------- |
@@ -39,52 +40,38 @@ ALPS Fortran 是一层薄薄的 C++ 代码，位于 C++ 编写的 ALPS 调度器
 
 ## Fortran 源代码的准备
 
-要使用 ALPS Fortran 实现一个程序，需要准备两个源文件：
+使用 ALPS Fortran 的程序由两个源文件组成：
 
-- 一个 **C++ 源文件**，定义 `main` 函数（程序的入口点）。
+- 一个 **C++ 源文件**，定义 `main`。
 - 一个 **Fortran 源文件**，实现 ALPS Fortran 所要求的子程序。
 
 ### 入口点
 
-`main` 函数设置程序的元数据，例如版本号、版权声明、Worker 名称和 Evaluator 名称。大多数情况下 `main` 函数体本身无需改动——只需为您的程序更新这些元数据字符串。
-
-以下是一个 C++ 入口点的示例——实际上，这正是 [Integration-02](../alpsize02) 中 `hello.C` 和 `ising.C` 的样子，只是把元数据字符串和 Worker 名称换成了占位符，而不是 `"hello"`/`"ising"`：
+除了四个字符串之外，每个程序的 C++ 文件都相同：版本号、版权声明，以及 Worker 和 Evaluator 注册时使用的名称。`ALGORITHM` 参数选择的就是 Worker 名称。以下是下文示例中的 `ising.C`：
 
 ```cpp
 #include <alps/parapack/parapack.h>
 #include "alps/fortran/fortran_wrapper.h"
 
-// Version number
 PARAPACK_SET_VERSION("my version");
-
-// Copyright notice
 PARAPACK_SET_COPYRIGHT("my copyright");
+PARAPACK_REGISTER_WORKER(alps::fortran_wrapper, "ising");
+PARAPACK_REGISTER_EVALUATOR(alps::parapack::simple_evaluator, "ising");
 
-// Worker name
-PARAPACK_REGISTER_WORKER(alps::fortran_wrapper, "worker name");
-
-// Evaluator
-PARAPACK_REGISTER_EVALUATOR(alps::parapack::simple_evaluator, "evaluator name");
-
-int main(int argc, char** argv)
-{
-    return alps::parapack::start(argc, argv);
-}
+int main(int argc, char** argv) { return alps::parapack::start(argc, argv); }
 ```
 
-将示例字符串（`"my version"`、`"my copyright"`、`"worker name"`、`"evaluator name"`）替换为适合您程序的值。`alps::fortran_wrapper` 正是让这一切得以运作的 ALPS 提供的 Worker 类：它是一个满足与 [Integration-00 第 9 步](../alpsize00#第-9-步--与-alpsparapack-调度器完全集成)中手写 Worker 相同接口的 C++ 类，但它不直接用 C++ 实现 `run`、`is_thermalized` 等方法，而是将每次调用转发给您下面实现的 Fortran 子程序。
+`alps::fortran_wrapper` 是 ALPS Fortran 提供的 Worker 类。它将调度器的每次调用（`run`、`is_thermalized` 等）转发给您实现的 Fortran 子程序。
 
 ### Fortran 源代码
 
-Fortran 源代码的主要内容是计算逻辑。但是，您必须始终实现一组固定的必需子程序，以便 ALPS Fortran 能够控制您的程序。在加载参数或保存结果时，您需要调用 ALPS Fortran 提供的子程序，而不是自己处理 I/O。
+Fortran 文件包含您的计算逻辑，按下面的必需子程序组织。读取参数、记录结果或写出检查点时，它调用 ALPS Fortran 提供的子程序。
 
 #### 必需的子程序
 
-以下子程序必须出现在 Fortran 源文件中。如果缺少任意一个，构建时将产生链接错误。
+以下子程序必须全部存在；缺少任何一个都会导致链接错误。`tutorials/alpsize-11-fortran-ising` 中的 `template.f90` 包含所有这些子程序的空版本，可作为起点。
 
-每个必需的子程序都会接收 `caller` 作为参数——这是一个整型数组，ALPS Fortran 在内部用它来调用 ALPS 的功能。**不要修改 `caller` 的值。** 如果更改了它的值，将导致未定义行为。
-
-每个子程序都必须引入 `alps/fortran/alps_fortran.h`：
+每个子程序都引入 `alps/fortran/alps_fortran.h`，并接收 `caller`——ALPS Fortran 内部使用的一个整型数组。**不要修改 `caller`。**
 
 ```fortran
 subroutine alps_init(caller)
@@ -95,95 +82,24 @@ integer :: caller(2)
 ! --- your code here --- !
 ```
 
----
+| 子程序 | 调用时机 | 作用 |
+| :--------- | :----- | :----------- |
+| `alps_init(caller)` | 计算开始前调用一次 | 分配数组、读取参数。 |
+| `alps_init_observables(caller)` | 在 `alps_init` 之后调用一次 | 用 `alps_init_observable` 注册可观测量。 |
+| `alps_run(caller)` | 反复调用，直到进度达到 1.0 | 执行一个单位的计算。迭代循环由 ALPS 负责，因此**请勿在这里编写外层循环**。 |
+| `alps_progress(prgrs, caller)` | 每次 `alps_run` 之后 | 设置 `prgrs`（`real*8`，out）。当 `prgrs` ≥ 1.0 时，ALPS 停止调用 `alps_run`。 |
+| `alps_is_thermalized(thrmlz, caller)` | 每次 `alps_run` 之后 | 热化期间将 `thrmlz`（`integer`，out）设为 0，之后设为 1。只有当它为 1 时，ALPS 才保留测量结果。 |
+| `alps_save(caller)` | ALPS 写出检查点时 | 用 `alps_dump` 写出重启所需的数据。 |
+| `alps_load(caller)` | 重启时在 `alps_init` 之后调用一次 | 用 `alps_restore` 读回检查点数据。 |
+| `alps_finalize(caller)` | 计算结束后调用一次 | 释放数组和其他资源。 |
 
-**`alps_init(caller)`**
-
-| **类型** | **名称** | **输入/输出** | **含义** |
-| :------- | :------- | :------ | :---------- |
-| integer  | caller(2) | in | 内部 ALPS 句柄——请勿修改 |
-
-在计算开始之前被调用一次。在这里进行初始化：分配数组、读取参数。
-
----
-
-**`alps_init_observables(caller)`**
-
-| **类型** | **名称** | **输入/输出** | **含义** |
-| :------- | :------- | :------ | :---------- |
-| integer  | caller(2) | in | 内部 ALPS 句柄 |
-
-在 `alps_init` 之后被调用一次。在这里向 `alps::ObservableSet` 注册可观测量（测量量）。每组输入参数调用一次。关于 `alps::ObservableSet` 的详细信息请参见 [ALPS 文档](https://alps.comp-phys.org)。
-
----
-
-**`alps_run(caller)`**
-
-| **类型** | **名称** | **输入/输出** | **含义** |
-| :------- | :------- | :------ | :---------- |
-| integer  | caller(2) | in | 内部 ALPS 句柄 |
-
-包含核心计算逻辑。ALPS 会反复调用该子程序，直到 `alps_progress` 返回的值 ≥ 1.0。由于循环由 ALPS 管理，**请勿在 `alps_run` 内部编写外层循环**。以线程级并行运行时，该子程序会在多个线程上同时执行，因此必须是线程安全的。
-
----
-
-**`alps_progress(prgrs, caller)`**
-
-| **类型** | **名称** | **输入/输出** | **含义** |
-| :------- | :------- | :------ | :---------- |
-| real\*8  | prgrs    | out | 进度指示（0.0 ≤ prgrs；当 prgrs ≥ 1.0 时计算结束） |
-| integer  | caller(2) | in | 内部 ALPS 句柄 |
-
-在每次调用 `alps_run` 之后由 ALPS 调用。当 `prgrs < 1.0` 时，ALPS 会继续调用 `alps_run`。当 `prgrs ≥ 1.0` 时，ALPS 认为计算已完成并停止。以线程级并行运行时必须是线程安全的。
-
----
-
-**`alps_is_thermalized(thrmlz, caller)`**
-
-| **类型** | **名称** | **输入/输出** | **含义** |
-| :------- | :------- | :------ | :---------- |
-| integer  | thrmlz   | out | 热化标志：0 = 尚未热化，1 = 已热化 |
-| integer  | caller(2) | in | 内部 ALPS 句柄 |
-
-在每次 `alps_run` 之后由 ALPS 调用。当 `thrmlz = 0` 时，ALPS 不保存测量结果（系统仍在热化中）。当 `thrmlz = 1` 时，ALPS 开始保存结果。以线程级并行运行时必须是线程安全的。
-
----
-
-**`alps_finalize(caller)`**
-
-| **类型** | **名称** | **输入/输出** | **含义** |
-| :------- | :------- | :------ | :---------- |
-| integer  | caller(2) | in | 内部 ALPS 句柄 |
-
-在 `alps_progress` 返回的值 ≥ 1.0 之后被调用一次。在这里进行清理：释放数组和其他资源。
-
----
-
-**`alps_save(caller)`**
-
-| **类型** | **名称** | **输入/输出** | **含义** |
-| :------- | :------- | :------ | :---------- |
-| integer  | caller(2) | in | 内部 ALPS 句柄 |
-
-在每次 `alps_run` 之后由 ALPS 调用。使用 `alps_dump` 将检查点数据写入重启文件。以线程级并行运行时必须是线程安全的。
-
----
-
-**`alps_load(caller)`**
-
-| **类型** | **名称** | **输入/输出** | **含义** |
-| :------- | :------- | :------ | :---------- |
-| integer  | caller(2) | in | 内部 ALPS 句柄 |
-
-在程序重启时被调用一次。使用 `alps_restore` 从重启文件中加载检查点数据。
-
----
+以线程级并行运行时，`alps_run`、`alps_progress`、`alps_is_thermalized` 和 `alps_save` 会在多个线程上同时执行，因此必须是线程安全的。
 
 #### ALPS Fortran 提供的子程序
 
-要从您的 Fortran 程序中调用 ALPS 的功能，请使用 ALPS Fortran 提供的子程序。每个子程序都以 `caller(2)` 作为参数；传入外层必需子程序所接收到的 `caller` 变量即可。
+您的代码调用这些子程序来使用 ALPS。每个子程序的最后一个参数都是 `caller`；将您接收到的 `caller` 原样传入即可。
 
-下表中引用的数据类型常量定义在 `alps_fortran.h` 中：`ALPS_CHAR`（字符串，例如用于读取 [Integration-02](../alpsize02) 中 `WORLD` 这样的文本型参数）、`ALPS_INT`、`ALPS_LONG`、`ALPS_REAL` 和 `ALPS_DOUBLE_PRECISION`。
+`type` 参数是 `alps_fortran.h` 中定义的常量之一：`ALPS_CHAR`（字符串）、`ALPS_INT`、`ALPS_LONG`、`ALPS_REAL` 和 `ALPS_DOUBLE_PRECISION`。
 
 ---
 
@@ -193,10 +109,9 @@ integer :: caller(2)
 | :-------- | :--------- | :------ | :---------- |
 | —         | data       | out | 用于接收参数值的变量 |
 | character | name(\*)   | in  | 参数名 |
-| integer   | type       | in  | 数据类型常量（定义于 `alps_fortran.h`） |
-| integer   | caller(2)  | in  | 内部 ALPS 句柄 |
+| integer   | type       | in  | 数据类型常量 |
 
-从 ALPS 参数文件中读取一个指定名称的参数到 `data`。通常在 `alps_init` 中调用。可用的类型常量定义在 `alps_fortran.h` 中。
+从 ALPS 参数文件中读取一个指定名称的参数到 `data`。通常在 `alps_init` 中调用。
 
 ---
 
@@ -206,7 +121,6 @@ integer :: caller(2)
 | :-------- | :--------- | :------ | :---------- |
 | integer   | res        | out | 参数已定义则为 1，否则为 0 |
 | character | name(\*)   | in  | 参数名 |
-| integer   | caller(2)  | in  | 内部 ALPS 句柄 |
 
 返回指定名称的参数是否出现在参数文件中。通常在 `alps_init` 中用于处理可选参数。
 
@@ -219,9 +133,8 @@ integer :: caller(2)
 | integer   | count      | in | 该可观测量的元素数 |
 | integer   | type       | in | 数据类型常量 |
 | character | name(\*)   | in | 注册该可观测量所用的名称 |
-| integer   | caller(2)  | in | 内部 ALPS 句柄 |
 
-在 `alps_init_observables` 内向 `alps::ObservableSet` 注册一个具名可观测量。可观测量的类型由 `type` 和 `count` 共同决定：
+注册一个具名可观测量。在 `alps_init_observables` 内调用。可观测量的类型由 `type` 和 `count` 共同决定：
 
 | **type** | **count** | **可观测量类型** |
 | :------- | :-------- | :------------------ |
@@ -242,7 +155,6 @@ integer :: caller(2)
 | integer   | count      | in  | 元素数 |
 | integer   | type       | in  | 数据类型常量 |
 | character | name(\*)   | in  | 要存入的可观测量名称 |
-| integer   | caller(2)  | in  | 内部 ALPS 句柄 |
 
 将一次测量结果记录到指定的可观测量中。在 `alps_run` 内调用。`count`、`type`、`name` 必须与 `alps_init_observable` 中使用的一致。
 
@@ -255,9 +167,8 @@ integer :: caller(2)
 | —         | data      | in  | 要保存的数据 |
 | integer   | count     | in  | 元素数 |
 | integer   | type      | in  | 数据类型常量 |
-| integer   | caller(2) | in  | 内部 ALPS 句柄 |
 
-将数据写入重启文件。在 `alps_save` 内调用。用 `alps_dump` 保存的数据必须使用 `alps_restore` 按相同顺序恢复。
+将数据写入检查点。在 `alps_save` 内调用。
 
 ---
 
@@ -268,46 +179,39 @@ integer :: caller(2)
 | —         | data      | out | 存放加载数据的位置 |
 | integer   | count     | in  | 元素数 |
 | integer   | type      | in  | 数据类型常量 |
-| integer   | caller(2) | in  | 内部 ALPS 句柄 |
 
-从重启文件中读取数据。在 `alps_load` 内调用。数据必须按照 `alps_dump` 保存时的相同顺序恢复。
+从检查点读取数据。在 `alps_load` 内调用。请按照 `alps_dump` 保存时的顺序恢复数据。
 
 ---
 
 ### 编辑 CMakeLists.txt
 
-用户程序与 ALPS 本身一样使用 CMake 构建——关于 ALPS 的 CMake 集成机制的一般说明，请参见 [Integration-01](../alpsize01)。下面是一个 `CMakeLists.txt` 示例，遵循 [Integration-00](../alpsize00) 和 [Integration-02](../alpsize02) 中使用的同一模式，并扩展了 `Fortran` 支持。请将 `myproject`、`main.C`、`myprogram_impl.f90` 替换为您项目的实际名称：
+`CMakeLists.txt` 遵循 [Integration-01](../alpsize01) 中讲解的模式，并扩展了 Fortran 支持。以下是 Ising 示例的文件；请将 `alpsize`、`ising`、`ising.C` 和 `ising_impl.f90` 替换为您项目中的名称：
 
 ```cmake
 cmake_minimum_required(VERSION 3.27...4.3)
-project(myproject LANGUAGES C CXX Fortran)
+project(alpsize LANGUAGES C CXX Fortran)
 
 find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)
 find_package(OpenMP REQUIRED COMPONENTS Fortran)
 
-# rule for generating the program
-add_executable(myprogram main.C myprogram_impl.f90)
-target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
+# rule for generating ising program
+add_executable(ising ising.C ising_impl.f90)
+target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 ```
 
 {{< callout type="warning" >}}
-不要忘记 `LANGUAGES` 中的 `Fortran` 以及 `find_package(ALPS ...)` 中的 `COMPONENTS fortran`——如果缺少它们，CMake 要么根本不会启用 Fortran 编译器，要么不会提供 `ALPS::fortran` 目标。关于这里每一行为什么重要，请参见 [Integration-01](../alpsize01#cmakeliststxt-的结构剖析)。
+不要忘记 `LANGUAGES` 中的 `Fortran` 以及 `find_package(ALPS ...)` 中的 `COMPONENTS fortran`。缺少它们，CMake 就不会启用 Fortran 编译器，或者不会提供 `ALPS::fortran` 目标。
 {{< /callout >}}
 
 ## 移植一个已有的 Fortran 程序
 
-本节将演示如何把 Ising 模型程序 `ising_original.f` 移植到 ALPS Fortran。这里用到的所有文件都是 [ALPS 仓库](https://github.com/ALPSim/ALPS)中 `tutorials/alpsize-11-fortran-ising` 目录的一部分——与 [Integration-00](../alpsize00) 中 C++ 教程所在的同一个仓库。
+本节将 Ising 模型程序 `ising_original.f` 移植到 ALPS Fortran。所有文件都位于 [ALPS 仓库](https://github.com/ALPSim/ALPS)的 `tutorials/alpsize-11-fortran-ising` 中：
 
-### 移植前的准备
-
-将以下文件从教程目录复制到您的工作目录：
-
-- `ising_original.f` — 原始源代码
-- `template.f90` — ALPS Fortran 程序模板
-- `ising.C` — 入口点（结构上与 [Integration-02](../alpsize02) 中的 `hello.C` 入口点完全相同，只是把 `"ising"` 作为 Worker/Evaluator 名称）
-- `CMakeLists.txt` — 构建配置模板
-
-`template.f90` 包含所有必需子程序的桩（stub）定义。开发新程序时，建议从 `template.f90` 出发，而不是从零开始编写这些子程序。
+- `ising_original.f`：原始程序
+- `ising_impl.f90`：移植完成的版本，下文引用的就是它
+- `template.f90`：所有必需子程序的空版本，是新移植工作的起点
+- `ising.C` 和 `CMakeLists.txt`：上文展示的[入口点](#入口点)和[构建配置](#编辑-cmakeliststxt)
 
 原始代码的结构如下：
 
@@ -323,11 +227,11 @@ target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 
 ### 移植 Fortran 代码
 
-`ising_original.f` 的每个代码块都被分配给对应的 ALPS Fortran 子程序。`ising_impl.f90` 就是移植完成后的版本。
+`ising_original.f` 的每个代码块都移入一个 ALPS Fortran 子程序。
 
 #### 变量声明
 
-`ising_original.f` 中声明的变量必须被移入一个 ALPS Fortran 模块，以便多个子程序都能访问它们。
+`ising_original.f` 的变量移入一个模块，使所有子程序都能访问它们。
 
 - 移植前：
 
@@ -350,16 +254,15 @@ target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
     real*8, allocatable, dimension(:) :: P
     integer :: K, MCS, INT, L, IX
     real :: TEMP
+    !$omp threadprivate (K, MCS, INT, TEMP, IP, IM, P, IS, IX, L)
   end module ising_mod
   ```
 
-`IP`、`IM`、`IS`、`P` 在 `alps_init` 中分配，因此这里不固定它们的大小。原来用于累加结果的数组 `A` 被 ALPS 的可观测量取代，不再需要。变量的值改为在运行时从参数文件读取。新增了 `K` 用来计数迭代次数；移植后的热化检查通过监视 `K` 的值来实现，而不再使用带 `GOTO` 的循环。（`!$omp threadprivate` 这一行是稍后在[多线程支持](#多线程支持)中加入的——教程中实际提供的 `ising_impl.f90` 已经包含这一行，因为它展示的是最终的、线程安全的完整程序。）
-
-**注意：本例的 MPI 版本不需要线程安全，因此这里不考虑线程安全问题。**
+`IP`、`IM`、`IS`、`P` 在 `alps_init` 中分配，因此这里不固定它们的大小。参数值在运行时从参数文件读取。原来累加结果的数组 `A` 被 ALPS 可观测量取代。`K` 现在用来计数 `alps_run` 的调用次数。`threadprivate` 这一行的作用见[多线程支持](#多线程支持)。
 
 #### 初始化
 
-原始代码中的初始化代码块（数组设置）对应移植后的 `alps_init`。参数通过 `alps_get_parameter` 从参数文件中读取，用于存储结果的可观测量在 `alps_init_observables` 中注册。这些子程序由 ALPS 自动调用——您不需要自己调用它们。
+原始代码中的数组设置变为 `alps_init`，它还用 `alps_get_parameter` 读取参数。可观测量在 `alps_init_observables` 中注册。
 
 - 移植前：
 
@@ -390,13 +293,21 @@ target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
     implicit none
     include "alps/fortran/alps_fortran.h"
     integer :: caller(2)
-    integer :: i, j
+    integer :: id, i, j
+    integer :: omp_get_thread_num
     real*8 :: W
 
     call alps_get_parameter(TEMP, "TEMPERATURE", ALPS_REAL, caller)
     call alps_get_parameter(L, "L", ALPS_INT, caller)
     call alps_get_parameter(MCS, "MCS", ALPS_INT, caller)
     call alps_get_parameter(INT, "INT", ALPS_INT, caller)
+
+    id = omp_get_thread_num()
+    write(*, *) "----- alps_init(", id, ") -----"
+    write(*, *) "   TEMP = ", TEMP
+    write(*, *) "   MCS = ", MCS
+    write(*, *) "   INT = ", INT
+    write(*, *) "   L = ", L
 
     allocate( IP(L) )
     allocate( IM(L) )
@@ -429,11 +340,7 @@ target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
   end subroutine alps_init
   ```
 
-开头对 `alps_get_parameter` 的调用，读取的正是原本硬编码在 `DATA` 语句中的值，只不过现在改从 ALPS 参数文件中读取。后面的数组设置部分与原始代码完全相同。
-
-{{< callout type="info" >}}
-`ising_impl.f90` 中实际提供的 `alps_init` 版本还会调用 `omp_get_thread_num()`，并打印出线程 ID 和刚读取到的参数，例如 `----- alps_init( 2 ) -----`。这是一个小小的诊断辅助手段，用来确认——在读到下面的[多线程支持](#多线程支持)之后——各个克隆确实运行在不同的线程上；为了清晰起见这里省略了它，但把它加到您自己的代码中也无妨。
-{{< /callout >}}
+`alps_get_parameter` 调用取代了硬编码的 `DATA` 语句，数组设置部分保持不变。`write` 语句打印 OpenMP 线程编号和参数，作为诊断信息。
 
 - 移植后（`alps_init_observables`）：
 
@@ -450,11 +357,11 @@ target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
   end subroutine alps_init_observables
   ```
 
-名为 `"Energy"` 和 `"Magnetization"` 的可观测量被注册为存储结果的缓冲区。在原始代码中，总和与平方和是手动累加到数组 `A` 中的；移植后，这一切由 `alps_accumulate_observable` 自动完成。
+可观测量 `"Energy"` 和 `"Magnetization"` 取代了数组 `A`——原始代码在其中手动累加总和与平方和。
 
 #### 计算与保存结果
 
-原始代码用一个 `DO` 循环来迭代。移植后，`alps_run` 每次调用执行一次迭代——ALPS 通过反复调用 `alps_run`，直到 `alps_progress` 返回值 ≥ 1.0 来管理这个循环。
+原始代码在一个 `DO` 循环中迭代。移植后，`alps_run` 每次调用执行一次迭代，ALPS 会一直调用它，直到 `alps_progress` 返回值 ≥ 1.0。
 
 - 移植前：
 
@@ -493,7 +400,8 @@ target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
     implicit none
     include "alps/fortran/alps_fortran.h"
     integer :: caller(2)
-    integer :: i, j, M
+    integer :: id, i, j, M
+    integer :: omp_get_thread_num
     real*8 :: EN, MG
 
     do i = 1, L
@@ -515,17 +423,15 @@ target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
        end do
     end do
 
-    call alps_accumulate_observable(EN, 1, &
-         ALPS_DOUBLE_PRECISION, "Energy", caller)
-    call alps_accumulate_observable(MG, 1, &
-         ALPS_DOUBLE_PRECISION, "Magnetization", caller)
+   call alps_accumulate_observable(EN, 1, ALPS_DOUBLE_PRECISION, "Energy", caller)
+   call alps_accumulate_observable(MG, 1, ALPS_DOUBLE_PRECISION, "Magnetization", caller)
     K = K + 1
 
     return
   end subroutine alps_run
   ```
 
-计算循环本身与原始代码完全相同。外层的 `DO 30 K=1,MCS+INT` 循环消失了——改由 ALPS 反复调用 `alps_run`，末尾的 `K = K + 1` 用来记录被调用的次数。对 `alps_accumulate_observable` 的调用直接记录结果；原来手动累加到 `A(1)`–`A(4)` 中的求和与平方运算，现在由可观测量自动完成。
+内层循环与原始代码相同。外层的 `DO 30 K=1,MCS+INT` 循环消失了，改由 `K = K + 1` 计数调用次数。`alps_accumulate_observable` 记录结果，取代了 `A(1)`–`A(4)` 中的求和。
 
 - 移植后（`alps_progress`）：
 
@@ -542,11 +448,11 @@ target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
   end subroutine alps_progress
   ```
 
-`alps_progress` 控制迭代何时停止。一旦 `prgrs ≥ 1.0`（即 `K ≥ INT + MCS`），ALPS 就会停止调用 `alps_run`。
+一旦 `prgrs` ≥ 1.0（即 `K` ≥ `INT + MCS`），ALPS 就停止调用 `alps_run`。
 
 #### 热化检查
 
-在原始代码中，热化检查嵌入在主循环内。移植后它变成了一个独立的子程序。
+主循环内的热化检查变成一个独立的子程序。
 
 - 移植前：
 
@@ -574,11 +480,9 @@ target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
   end subroutine alps_is_thermalized
   ```
 
-与 `alps_progress` 一样，热化状态由迭代计数器 `K` 决定。当 `thrmlz = 1` 时，ALPS 开始保存测量结果。
-
 #### 输出与后处理
 
-使用 ALPS 时，输出和后处理都是自动完成的。原始程序中的输出代码在移植后不再需要。
+输出和后处理由 ALPS 负责，因此原始程序中的输出代码被删除。
 
 - 移植前：
 
@@ -596,129 +500,95 @@ target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
   60        * /' MAG =',F10.5,' X   =',F10.5)
   ```
 
-- 移植后：无需代码。调度器会自动收集 `Energy` 和 `Magnetization` 可观测量，并写出标准的 ALPS 结果文件——参见下文[运行移植后的程序](#运行移植后的程序)。
+- 移植后：无需代码。调度器会将 `Energy` 和 `Magnetization` 可观测量写入 ALPS 结果文件（参见[运行移植后的程序](#运行移植后的程序)）。
 
 #### 结束处理
 
-原始代码没有显式的清理代码，因为它使用的是静态数组。移植后，动态分配的数组必须在 `alps_finalize` 中释放。
+原始代码使用静态数组，无需清理。移植后，`alps_finalize` 释放这些数组（并打印与 `alps_init` 相同的诊断信息）：
 
-- 移植前：无需代码。
+```fortran
+subroutine alps_finalize(caller)
+  use ising_mod
+  implicit none
+  include "alps/fortran/alps_fortran.h"
+  integer :: caller(2)
+  integer :: id
+  integer :: omp_get_thread_num
 
-- 移植后（`alps_finalize`）：
+  id = omp_get_thread_num()
+  write(*, *) "----- alps_finalize(", id, ") -----"
+  write(*, *) "   TEMP = ", TEMP
+  write(*, *) "   MCS = ", MCS
+  write(*, *) "   INT = ", INT
+  write(*, *) "   L = ", L
 
-  ```fortran
-  subroutine alps_finalize(caller)
-    use ising_mod
-    implicit none
-    include "alps/fortran/alps_fortran.h"
-    integer :: caller(2)
+  deallocate(IP)
+  deallocate(IM)
+  deallocate(P)
+  deallocate(IS)
 
-    deallocate(IP)
-    deallocate(IM)
-    deallocate(P)
-    deallocate(IS)
-
-    return
-  end subroutine alps_finalize
-  ```
+  return
+end subroutine alps_finalize
+```
 
 #### 重启支持
 
-实现 `alps_save` 和 `alps_load` 可以为程序添加检查点/重启能力。原始代码没有重启支持；下面的示例展示了如何添加它。
+原始代码没有重启支持。`alps_save` 和 `alps_load` 为其添加了这一功能：
 
-- 移植前：无需代码。
+```fortran
+subroutine alps_save(caller)
+  use ising_mod
+  implicit none
+  include "alps/fortran/alps_fortran.h"
+  integer caller(2)
 
-- 移植后（`alps_save`）：
+  call alps_dump(K, 1, ALPS_INT, caller)
+  call alps_dump(IX, 1, ALPS_INT, caller)
 
-  ```fortran
-  subroutine alps_save(caller)
-    use ising_mod
-    implicit none
-    include "alps/fortran/alps_fortran.h"
-    integer caller(2)
+  call alps_dump(IS, L * L, ALPS_INT, caller)
 
-    call alps_dump(K, 1, ALPS_INT, caller)
-    call alps_dump(IX, 1, ALPS_INT, caller)
-    call alps_dump(IS, L * L, ALPS_INT, caller)
+  return
+end subroutine alps_save
+```
 
-    return
-  end subroutine alps_save
-  ```
+```fortran
+subroutine alps_load(caller)
+  use ising_mod
+  implicit none
+  include "alps/fortran/alps_fortran.h"
+  integer :: caller(2)
 
-只有恢复计算所需的变量（`K`、`IX`、`IS`）被保存。
+  call alps_restore(K, 1, ALPS_INT, caller)
+  call alps_restore(IX, 1, ALPS_INT, caller)
 
-- 移植后（`alps_load`）：
+  call alps_restore(IS, L * L, ALPS_INT, caller)
 
-  ```fortran
-  subroutine alps_load(caller)
-    use ising_mod
-    implicit none
-    include "alps/fortran/alps_fortran.h"
-    integer :: caller(2)
+  return
+end subroutine alps_load
+```
 
-    call alps_restore(K, 1, ALPS_INT, caller)
-    call alps_restore(IX, 1, ALPS_INT, caller)
-    call alps_restore(IS, L * L, ALPS_INT, caller)
-
-    return
-  end subroutine alps_load
-  ```
-
-数据必须按照保存时的相同顺序恢复。注意，当 ALPS 程序重启时，`alps_init` 会在 `alps_load` 之前被调用，因此内存分配和变量初始化仍照常在 `alps_init` 中完成——`alps_load` 只需要恢复保存的值。
+只保存恢复计算所需的变量（`K`、`IX`、`IS`），并按相同顺序恢复。重启时，ALPS 会在 `alps_load` 之前调用 `alps_init`，因此数组已经分配好了。
 
 #### 多线程支持
 
-要以线程级并行运行，所有被并行子程序访问的模块变量都必须声明为 `threadprivate`。在 `ising_mod` 中加入以下这一行：
-
-- 移植后（多线程）：
-
-  ```fortran
-  module ising_mod
-    implicit none
-    real, parameter :: V0 = .465661288D-9
-
-    integer, allocatable, dimension(:) :: IP, IM
-    integer, allocatable, dimension(:,:) :: IS
-    real*8, allocatable, dimension(:) :: P
-    integer :: K, MCS, INT, L, IX
-    real :: TEMP
-    !$omp threadprivate (K, MCS, INT, TEMP, IP, IM, P, IS, IX, L)
-  end module ising_mod
-  ```
-
-这正是[变量声明](#变量声明)中展示的那个 `ising_mod`——教程中实际提供的 `ising_impl.f90` 已经包含这一行，因为它展示的是最终的、线程安全的完整程序，而不是中间的单线程版本。
-
-### 关于 `ising.C`
-
-`ising.C` 文件提供程序入口点，与上文[入口点](#入口点)中所述完全一致。`main` 函数体本身无需改动；只需为您自己的程序更新元数据字符串。
-
-### 关于 `CMakeLists.txt`
-
-按照上文[编辑 CMakeLists.txt](#编辑-cmakeliststxt)中展示的相同模式，更新 `CMakeLists.txt` 以匹配您自己的源文件名——下面这份实际上就是用来构建本教程的真实 `CMakeLists.txt`：
-
-```cmake
-cmake_minimum_required(VERSION 3.27...4.3)
-project(alpsize LANGUAGES C CXX Fortran)
-
-find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)
-find_package(OpenMP REQUIRED COMPONENTS Fortran)
-
-# rule for generating ising program
-add_executable(ising ising.C ising_impl.f90)
-target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
-```
+以线程级并行运行时，多个克隆会在不同线程中同时运行，因此所有模块变量都必须声明为 `threadprivate`。这就是 `ising_mod` 中 `!$omp threadprivate` 这一行的作用。
 
 ## 运行移植后的程序
 
-按照与 [Integration-02](../alpsize02) 中 `hello` 示例相同的方式构建：
+按照与 [Integration-02](../alpsize02#编译) 中 `hello` 示例相同的方式构建并运行：
 
 ```bash
+$ mkdir -p ${HOME}/alps_fortran_build/ising
+$ cd ${HOME}/alps_fortran_build/ising
 $ export ALPS_DIR=${ALPS_ROOT}/share/alps
-$ cmake .
+$ cmake ${SAMPLES}/alpsize-11-fortran-ising
 $ make
+$ cp ${SAMPLES}/alpsize-11-fortran-ising/ising_params .
+$ parameter2xml ising_params
+$ ./ising ising_params.in.xml
 ```
 
-教程目录中提供了一个现成的 `ising_params` 参数文件，包含四个克隆，分别对应不同的温度、晶格大小和扫描次数：
+参数文件 `ising_params` 定义了四个任务，它们的温度、晶格大小和扫描次数各不相同：
 
 ```
 ALGORITHM = "ising"
@@ -728,26 +598,18 @@ ALGORITHM = "ising"
 { TEMPERATURE = 1.9; MCS = 700; INT = 1300; L=40; }
 ```
 
-按照与 Integration-02 完全相同的方式，将其转换为 XML 并运行：
-
-```bash
-$ cp ${SAMPLES}/alpsize-11-fortran-ising/ising_params .
-$ parameter2xml ising_params
-$ ./ising ising_params.in.xml
-```
-
-由于教程提供的 `ising_impl.f90` 中，`alps_init` 和 `alps_finalize` 会打印一段简短的诊断信息（参见上文[初始化](#初始化)中的说明），每个克隆在开始和结束时都会做出提示，例如：
+每个任务在开始时打印 `alps_init` 的诊断信息，结束时打印 `alps_finalize` 的诊断信息，例如：
 
 ```
------ alps_init( 0 ) -----
-   TEMP =  2.5000000000000000
-   MCS =  1000
-   INT =  1000
-   L =  10
+ ----- alps_init(           0 ) -----
+    TEMP =    2.50000000
+    MCS =         1000
+    INT =         1000
+    L =           10
 ```
 
-四个克隆全部完成后，ALPS 会将累积得到的 `Energy` 和 `Magnetization` 可观测量——附带自动计算的误差棒，正如 C++ 教程中 `alps::alea` 所提供的那样——写入标准的 ALPS 结果文件，您可以用 [ALPS 文档](https://alps.comp-phys.org)中提到的常规 ALPS/`pyalps` 工具查看这些文件。
+所有任务完成后，带有误差棒的 `Energy` 和 `Magnetization` 可观测量位于结果文件 `ising_params.task*.out.xml` 和 `ising_params.task*.out.h5` 中。
 
 ## 接下来做什么？
 
-至此，ALPS 集成教程系列就完成了。您已经看到同一个底层调度器——参数、可观测量、检查点、并行克隆——分别以纯 C（[Integration-00](../alpsize00)）驱动、在构建系统层面加以说明（[Integration-01](../alpsize01)），以及以 Fortran（[Integration-02](../alpsize02) 和本页）驱动的样子。返回[集成部分总览](../)查看完整的教程列表，或前往 [ALPS 晶格库](../../intro/latticehowtos)和[方法文档](../../methods)，了解在您自己的代码完成集成之后，ALPS 还能模拟哪些内容。
+至此，集成教程系列就完成了。完整列表请参见[本部分总览](../)。
