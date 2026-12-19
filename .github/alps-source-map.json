@@ -338,6 +338,18 @@
       ]
     },
     {
+      "name": "maxent",
+      "sources": [
+        "src/apps/maxent/cli/maxent.cpp",
+        "src/apps/maxent/src/*.cpp",
+        "src/apps/maxent/src/*.hpp",
+        "python/pyalps/cpp/maxent_c.cpp"
+      ],
+      "pages": [
+        "documentation/methods/maxent.md"
+      ]
+    },
+    {
       "name": "dmft and impurity solvers",
       "sources": [
         "src/apps/dmft/qmc/*.C",
@@ -350,18 +362,6 @@
         "documentation/methods/dmft/dmft.md",
         "start/qmc.md",
         "tutorials/dmft/dmft01.md"
-      ]
-    },
-    {
-      "name": "maxent",
-      "sources": [
-        "src/apps/maxent/cli/maxent.cpp",
-        "src/apps/maxent/src/*.cpp",
-        "src/apps/maxent/src/*.hpp",
-        "python/pyalps/cpp/maxent_c.cpp"
-      ],
-      "pages": [
-        "documentation/methods/maxent.md"
       ]
     },
     {
