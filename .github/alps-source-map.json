@@ -210,6 +210,20 @@
       ]
     },
     {
+      "name": "n-site terms and FCIDUMP export",
+      "sources": [
+        "src/alps/model/docs/nsite_terms.md",
+        "src/alps/lattice/include/alps/lattice/nsite_group.h",
+        "src/alps/model/include/alps/model/nsiteoperator.h",
+        "src/alps/model/src/model/nsiteterm.C",
+        "src/alps/model/include/alps/model/fcidump.hpp",
+        "src/tools/fcidump/alps2fcidump.C"
+      ],
+      "pages": [
+        "documentation/intro/modeldef/nsite.md"
+      ]
+    },
+    {
       "name": "model library C++ interface",
       "sources": [
         "src/alps/model/include/**"
