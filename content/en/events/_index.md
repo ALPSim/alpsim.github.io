@@ -1,14 +1,12 @@
 ---
 title: News & Events
-description: "Developer Meetings and User Workshops"
+description: "News, Developer Meetings and User Workshops"
 weight: 7
 toc: false
 sidebar:
   exclude: true
 icon: event
 ---
-
-ALPS constantly organizes developer meetings and user workshops.
 
 <!--
 ## Google Summer of Code 2026
@@ -18,12 +16,13 @@ We welcome prospective GSoC contributors to work on projects related to ALPS. Yo
 - [Ideas List](2026/gsoc_ideas)
 -->
 
-## Upcoming Developer Meetings
+## News
 
-- December 7-9, 2026: DiagHam-ALPS Developer Workshop at the University of Kent, Canterbury, UK: [more info](2026/kent)
+- Congratulations to ALPS Software Engineer Tobias Wolf, who has received a research fellowship at the University of Helsinki starting in Spring 2027: [more info](2026/tobias_wolf)
 
 ## Past Events
 
+- December 7-9, 2026: DiagHam-ALPS Developer Workshop at the University of Kent, Canterbury, UK: [more info](2026/kent)
 - July 30 - August 1, 2025 at Northeastern University, Boston, MA: [more info](2025/northeastern)
 - June 23-26, 2025 in San Sebastian, Spain: [more info](2025/sansebastian)
 - January 13-15, 2025 at University of Michigan: [more info](2025/michigan)
