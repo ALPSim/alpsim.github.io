@@ -8,63 +8,62 @@ weight: 1
 
 ## Why Integrate an Existing Program with ALPS?
 
-If you already have a working simulation code — even just a single C or C++ file with no external dependencies — you do not need to rewrite it to benefit from ALPS. By packaging the code with CMake and linking it against the ALPS library, you can gradually give an existing program access to ALPS's **Parameters** file format, its **Alea** measurement and error-analysis library, and its **Parapack** scheduler, while keeping the underlying physics code intact. Each piece can be adopted independently and at its own pace.
+If you already have a working simulation code, even a single C or C++ file, you do not need to rewrite it to benefit from ALPS. Build it with CMake, link it against the ALPS library, and adopt the pieces you want one at a time: the **Parameters** file format, the **Alea** measurement and error-analysis library, the **Lattice** library, and the **Parapack** scheduler.
 
-Using the ALPS scheduler provides the following advantages:
+The scheduler gives you:
 
-- Parameter parallelization with no extra code: a single parameter file can list many parameter sets (e.g. several temperatures), and the scheduler runs and manages all of them.
-- Runs on a laptop, a cluster server, or a supercomputer with the same binary.
-- Built-in result aggregation and post-processing, including automatic statistical error estimation.
-- Straightforward multi-level parallelization of already-parallelized code.
+- Parameter parallelization with no extra code: one parameter file lists many parameter sets (e.g. several temperatures), and the scheduler runs and manages all of them.
+- The same binary on a laptop, a cluster, or a supercomputer.
+- Checkpointing and restart.
+- Result aggregation with automatic statistical error estimation.
+- Multi-level parallelization of code that is already parallel.
 - Ready-made adapters for advanced methods such as replica exchange.
 
-This tutorial shows exactly what that migration looks like in practice. Starting from a bare-bones C program, we add one ALPS feature at a time — CMake packaging, then `ALPS/parameters`, then `ALPS/alea`, then `ALPS/lattice`, and finally the `ALPS/parapack` scheduler — so you can see precisely what changes at each step and why.
+This tutorial starts from a plain C program and adds one ALPS feature per step, so you can see what changes each time and why.
 
 ## The Example: The Wolff Algorithm for the 2D Ising Model
 
-Throughout the tutorial, the same small physics problem is used as a running example: the 2D Ising model on an $L \times L$ square lattice with periodic boundary conditions, simulated with the Wolff single-cluster Monte Carlo algorithm.
+The running example is the 2D Ising model on an $L \times L$ square lattice with periodic boundary conditions, simulated with the Wolff single-cluster Monte Carlo algorithm.
 
-Instead of flipping one spin at a time (as in the Metropolis algorithm), the Wolff algorithm grows a *cluster* of aligned spins starting from a random seed site, adding each neighboring aligned spin to the cluster with probability
+Instead of flipping one spin at a time (as in the Metropolis algorithm), the Wolff algorithm grows a *cluster* of aligned spins from a random seed site, adding each aligned neighbor with probability
 
 $$
 p = 1 - e^{-2/T}
 $$
 
-(in units where the coupling $J$ and Boltzmann constant $k_B$ are both set to 1), and then flips the entire cluster at once. This dramatically reduces *critical slowing down* near the phase transition compared to single-spin-flip updates — the same benefit discussed in the [Classical Monte Carlo tutorial](../../../start/mc). The example program measures the magnetization and its second and fourth moments, from which the Binder ratio $\langle m^2\rangle^2/\langle m^4\rangle$ — a standard tool for locating phase transitions — is computed.
+(in units where $J = k_B = 1$), and then flips the whole cluster at once. This greatly reduces *critical slowing down* near the phase transition; see the [Classical Monte Carlo tutorial](../../../start/mc). The program measures the magnetization and its second and fourth moments, and from them the Binder ratio $\langle m^2\rangle^2/\langle m^4\rangle$, a standard tool for locating phase transitions.
 
-Because the physics never changes across the tutorial, every difference you see between one step and the next comes from integrating with ALPS, not from the algorithm itself.
+The physics never changes during the tutorial, so every difference between one step and the next comes from the ALPS integration.
 
 ## Before You Start
 
 {{< callout type="info" >}}
-This tutorial assumes ALPS is already installed and that you are reasonably comfortable compiling C/C++ code from the command line. If you have not installed ALPS yet, see the [installation guide](https://alps.comp-phys.org/start/install/). From Step 1 onward you will also need CMake 3.22 or later.
+This tutorial needs the ALPS C++ SDK, which you get by [building ALPS from source](../../../start/source/); the pip package does not include it. You should be comfortable compiling C/C++ code from the command line.
 {{< /callout >}}
 
-The source files for every step are distributed with ALPS itself, as a set of self-contained example directories named `tutorials/alpsize-00-make` through `tutorials/alpsize-09-scheduler` in the [ALPS repository](https://github.com/ALPSim/ALPS). Each directory builds independently — `cd` into a step's directory before running the commands shown below.
+The source files for every step are in the [ALPS repository](https://github.com/ALPSim/ALPS), in the directories `tutorials/alpsize-00-make` through `tutorials/alpsize-09-scheduler`. Each directory builds independently; `cd` into it before running the step's commands. Most of them ship `.op` files with the expected output, so you can compare.
 
 ## Tutorial: Ten Steps from Plain C to a Fully Integrated ALPS Program
 
-Work through the steps below in order. Each one starts from the previous step's code and changes only what is needed to introduce the next ALPS concept.
+Work through the steps in order. Each one starts from the previous step's code and changes only what the next concept needs.
 
 ### Step 0 — Compiling with a Plain Makefile
 
 Directory: `tutorials/alpsize-00-make`
 
-Before introducing CMake, this step checks that a plain, hand-written Makefile can find and link against your ALPS installation. `hello.C` does not call any ALPS function yet — its only job is to confirm that the compiler and linker are configured correctly. The Makefile itself is short:
+This step builds `hello.C` with a hand-written Makefile. It does not use ALPS yet; it only confirms that your compiler works. The Makefile rule is:
 
 ```make
-include $(ALPS_HOME)/share/alps/include.mk
-
 hello: hello.C
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o hello hello.C $(LIBS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $< $(LDLIBS)
 ```
 
-Including `$(ALPS_HOME)/share/alps/include.mk` pulls in the compiler (`$(CXX)`), preprocessor and compiler flags (`$(CPPFLAGS)`, `$(CXXFLAGS)`), and linker settings (`$(LDFLAGS)`, `$(LIBS)`) needed to build against ALPS, so you do not have to work them out by hand.
-
 ```bash
-$ export ALPS_HOME=/path/to/alps
-$ make
-$ ./hello
+make
+./hello
+```
+
+```text
 hello, world
 ```
 
@@ -72,32 +71,47 @@ hello, world
 
 Directory: `tutorials/alpsize-01-cmake`
 
-From here on, every step is built with CMake instead of a hand-written Makefile. This step builds the same `hello.C` as Step 0, but through a `CMakeLists.txt` that locates ALPS automatically and registers a test. See [Integration-01: Packaging with CMake](../alpsize01) for a full explanation of how this file works.
+This step builds the same `hello.C`, now through a `CMakeLists.txt` that finds ALPS and links against it. [Integration-01: Packaging with CMake](../alpsize01) explains that file line by line.
+
+Set `ALPS_DIR` to the `share/alps` directory of your ALPS installation so that CMake finds it, then build:
 
 ```bash
-$ cmake -DALPS_ROOT_DIR=/path/to/alps .
-$ make
-$ ./hello
+export ALPS_DIR=/path/to/alps/share/alps
+cmake .
+make
+./hello
+```
+
+```text
 hello, world
 ```
+
+All later steps build the same way (`cmake .`, then `make`), so only the run command is shown from here on.
 
 ### Step 2 — A Plain C Implementation of the Wolff Algorithm
 
 Directory: `tutorials/alpsize-02-original-c`
 
-This is the starting point for the physics code: `wolff.c`, a self-contained C implementation of the Wolff algorithm with no ALPS or C++ features at all. The lattice size (`L = 32`), temperature (`T = 2.2`), and number of Monte Carlo sweeps are hard-coded `#define` constants; neighbor lists, the cluster stack, and the spin configuration are all plain C arrays. This is representative of the kind of legacy code many research groups start from — a working simulation with zero external dependencies.
+The starting point for the physics code is `wolff.c`, a self-contained C implementation of the Wolff algorithm that uses no ALPS or C++ features. The lattice size (`L = 32`), temperature (`T = 2.2`), and number of Monte Carlo sweeps are hard-coded `#define` constants; the neighbor lists, cluster stack, and spin configuration are plain C arrays. Many research codes start out like this.
 
 ```bash
-$ cmake .
-$ make
-$ ./wolff
+./wolff
 ```
+
+```text
+Magnetization = -0.002925
+Magnetization^2 = 0.625430
+Magnetization^4 = 0.408379
+Binder Ratio of Magnetization = 0.957841
+```
+
+Steps 3 and 4 print the same values. Step 5 changes them slightly because it switches to a different random-number generator.
 
 ### Step 3 — Porting to Idiomatic C++
 
 Directory: `tutorials/alpsize-03-basic-cpp`
 
-The C code from Step 2 is converted to idiomatic C++ with no change in behavior:
+The C code from Step 2 is converted to C++ with no change in behavior:
 
 - Replace `<math.h>` with `<cmath>` (and other C headers with their C++ equivalents)
 - Use the `std` namespace
@@ -105,53 +119,49 @@ The C code from Step 2 is converted to idiomatic C++ with no change in behavior:
 - Adopt C++-style comments
 
 ```bash
-$ cmake .
-$ make
-$ ./wolff
+./wolff
 ```
 
 ### Step 4 — Using the C++ Standard Template Library
 
 Directory: `tutorials/alpsize-04-stl`
 
-Raw C arrays and manual bookkeeping are replaced with standard containers, so the compiler manages memory instead of hand-written index arithmetic:
+Raw C arrays and manual bookkeeping are replaced with standard containers, which manage their own memory:
 
-- `std::vector<>` replaces the fixed-size neighbor-list and spin arrays — its size is allocated and freed automatically, and its element type (including user-defined types) is a template parameter
-- `std::stack<>` replaces the hand-rolled cluster stack, with the same automatic memory management
+- `std::vector<>` replaces the fixed-size neighbor-list and spin arrays
+- `std::stack<>` replaces the hand-written cluster stack
 
 ```bash
-$ cmake .
-$ make
-$ ./wolff
+./wolff
 ```
 
 ### Step 5 — Using the Boost C++ Library
 
 Directory: `tutorials/alpsize-05-boost`
 
-Three components from Boost replace their ad hoc equivalents from the earlier steps:
+Two Boost components replace hand-written code:
 
-- `<boost/array.hpp>`: a fixed-length array type, replacing the hand-written 4-element neighbor struct
-- `<boost/random.hpp>`: a proper random-number generator (Mersenne Twister) replacing the C library's `rand()`, together with distributions (uniform, normal, Poisson, exponential, …)
-- `<boost/timer.hpp>`: a timer for measuring execution time, replacing manual calls to `clock()`
+- `<boost/array.hpp>`: a fixed-length array, replacing the 4-element neighbor struct
+- `<boost/random.hpp>`: the Mersenne Twister random-number generator, replacing the C library's `rand()`
 
 ```bash
-$ cmake .
-$ make
-$ ./wolff
+./wolff
+```
+
+```text
 Magnetization = -0.000368834
 Magnetization^2 = 0.626016
 Magnetization^4 = 0.408456
 Binder Ratio of Magnetization = 0.959457
 ```
 
-Keep these numbers in mind — because the physics and the random seed do not change, the same central values reappear once ALPS starts managing the measurements in Step 7.
+Remember these numbers. The physics and the random seed stay the same, so the same central values reappear in Steps 6 and 7.
 
 ### Step 6 — Reading Parameters with ALPS/parameters
 
 Directory: `tutorials/alpsize-06-parameters`
 
-The hard-coded constants from Step 2 (`L`, `T`, number of sweeps, thermalization steps, random seed) are replaced with values read from an ALPS parameter file via `alps::Parameters`:
+The hard-coded constants (`L`, `T`, number of sweeps, thermalization steps, random seed) are now read from an ALPS parameter file through `alps::Parameters`:
 
 ```cpp
 alps::Parameters params(std::cin);
@@ -159,7 +169,7 @@ const int L = params.value_or_default("L", 32);
 const double T = params.value_or_default("T", 2.2);
 ```
 
-`value_or_default` falls back to the old hard-coded value if the parameter is not supplied, so the program keeps working even with an incomplete parameter file. The parameter file itself is plain text:
+`value_or_default` falls back to the old hard-coded value when a parameter is missing. The parameter file `wolff.ip` is plain text:
 
 ```
 L = 32
@@ -167,33 +177,34 @@ T = 2.2
 ```
 
 ```bash
-$ cmake .
-$ make
-$ ./wolff <wolff.ip
+./wolff <wolff.ip
+```
+
+```text
 Magnetization = -0.000368834
 Magnetization^2 = 0.626016
 Magnetization^4 = 0.408456
 Binder Ratio of Magnetization = 0.959457
 ```
 
-Because `wolff.ip` specifies the same `L` and `T` used before, the results match Step 5 exactly — only *how* the parameters reach the program has changed.
+`wolff.ip` sets the same `L` and `T` as before, so the results match Step 5 exactly.
 
 ### Step 7 — Measuring Observables with ALPS/alea
 
 Directory: `tutorials/alpsize-07-alea`
 
-The manual accumulation of `m`, `m2`, and `m4` is replaced with `alps::ObservableSet`, which accumulates measurements *and* automatically estimates their statistical error:
+The hand-written sums for the magnetization and its moments are replaced with an `alps::ObservableSet`, which accumulates the measurements and estimates their statistical errors:
 
 ```cpp
 alps::ObservableSet measurements;
-measurements << alps::RealObservable("Magnetization")
-             << alps::RealObservable("Magnetization^2")
-             << alps::RealObservable("Magnetization^4");
+measurements << alps::RealObservable("Magnetization");
+measurements << alps::RealObservable("Magnetization^2");
+measurements << alps::RealObservable("Magnetization^4");
 ...
 measurements["Magnetization"] << dsz;
 ```
 
-Derived quantities, such as the Binder ratio, are computed directly from the accumulated observables using ordinary arithmetic on `alps::RealObsevaluator` objects — Alea propagates the statistical error through the calculation automatically:
+Derived quantities such as the Binder ratio are computed with ordinary arithmetic on `alps::RealObsevaluator` objects, and Alea propagates the statistical errors:
 
 ```cpp
 alps::RealObsevaluator m2 = measurements["Magnetization^2"];
@@ -203,9 +214,10 @@ binder = m2 * m2 / m4;
 ```
 
 ```bash
-$ cmake .
-$ make
-$ ./wolff <wolff.ip
+./wolff <wolff.ip
+```
+
+```text
 Binder Ratio of Magnetization: 0.959454 +/- 0.000919
 Magnetization: -0.000368834 +/- 0.00213; tau = -0.381
     bin #1   : 32768    entries: error = 0.004371
@@ -213,24 +225,24 @@ Magnetization: -0.000368834 +/- 0.00213; tau = -0.381
     ...
 ```
 
-Compare this to Step 5: the central values (`-0.000368834`, `0.959454` ≈ `0.959457`) are the same, but Alea now also reports an error bar and an autocorrelation-time estimate (`tau`), computed from a binning analysis performed automatically — no extra code was needed to get it.
+The central values agree with Step 5, and Alea now also reports an error bar and an autocorrelation-time estimate (`tau`) from its automatic binning analysis.
 
 ### Step 8 — Describing the Lattice with ALPS/lattice
 
 Directory: `tutorials/alpsize-08-lattice`
 
-The hand-written nearest-neighbor table from the earlier steps is replaced by `alps::graph_helper<>`, which builds the lattice geometry from a `LATTICE` parameter instead of code:
+The hand-written nearest-neighbor table is replaced by `alps::graph_helper<>`, which builds the lattice from the `LATTICE` parameter:
 
 ```cpp
 alps::graph_helper<> graph(params);
 const int N = graph.num_sites();
 ...
-BOOST_FOREACH(alps::graph_helper<>::site_descriptor const& sn, graph.neighbors(sc)) { ... }
+for (alps::graph_helper<>::site_descriptor const& sn : boost::make_iterator_range(graph.neighbors(sc))) { ... }
 ```
 
-This separates *where the sites and bonds are* (the lattice) from *what happens on them* (the physics), which is the point of the `ALPS/lattice` library: the lattice geometry becomes a parameter instead of hard-coded logic, and a completely different lattice can be used by editing a parameter file rather than the source code. See the [ALPS lattice library](../../intro/latticehowtos) for the full list of built-in lattices.
+The lattice is now a parameter rather than code, so you can switch to a different lattice by editing the parameter file. See the [ALPS lattice library](../../intro/latticehowtos) for the built-in lattices.
 
-This step ships a second, standalone demo program, `lattice.C`, that simply prints out the geometry it reads:
+This step also ships a small demo program, `lattice.C`, that prints the geometry it reads from `lattice.ip`:
 
 ```
 LATTICE = "square lattice"
@@ -238,37 +250,44 @@ L = 4
 ```
 
 ```bash
-$ cmake .
-$ make
-$ ./lattice <lattice.ip
+./lattice <lattice.ip
+```
+
+```text
 lattice name = square lattice
 number of sites = 16
 number of bonds = 32
 ...
-$ ./wolff <wolff.ip
-Binder Ratio of Magnetization: 0.959454 +/- 0.000919
+```
+
+```bash
+./wolff <wolff.ip
+```
+
+```text
+Binder Ratio of Magnetization: 0.958369 +/- 0.0011
 ...
 ```
 
-A $4\times4$ periodic square lattice has 16 sites and $16 \times 4 / 2 = 32$ bonds (each site has 4 neighbors, and each bond is shared by 2 sites) — exactly what `lattice.C` reports.
+As expected, a $4\times4$ periodic square lattice has 16 sites and $16 \times 4 / 2 = 32$ bonds. The Binder ratio differs slightly from Step 7 but agrees within the error bars.
 
 ### Step 9 — Full Integration with the ALPS/Parapack Scheduler
 
 Directory: `tutorials/alpsize-09-scheduler`
 
-In the final step, the simulation hands control over entirely to the ALPS Parapack scheduler. Instead of a `main` function that runs the whole simulation, `main` now just starts the scheduler:
+In the final step the Parapack scheduler takes control. `main` only starts the scheduler:
 
 ```cpp
 #include <alps/parapack/parapack.h>
 int main(int argc, char** argv) { return alps::parapack::start(argc, argv); }
 ```
 
-All the simulation logic moves into a `Worker` class that the scheduler calls into as needed:
+The simulation moves into a `Worker` class (`wolff_worker.h`) whose methods the scheduler calls as needed:
 
-- The constructor and `init_observables` set up the simulation and register observables
-- `run` performs one unit of Monte Carlo work (here, one cluster update)
-- `is_thermalized` and `progress` tell the scheduler when thermalization is complete and how close the run is to finishing
-- `save` and `load` write and read checkpoint data, giving the program restart support for free
+- The constructor and `init_observables` set up the simulation and register the observables
+- `run` does one unit of Monte Carlo work (here, one cluster update)
+- `is_thermalized` and `progress` tell the scheduler when thermalization is over and how far the run has come
+- `save` and `load` write and read checkpoint data, which gives the program restart support
 
 ```cpp
 class wolff_worker : public alps::parapack::lattice_mc_worker<> {
@@ -281,31 +300,45 @@ class wolff_worker : public alps::parapack::lattice_mc_worker<> {
 };
 ```
 
-The Worker is registered with the scheduler using a macro, and inherits both lattice access (`neighbors`, `num_sites`) and random-number generation (`random_01`) directly from `lattice_mc_worker`, since that class combines ALPS's `lattice_helper` and `rng_helper`:
+The worker inherits lattice access (`neighbors`, `num_sites`) and random numbers (`random_01`) from `lattice_mc_worker`. An evaluator class computes the Binder ratio after the run. Both are registered with the scheduler under the name that the `ALGORITHM` parameter selects:
 
 ```cpp
 PARAPACK_REGISTER_WORKER(wolff_worker, "wolff");
+PARAPACK_REGISTER_EVALUATOR(wolff_evaluator, "wolff");
 ```
 
-This is where the first advantage listed at the top of this page becomes concrete: the scheduler parameter file can list several parameter sets, and the scheduler runs and manages all of them without any extra code from you. For example, `wolff_params` requests 16 independent parallel replicas ("clones") of the simulation at three different temperatures:
+The parameter file `wolff.ip` now lists three parameter sets, and the scheduler runs all of them:
 
 ```
 ALGORITHM = "wolff"
+SEED = 93812
 LATTICE = "square lattice"
 L = 32
-NUM_CLONES = 16
 { T = 2.2 }
 { T = 2.4 }
 { T = 2.6 }
 ```
 
 ```bash
-$ cmake .
-$ make
-$ ./hello <hello.ip
-$ ./wolff <wolff.ip
+./wolff <wolff.ip
+```
+
+```text
+...
+T = 2.2;
+...
+Binder Ratio of Magnetization: 0.95905 +/- 0.001
+...
+```
+
+The directory also contains `wolff_params`, which adds `NUM_CLONES = 16` to run 16 independent replicas ("clones") of each temperature, and a minimal `hello` worker (`./hello <hello.ip`). For production runs, convert the parameter file to XML first, so that the scheduler writes result and checkpoint files and can resume an interrupted run:
+
+```bash
+parameter2xml wolff_params
+./wolff wolff_params.in.xml
 ```
 
 ## What's Next?
 
-If your existing code is written in Fortran rather than C or C++, ALPS provides a dedicated wrapper library instead of the approach shown here — see [Integration-02: Fortran Introduction](../alpsize02) to get started, and [Integration-03: Fortran Application Development](../alpsize03) for a complete worked example of porting a legacy Fortran program to ALPS. If you would like a deeper look at the CMake build system used throughout this tutorial, see [Integration-01: Packaging with CMake](../alpsize01).
+- Code in Fortran: [Integration-02: Fortran Introduction](../alpsize02) and [Integration-03: Fortran Application Development](../alpsize03).
+- The CMake setup in detail: [Integration-01: Packaging with CMake](../alpsize01).
