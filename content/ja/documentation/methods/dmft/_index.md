@@ -13,4 +13,10 @@ weight: 4
     link="dmft"
     icon=""
   >}}
+  {{< hextra/feature-card
+    title="CT-HYB-SEGMENT"
+    subtitle="連続時間混成展開ソルバー（セグメント表示）"
+    link="ct-hyb-segment"
+    icon=""
+  >}}
 {{< /hextra/feature-grid >}}

@@ -13,4 +13,10 @@ weight: 4
     link="dmft"
     icon=""
   >}}
+  {{< hextra/feature-card
+    title="CT-HYB-SEGMENT"
+    subtitle="连续时间杂化展开求解器（片段表示）"
+    link="ct-hyb-segment"
+    icon=""
+  >}}
 {{< /hextra/feature-grid >}}

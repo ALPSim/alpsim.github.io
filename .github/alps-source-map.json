@@ -474,6 +474,20 @@
       ]
     },
     {
+      "name": "ct-hyb-segment",
+      "sources": [
+        "src/apps/dmft/qmc/ct-hyb-segment/*.cpp",
+        "src/apps/dmft/qmc/ct-hyb-segment/*.hpp",
+        "src/apps/dmft/qmc/ct-hyb-segment/README.md",
+        "src/alps/input/ct_hyb_segment.cpp",
+        "python/pyalps/cpp/cthyb_segment.cpp",
+        "python/pyalps/src/pyalps/cthyb_segment_compat.py"
+      ],
+      "pages": [
+        "documentation/methods/dmft/ct-hyb-segment.md"
+      ]
+    },
+    {
       "name": "tutorial dmft-02",
       "sources": [
         "tutorials/dmft-02-hybridization/**"
