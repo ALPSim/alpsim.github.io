@@ -1,6 +1,10 @@
 
 ---
 title: "ALPS ライブラリ"
+aliases:
+  - /documentation/lib/bgl/
+  - /documentation/lib/bgl/graph/
+  - /documentation/lib/bgl/subgraph/
 description: "ALPS ライブラリ"
 weight: 7
 ---
@@ -14,17 +18,12 @@ weight: 7
     
 3. [ALPS/Random](random)
     - [The Random Library](random/random)
-    - [Reference](random/reference)
     
 4. [ALPS/Parser Library](parser)
     
 5. [ALPS/Alea Library](alea)
     
-6. [BGL Extensions 1.0](bgl)
-    - [Comparable Graph](bgl/graph)
-    - [Sub Graph Embedding](bgl/subgraph)
-    
-7. [ALPS/HDF5 Library](hdf5)
+6. [ALPS/HDF5 Library](hdf5)
     - [Examples](hdf5/examples)
     
 
