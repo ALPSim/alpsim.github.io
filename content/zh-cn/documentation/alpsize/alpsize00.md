@@ -37,7 +37,7 @@ $$
 ## 准备工作
 
 {{< callout type="info" >}}
-本教程需要 ALPS C++ SDK，可通过[从源码构建 ALPS](https://alps.comp-phys.org/start/source/)获得；pip 包不包含它。您应能熟练地在命令行中编译 C/C++ 代码。
+本教程需要 ALPS C++ SDK，可通过[从源码构建 ALPS](../../../start/source/)获得；pip 包不包含它。您应能熟练地在命令行中编译 C/C++ 代码。
 {{< /callout >}}
 
 每一步的源文件都位于 [ALPS 代码仓库](https://github.com/ALPSim/ALPS)中的 `tutorials/alpsize-00-make` 到 `tutorials/alpsize-09-scheduler` 目录。每个目录都可以独立编译；运行该步骤的命令之前，请先 `cd` 进入相应目录。大多数目录附带含预期输出的 `.op` 文件，便于比较。
@@ -89,7 +89,13 @@ hello, world
 
 ```bash
 $ ./wolff
+Magnetization = -0.002925
+Magnetization^2 = 0.625430
+Magnetization^4 = 0.408379
+Binder Ratio of Magnetization = 0.957841
 ```
+
+第 3 步和第 4 步输出相同的值。第 5 步换用了另一个随机数生成器，因此结果略有不同。
 
 ### 第 3 步 — 移植为惯用 C++
 
@@ -235,7 +241,7 @@ Binder Ratio of Magnetization: 0.958369 +/- 0.0011
 ...
 ```
 
-正如预期，$4\times4$ 的周期性方格晶格有 16 个格点和 $16 \times 4 / 2 = 32$ 条键。
+正如预期，$4\times4$ 的周期性方格晶格有 16 个格点和 $16 \times 4 / 2 = 32$ 条键。Binder 比值与第 7 步略有不同，但在误差范围内一致。
 
 ### 第 9 步 — 与 ALPS/Parapack 调度器完全集成
 

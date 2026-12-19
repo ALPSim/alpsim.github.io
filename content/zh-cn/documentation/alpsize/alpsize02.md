@@ -11,7 +11,7 @@ ALPS Fortran 提供一个 C++ Worker 类 `alps::fortran_wrapper`，它接入调�
 
 ## 运行环境
 
-- ALPS C++ SDK，可通过[从源码构建 ALPS](https://alps.comp-phys.org/start/source/)获得；pip 包不包含它。每次这样的构建都包含 Fortran 支持，无需单独下载或设置构建选项。
+- ALPS C++ SDK，可通过[从源码构建 ALPS](../../../start/source/)获得；pip 包不包含它。每次这样的构建都包含 Fortran 支持，无需单独下载或设置构建选项。
 - Fortran 编译器（GNU、Intel 或 Fujitsu）。请使用与构建 ALPS 时相同的编译器。
 
 您自己项目的 `CMakeLists.txt` 通过 `find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)` 请求 Fortran 支持，并链接到 `ALPS::fortran` 目标（见 [Integration-03](../alpsize03#编辑-cmakeliststxt)）。

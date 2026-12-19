@@ -4,7 +4,7 @@ description: "ALPS 文档"
 toc: true
 weight: 9
 ---
-许多研究组已经拥有用 C、C++ 或 Fortran 编写的可用模拟代码，更愿意将其与 ALPS 集成，而不是重写。只要用 CMake 构建程序并将其链接到 ALPS 库，程序就能使用 ALPS 的 **Parameters** 文件格式、**Alea** 测量与误差分析库，以及 **Parapack** 调度程序；后者提供由参数驱动的并行化、检查点/重启和结果自动汇总。
+许多研究组已有用 C、C++ 或 Fortran 编写的可用模拟代码，希望将其与 ALPS 集成而不是重写。这些教程将一步一步地演示如何做到这一点。
 
 ## [Integration-00：简介与概览](alpsize00)
 

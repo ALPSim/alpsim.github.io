@@ -12,7 +12,7 @@ ALPS Fortran は C++ の Worker クラス `alps::fortran_wrapper` を提供し�
 
 ## 動作環境
 
-- ALPS C++ SDK。[ALPS をソースからビルド](https://alps.comp-phys.org/start/source/)すると得られます。pip パッケージには含まれていません。Fortran サポートはこのようなビルドすべてに含まれており、別途ダウンロードやビルドオプションは必要ありません。
+- ALPS C++ SDK。[ALPS をソースからビルド](../../../start/source/)すると得られます。pip パッケージには含まれていません。Fortran サポートはこのようなビルドすべてに含まれており、別途ダウンロードやビルドオプションは必要ありません。
 - Fortran コンパイラ（GNU、Intel、Fujitsu）。ALPS のビルドに使用したものと同じコンパイラを使ってください。
 
 あなた自身のプロジェクトの `CMakeLists.txt` では、`find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)` で Fortran サポートを要求し、`ALPS::fortran` ターゲットにリンクします（[Integration-03](../alpsize03#cmakeliststxt-の編集) を参照）。

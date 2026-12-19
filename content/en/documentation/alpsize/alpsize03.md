@@ -156,7 +156,7 @@ Registers a named observable. Called inside `alps_init_observables`. `type` and 
 | integer   | type       | in  | data type constant |
 | character | name(\*)   | in  | name of the observable to store into |
 
-Records a measurement in a named observable. Called inside `alps_run`. The `count`, `type`, and `name` must match those used in `alps_init_observable`.
+Records a measurement in a named observable. Called inside `alps_run`. `name` and `count` must match those used in `alps_init_observable`; `type` gives the type of `data` (for example `ALPS_DOUBLE_PRECISION` for a `real*8` variable).
 
 ---
 
@@ -608,7 +608,7 @@ Each task prints the diagnostic from `alps_init` when it starts and from `alps_f
     L =           10
 ```
 
-When all tasks have finished, the `Energy` and `Magnetization` observables, with error bars, are in the result files `ising_params.task*.out.xml` and `ising_params.task*.out.h5`.
+When all tasks have finished, the `Energy` and `Magnetization` observables, with error bars, are in the result files `ising_params.task*.out.h5`.
 
 ## What's Next?
 

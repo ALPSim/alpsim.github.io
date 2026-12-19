@@ -38,7 +38,7 @@ The physics never changes during the tutorial, so every difference between one s
 ## Before You Start
 
 {{< callout type="info" >}}
-This tutorial needs the ALPS C++ SDK, which you get by [building ALPS from source](https://alps.comp-phys.org/start/source/); the pip package does not include it. You should be comfortable compiling C/C++ code from the command line.
+This tutorial needs the ALPS C++ SDK, which you get by [building ALPS from source](../../../start/source/); the pip package does not include it. You should be comfortable compiling C/C++ code from the command line.
 {{< /callout >}}
 
 The source files for every step are in the [ALPS repository](https://github.com/ALPSim/ALPS), in the directories `tutorials/alpsize-00-make` through `tutorials/alpsize-09-scheduler`. Each directory builds independently; `cd` into it before running the step's commands. Most of them ship `.op` files with the expected output, so you can compare.
@@ -90,7 +90,13 @@ The starting point for the physics code is `wolff.c`, a self-contained C impleme
 
 ```bash
 $ ./wolff
+Magnetization = -0.002925
+Magnetization^2 = 0.625430
+Magnetization^4 = 0.408379
+Binder Ratio of Magnetization = 0.957841
 ```
+
+Steps 3 and 4 print the same values. Step 5 changes them slightly because it switches to a different random-number generator.
 
 ### Step 3 — Porting to Idiomatic C++
 
@@ -236,7 +242,7 @@ Binder Ratio of Magnetization: 0.958369 +/- 0.0011
 ...
 ```
 
-As expected, a $4\times4$ periodic square lattice has 16 sites and $16 \times 4 / 2 = 32$ bonds.
+As expected, a $4\times4$ periodic square lattice has 16 sites and $16 \times 4 / 2 = 32$ bonds. The Binder ratio differs slightly from Step 7 but agrees within the error bars.
 
 ### Step 9 — Full Integration with the ALPS/Parapack Scheduler
 

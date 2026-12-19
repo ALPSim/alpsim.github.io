@@ -156,7 +156,7 @@ integer :: caller(2)
 | integer   | type       | in  | 数据类型常量 |
 | character | name(\*)   | in  | 要存入的可观测量名称 |
 
-将一次测量结果记录到指定的可观测量中。在 `alps_run` 内调用。`count`、`type`、`name` 必须与 `alps_init_observable` 中使用的一致。
+将一次测量结果记录到指定的可观测量中。在 `alps_run` 内调用。`name` 和 `count` 必须与 `alps_init_observable` 中使用的一致；`type` 给出 `data` 的类型（例如 `real*8` 变量用 `ALPS_DOUBLE_PRECISION`）。
 
 ---
 
@@ -608,7 +608,7 @@ ALGORITHM = "ising"
     L =           10
 ```
 
-所有任务完成后，带有误差棒的 `Energy` 和 `Magnetization` 可观测量位于结果文件 `ising_params.task*.out.xml` 和 `ising_params.task*.out.h5` 中。
+所有任务完成后，带有误差棒的 `Energy` 和 `Magnetization` 可观测量位于结果文件 `ising_params.task*.out.h5` 中。
 
 ## 接下来做什么？
 

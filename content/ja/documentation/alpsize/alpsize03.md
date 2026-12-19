@@ -156,7 +156,7 @@ integer :: caller(2)
 | integer   | type       | in  | データ型定数 |
 | character | name(\*)   | in  | 格納先の可観測量の名前 |
 
-測定結果を名前付きの可観測量に記録します。`alps_run` の中で呼び出します。`count`、`type`、`name` は `alps_init_observable` で指定したものと一致していなければなりません。
+測定結果を名前付きの可観測量に記録します。`alps_run` の中で呼び出します。`name` と `count` は `alps_init_observable` で指定したものと一致させる必要があります。`type` は `data` の型を表します（例：`real*8` の変数なら `ALPS_DOUBLE_PRECISION`）。
 
 ---
 
@@ -608,7 +608,7 @@ ALGORITHM = "ising"
     L =           10
 ```
 
-すべてのタスクが完了すると、誤差付きの `Energy` と `Magnetization` の可観測量が結果ファイル `ising_params.task*.out.xml` と `ising_params.task*.out.h5` に書き出されます。
+すべてのタスクが完了すると、誤差付きの `Energy` と `Magnetization` の可観測量が結果ファイル `ising_params.task*.out.h5` に書き出されます。
 
 ## 次のステップ
 

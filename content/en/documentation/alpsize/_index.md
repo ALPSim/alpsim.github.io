@@ -5,7 +5,7 @@ description: "Documentation for ALPS"
 toc: true
 weight: 9
 ---
-Many research groups have a working simulation code in C, C++, or Fortran and would rather integrate it with ALPS than rewrite it. By building it with CMake and linking it against the ALPS library, the program can use the ALPS **Parameters** file format, the **Alea** measurement and error-analysis library, and the **Parapack** scheduler, which adds parameter-driven parallelization, checkpoint/restart and automatic result aggregation.
+Many research groups have a working simulation code in C, C++, or Fortran and would rather integrate it with ALPS than rewrite it. These tutorials show how, one step at a time.
 
 ## [Integration-00: Introduction and Overview](alpsize00)
 

@@ -38,7 +38,7 @@ $$
 ## はじめる前に
 
 {{< callout type="info" >}}
-本チュートリアルには ALPS C++ SDK が必要です。SDK は [ALPS をソースからビルド](https://alps.comp-phys.org/start/source/)すると得られます。pip パッケージには含まれていません。コマンドラインで C/C++ コードをコンパイルできることを前提としています。
+本チュートリアルには ALPS C++ SDK が必要です。SDK は [ALPS をソースからビルド](../../../start/source/)すると得られます。pip パッケージには含まれていません。コマンドラインで C/C++ コードをコンパイルできることを前提としています。
 {{< /callout >}}
 
 各ステップのソースファイルは [ALPS リポジトリ](https://github.com/ALPSim/ALPS)の `tutorials/alpsize-00-make` から `tutorials/alpsize-09-scheduler` までのディレクトリにあります。各ディレクトリは単独でビルドできます。ステップのコマンドを実行する前に、そのディレクトリに `cd` してください。ほとんどのディレクトリには期待される出力を収めた `.op` ファイルが付属しているので、比較できます。
@@ -90,7 +90,13 @@ hello, world
 
 ```bash
 $ ./wolff
+Magnetization = -0.002925
+Magnetization^2 = 0.625430
+Magnetization^4 = 0.408379
+Binder Ratio of Magnetization = 0.957841
 ```
+
+ステップ 3 と 4 も同じ値を出力します。ステップ 5 では別の乱数生成器に切り替えるため、値がわずかに変わります。
 
 ### ステップ 3 — 慣用的な C++ への移行
 
@@ -236,7 +242,7 @@ Binder Ratio of Magnetization: 0.958369 +/- 0.0011
 ...
 ```
 
-期待どおり、$4\times4$ の周期的な正方格子には 16 個のサイトと $16 \times 4 / 2 = 32$ 本のボンドがあります。
+期待どおり、$4\times4$ の周期的な正方格子には 16 個のサイトと $16 \times 4 / 2 = 32$ 本のボンドがあります。Binder 比はステップ 7 とわずかに異なりますが、誤差の範囲内で一致します。
 
 ### ステップ 9 — ALPS/Parapack スケジューラとの完全な統合
 
