@@ -353,6 +353,18 @@
       ]
     },
     {
+      "name": "maxent",
+      "sources": [
+        "src/apps/maxent/cli/maxent.cpp",
+        "src/apps/maxent/src/*.cpp",
+        "src/apps/maxent/src/*.hpp",
+        "python/pyalps/cpp/maxent_c.cpp"
+      ],
+      "pages": [
+        "documentation/methods/maxent.md"
+      ]
+    },
+    {
       "name": "Alea library",
       "sources": [
         "src/alps/alea/include/**",
