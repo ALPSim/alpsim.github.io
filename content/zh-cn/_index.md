@@ -26,7 +26,7 @@ ALPS（物理模拟算法与程序库）是一款面向量子和经典凝聚态�
 <div class="btn-grid">
 {{< cta-button text="快速开始" link="start/install" icon="rocket_launch" >}}
 {{< cta-button text="GitHub 源码" link="https://github.com/ALPSim/ALPS" icon="code" >}}
-{{< cta-button text="活动" link="events" icon="event" >}}
+{{< cta-button text="新闻与活动" link="events" icon="event" >}}
 {{< cta-button text="问题反馈" link="https://github.com/ALPSim/ALPS/issues" icon="bug_report" >}}
 {{< cta-button text="领导团队" link="govern" icon="account_balance" >}}
 {{< cta-button text="教程指南" link="tutorials/" icon="school" >}}

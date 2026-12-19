@@ -26,7 +26,7 @@ ALPS（Algorithms and Libraries for Physics Simulations）は、量子および�
 <div class="btn-grid">
 {{< cta-button text="はじめる" link="start/install" icon="rocket_launch" >}}
 {{< cta-button text="GitHubソース" link="https://github.com/ALPSim/ALPS" icon="code" >}}
-{{< cta-button text="イベント" link="events" icon="event" >}}
+{{< cta-button text="ニュースとイベント" link="events" icon="event" >}}
 {{< cta-button text="問題を報告" link="https://github.com/ALPSim/ALPS/issues" icon="bug_report" >}}
 {{< cta-button text="運営体制" link="govern" icon="account_balance" >}}
 {{< cta-button text="チュートリアル" link="tutorials/" icon="school" >}}

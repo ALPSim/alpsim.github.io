@@ -57,7 +57,7 @@ languages:
           pageRef: /govern
           weight: 6
         - identifier: events
-          name: Events
+          name: News & Events
           pageRef: /events
           weight: 7
         - identifier: opportunities
@@ -124,7 +124,7 @@ languages:
           pageRef: /govern
           weight: 6
         - identifier: events
-          name: 活动日程
+          name: 新闻与活动
           pageRef: /events
           weight: 7
         - identifier: opportunities
@@ -191,7 +191,7 @@ languages:
           pageRef: /govern
           weight: 6
         - identifier: events
-          name: イベント
+          name: ニュースとイベント
           pageRef: /events
           weight: 7
         - identifier: opportunities

@@ -1,5 +1,5 @@
 ---
-title: イベント
+title: ニュースとイベント
 description: "開発者会議とユーザーワークショップ"
 weight: 7
 toc: false
