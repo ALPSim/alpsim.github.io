@@ -16,26 +16,20 @@ weight: 3
 
 |       |          |
 | :---- | :------- |
-| ALPS  | `ALPS_BUILD_FORTRAN` という CMake オプションを有効にしてビルドしたもの（下記の[インストール](#インストール)を参照）。一般的な動作環境の要件については [ALPS インストールページ](https://alps.comp-phys.org/start/install/) を参照してください。 |
-| CMake | バージョン 3.22 以降。ALPS 本体とあなたの Fortran クライアントコードの両方のコンパイルに使用します。 |
+| ALPS  | [ソースから ALPS をビルド](https://alps.comp-phys.org/start/source/)して得られる C++ SDK。Fortran サポートを含みます（下記の[インストール](#インストール)を参照）。pip パッケージには含まれていません。 |
+| CMake | ALPS 本体とあなたの Fortran クライアントコードの両方のコンパイルに使用します。 |
 | Fortran コンパイラ（GNU/Intel/Fujitsu） | ALPS のビルドに使用したものと同じコンパイラが必要です。Fortran の名前修飾（name mangling）やランタイムライブラリはコンパイラ間で互換性がないためです。インストール手順は各コンパイラのマニュアルを参照してください。 |
 
 ## インストール
 
-ALPS Fortran のサポートは ALPS のメインソースツリーに直接組み込まれており（`src/alps/fortran/` として）、別途ダウンロードやパッチ適用を行う必要はありません。デフォルトでは無効になっているだけなので、ALPS 自体をビルドする際に CMake オプションで有効にします。
+ALPS Fortran のサポートは ALPS のメインソースツリーに直接組み込まれており（`src/alps/fortran/` として）、別途ダウンロード、パッチ適用、ビルドオプションの指定は必要ありません。ALPS をビルドすると、常に以下のファイルがインストールされます（`${ALPS_ROOT}` は ALPS のインストールプレフィックス、例：`/opt/alps`）。
 
-```bash
-$ cmake -DALPS_BUILD_FORTRAN=ON ...
-```
-
-（[ソースから ALPS をビルドする](https://alps.comp-phys.org/start/source/)際にすでに指定している他のオプションと一緒に追加してください）。このオプションを有効にして ALPS をビルドすると、以下のファイルが追加で生成されます（`${ALPS_ROOT}` は ALPS のインストールプレフィックス、例：`/opt/alps`）。
-
-- `${ALPS_ROOT}/lib/libalps_fortran.a`
+- ライブラリディレクトリ（`${ALPS_ROOT}/lib` または `${ALPS_ROOT}/lib64`）内の `libalps_fortran.a`
 - `${ALPS_ROOT}/include/alps/fortran/alps_fortran.h`
 - `${ALPS_ROOT}/include/alps/fortran/fortran_wrapper.h`
 - `${ALPS_ROOT}/include/alps/fortran/fwrapper_impl.h`
 
-また、`ALPS_FORTRAN_LIBRARIES` という CMake 変数も追加で定義され、通常の `ALPS_LIBRARIES` と合わせて、あなた自身のプロジェクトの `CMakeLists.txt` からリンクします（下記の[コンパイル](#コンパイル)を参照）。
+あなた自身のプロジェクトの `CMakeLists.txt` では、`find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)` で要求し、`ALPS::fortran` ターゲットにリンクします（[Integration-03](../alpsize03#cmakeliststxt-の編集) を参照）。
 
 ## サンプルソースコード
 
@@ -66,11 +60,11 @@ hello アプリケーションは以下のファイルで構成されていま�
 
 2. **CMake の実行**
 
-   ソースディレクトリを指定します（`${SAMPLES}` は ALPS の `tutorials/` ディレクトリをチェックアウトまたは展開した場所です）。
+   `ALPS_DIR` に ALPS インストール先の `share/alps` ディレクトリを設定し、ソースディレクトリを指定します（`${SAMPLES}` は ALPS の `tutorials/` ディレクトリをチェックアウトまたは展開した場所です）。
 
    ```bash
-   $ cmake -DALPS_ROOT_DIR=${ALPS_ROOT} \
-   >       ${SAMPLES}/alpsize-10-fortran-scheduler
+   $ export ALPS_DIR=${ALPS_ROOT}/share/alps
+   $ cmake ${SAMPLES}/alpsize-10-fortran-scheduler
    ```
 
 3. **ビルド**

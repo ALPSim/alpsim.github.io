@@ -279,24 +279,19 @@ integer :: caller(2)
 ユーザープログラムは ALPS 自体と同様に CMake でビルドします——ALPS の CMake 統合の仕組みについての一般的な説明は [Integration-01](../alpsize01) を参照してください。以下は、[Integration-00](../alpsize00) と [Integration-02](../alpsize02) を通して使われてきたのと同じパターンに `Fortran` サポートを加えた `CMakeLists.txt` のサンプルです。`myproject`、`main.C`、`myprogram_impl.f90` を、あなたのプロジェクトの実際の名前に置き換えてください。
 
 ```cmake
-cmake_minimum_required(VERSION 3.22 FATAL_ERROR)
-project(myproject NONE)
+cmake_minimum_required(VERSION 3.27...4.3)
+project(myproject LANGUAGES C CXX Fortran)
 
-# find ALPS Library
-find_package(ALPS REQUIRED PATHS ${ALPS_ROOT_DIR} $ENV{ALPS_HOME} NO_SYSTEM_ENVIRONMENT_PATH)
-message(STATUS "Found ALPS: ${ALPS_ROOT_DIR} (revision: ${ALPS_VERSION})")
-include(${ALPS_USE_FILE})
-
-# enable C, C++, and Fortran compilers
-enable_language(C CXX Fortran)
+find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)
+find_package(OpenMP REQUIRED COMPONENTS Fortran)
 
 # rule for generating the program
 add_executable(myprogram main.C myprogram_impl.f90)
-target_link_libraries(myprogram ${ALPS_LIBRARIES} ${ALPS_FORTRAN_LIBRARIES})
+target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 ```
 
 {{< callout type="warning" >}}
-`enable_language(... Fortran)` と `PATHS ${ALPS_ROOT_DIR} $ENV{ALPS_HOME}` を忘れないでください——これらがないと、CMake は Fortran コンパイラをまったく有効化しないか、（`NO_SYSTEM_ENVIRONMENT_PATH` に対応する `PATHS` 引数がないと）ALPS を見つけられない可能性があります。ここの各行がなぜ重要なのかについては、[Integration-01](../alpsize01#cmake-の実行) を参照してください。
+`LANGUAGES` の `Fortran` と `find_package(ALPS ...)` の `COMPONENTS fortran` を忘れないでください——これらがないと、CMake は Fortran コンパイラをまったく有効化しないか、`ALPS::fortran` ターゲットを提供しません。ここの各行がなぜ重要なのかについては、[Integration-01](../alpsize01#cmakeliststxt-の構造) を参照してください。
 {{< /callout >}}
 
 ## 既存の Fortran プログラムを移植する
@@ -702,21 +697,15 @@ ALPS を使うと、出力と後処理は自動的に行われます。移植後
 上記の[CMakeLists.txt の編集](#cmakeliststxt-の編集)で示したのと同じパターンに従って、`CMakeLists.txt` をあなた自身のソースファイル名に合わせて更新してください——以下は、実際にこのチュートリアルをビルドするために使われている `CMakeLists.txt` そのものです。
 
 ```cmake
-cmake_minimum_required(VERSION 3.22)
-project(alpsize NONE)
+cmake_minimum_required(VERSION 3.27...4.3)
+project(alpsize LANGUAGES C CXX Fortran)
 
-# find ALPS Library
-find_package(ALPS REQUIRED PATHS ${ALPS_ROOT_DIR} $ENV{ALPS_HOME} NO_SYSTEM_ENVIRONMENT_PATH)
-message(STATUS "Found ALPS: ${ALPS_ROOT_DIR} (revision: ${ALPS_VERSION})")
-include(${ALPS_USE_FILE})
-
-# enable C, C++, and Fortran compilers
-enable_language(C CXX Fortran)
-set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} ${OpenMP_C_FLAGS}")
+find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)
+find_package(OpenMP REQUIRED COMPONENTS Fortran)
 
 # rule for generating ising program
 add_executable(ising ising.C ising_impl.f90)
-target_link_libraries(ising ${ALPS_LIBRARIES} ${ALPS_FORTRAN_LIBRARIES})
+target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 ```
 
 ## 移植したプログラムを実行する
@@ -724,7 +713,8 @@ target_link_libraries(ising ${ALPS_LIBRARIES} ${ALPS_FORTRAN_LIBRARIES})
 [Integration-02](../alpsize02) の `hello` サンプルと同じ方法でビルドします。
 
 ```bash
-$ cmake -DALPS_ROOT_DIR=${ALPS_ROOT} .
+$ export ALPS_DIR=${ALPS_ROOT}/share/alps
+$ cmake .
 $ make
 ```
 

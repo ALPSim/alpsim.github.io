@@ -16,26 +16,20 @@ The following are required:
 
 |       |          |
 | :---- | :------- |
-| ALPS  | Built with the `ALPS_BUILD_FORTRAN` CMake option enabled (see [Installation](#installation) below). See the [ALPS installation page](https://alps.comp-phys.org/start/install/) for general operating environment requirements. |
-| CMake | Version 3.22 or later. Used to compile both ALPS itself and your Fortran client code. |
+| ALPS  | The C++ SDK from [building ALPS from source](https://alps.comp-phys.org/start/source/), which includes Fortran support (see [Installation](#installation) below). The pip package does not include it. |
+| CMake | Used to compile both ALPS itself and your Fortran client code. |
 | Fortran compiler (GNU/Intel/Fujitsu) | Must be the same compiler used to build ALPS, since Fortran name-mangling and runtime libraries are not compatible across compilers. Refer to each compiler's manual for installation instructions. |
 
 ## Installation
 
-ALPS Fortran support is built directly into the main ALPS source tree (as `src/alps/fortran/`); there is no separate download or patch step. It is simply disabled by default and must be turned on with a CMake option when you build ALPS itself:
+ALPS Fortran support is built directly into the main ALPS source tree (as `src/alps/fortran/`); there is no separate download, patch step or build option. Every ALPS build installs the following files (where `${ALPS_ROOT}` is your ALPS installation prefix, e.g. `/opt/alps`):
 
-```bash
-$ cmake -DALPS_BUILD_FORTRAN=ON ...
-```
-
-(add this alongside whatever other options you already pass when [building ALPS from source](https://alps.comp-phys.org/start/source/)). Building ALPS with this option enabled produces the following additional files (where `${ALPS_ROOT}` is your ALPS installation prefix, e.g. `/opt/alps`):
-
-- `${ALPS_ROOT}/lib/libalps_fortran.a`
+- `libalps_fortran.a` in the library directory, `${ALPS_ROOT}/lib` or `${ALPS_ROOT}/lib64`
 - `${ALPS_ROOT}/include/alps/fortran/alps_fortran.h`
 - `${ALPS_ROOT}/include/alps/fortran/fortran_wrapper.h`
 - `${ALPS_ROOT}/include/alps/fortran/fwrapper_impl.h`
 
-and defines an additional `ALPS_FORTRAN_LIBRARIES` CMake variable that your own project's `CMakeLists.txt` links against, alongside the usual `ALPS_LIBRARIES` (see [Compiling](#compiling) below).
+Your own project's `CMakeLists.txt` requests it with `find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)` and links against the `ALPS::fortran` target (see [Integration-03](../alpsize03#editing-the-cmakeliststxt)).
 
 ## Sample Source Code
 
@@ -66,11 +60,11 @@ The hello application consists of the following files:
 
 2. **Run CMake**
 
-   Specify the source directory (`${SAMPLES}` is wherever you checked out or extracted the ALPS `tutorials/` directory):
+   Set `ALPS_DIR` to the `share/alps` directory of your ALPS installation and specify the source directory (`${SAMPLES}` is wherever you checked out or extracted the ALPS `tutorials/` directory):
 
    ```bash
-   $ cmake -DALPS_ROOT_DIR=${ALPS_ROOT} \
-   >       ${SAMPLES}/alpsize-10-fortran-scheduler
+   $ export ALPS_DIR=${ALPS_ROOT}/share/alps
+   $ cmake ${SAMPLES}/alpsize-10-fortran-scheduler
    ```
 
 3. **Build**

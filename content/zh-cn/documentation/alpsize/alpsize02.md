@@ -16,26 +16,20 @@ weight: 3
 
 |       |          |
 | :---- | :------- |
-| ALPS  | 构建时需启用 `ALPS_BUILD_FORTRAN` 这一 CMake 选项（见下文[安装](#安装)）。一般的运行环境要求请参见 [ALPS 安装页面](https://alps.comp-phys.org/start/install/)。 |
-| CMake | 3.22 或更高版本，用于编译 ALPS 本身以及您的 Fortran 客户端代码。 |
+| ALPS  | 通过[从源码构建 ALPS](https://alps.comp-phys.org/start/source/)得到的 C++ SDK，其中包含 Fortran 支持（见下文[安装](#安装)）。pip 包不包含它。 |
+| CMake | 用于编译 ALPS 本身以及您的 Fortran 客户端代码。 |
 | Fortran 编译器（GNU/Intel/Fujitsu） | 需要与构建 ALPS 时使用的相同编译器，因为不同编译器之间 Fortran 的名称修饰（name mangling）和运行时库并不兼容。各编译器的安装方法请参阅其对应手册。 |
 
 ## 安装
 
-ALPS Fortran 的支持已经直接内置在 ALPS 主源码树中（位于 `src/alps/fortran/`），无需单独下载或打补丁。它只是默认被禁用，需要在构建 ALPS 本身时通过一个 CMake 选项手动开启：
+ALPS Fortran 的支持已经直接内置在 ALPS 主源码树中（位于 `src/alps/fortran/`），无需单独下载、打补丁或设置构建选项。每次构建 ALPS 都会安装以下文件（`${ALPS_ROOT}` 为您的 ALPS 安装前缀，例如 `/opt/alps`）：
 
-```bash
-$ cmake -DALPS_BUILD_FORTRAN=ON ...
-```
-
-（将其与您[从源码构建 ALPS](https://alps.comp-phys.org/start/source/) 时已经使用的其他选项一起添加即可）。启用该选项构建 ALPS 后，会额外生成以下文件（`${ALPS_ROOT}` 为您的 ALPS 安装前缀，例如 `/opt/alps`）：
-
-- `${ALPS_ROOT}/lib/libalps_fortran.a`
+- 库目录（`${ALPS_ROOT}/lib` 或 `${ALPS_ROOT}/lib64`）中的 `libalps_fortran.a`
 - `${ALPS_ROOT}/include/alps/fortran/alps_fortran.h`
 - `${ALPS_ROOT}/include/alps/fortran/fortran_wrapper.h`
 - `${ALPS_ROOT}/include/alps/fortran/fwrapper_impl.h`
 
-并定义了一个额外的 CMake 变量 `ALPS_FORTRAN_LIBRARIES`，供您自己项目的 `CMakeLists.txt` 与通常的 `ALPS_LIBRARIES` 一起链接（见下文[编译](#编译)）。
+您自己项目的 `CMakeLists.txt` 通过 `find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)` 请求它，并链接到 `ALPS::fortran` 目标（见 [Integration-03](../alpsize03#编辑-cmakeliststxt)）。
 
 ## 示例源代码
 
@@ -66,11 +60,11 @@ hello 应用程序由以下文件组成：
 
 2. **运行 CMake**
 
-   指定源代码目录（`${SAMPLES}` 是您检出或解压 ALPS `tutorials/` 目录的位置）：
+   设置 `ALPS_DIR` 为 ALPS 安装目录下的 `share/alps` 目录，并指定源代码目录（`${SAMPLES}` 是您检出或解压 ALPS `tutorials/` 目录的位置）：
 
    ```bash
-   $ cmake -DALPS_ROOT_DIR=${ALPS_ROOT} \
-   >       ${SAMPLES}/alpsize-10-fortran-scheduler
+   $ export ALPS_DIR=${ALPS_ROOT}/share/alps
+   $ cmake ${SAMPLES}/alpsize-10-fortran-scheduler
    ```
 
 3. **构建**

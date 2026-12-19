@@ -279,24 +279,19 @@ integer :: caller(2)
 用户程序与 ALPS 本身一样使用 CMake 构建——关于 ALPS 的 CMake 集成机制的一般说明，请参见 [Integration-01](../alpsize01)。下面是一个 `CMakeLists.txt` 示例，遵循 [Integration-00](../alpsize00) 和 [Integration-02](../alpsize02) 中使用的同一模式，并扩展了 `Fortran` 支持。请将 `myproject`、`main.C`、`myprogram_impl.f90` 替换为您项目的实际名称：
 
 ```cmake
-cmake_minimum_required(VERSION 3.22 FATAL_ERROR)
-project(myproject NONE)
+cmake_minimum_required(VERSION 3.27...4.3)
+project(myproject LANGUAGES C CXX Fortran)
 
-# find ALPS Library
-find_package(ALPS REQUIRED PATHS ${ALPS_ROOT_DIR} $ENV{ALPS_HOME} NO_SYSTEM_ENVIRONMENT_PATH)
-message(STATUS "Found ALPS: ${ALPS_ROOT_DIR} (revision: ${ALPS_VERSION})")
-include(${ALPS_USE_FILE})
-
-# enable C, C++, and Fortran compilers
-enable_language(C CXX Fortran)
+find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)
+find_package(OpenMP REQUIRED COMPONENTS Fortran)
 
 # rule for generating the program
 add_executable(myprogram main.C myprogram_impl.f90)
-target_link_libraries(myprogram ${ALPS_LIBRARIES} ${ALPS_FORTRAN_LIBRARIES})
+target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 ```
 
 {{< callout type="warning" >}}
-不要忘记 `enable_language(... Fortran)` 和 `PATHS ${ALPS_ROOT_DIR} $ENV{ALPS_HOME}`——如果缺少它们，CMake 要么根本不会启用 Fortran 编译器，要么（如果没有 `NO_SYSTEM_ENVIRONMENT_PATH` 搭配的 `PATHS` 参数）可能找不到 ALPS。关于这里每一行为什么重要，请参见 [Integration-01](../alpsize01#cmakeliststxt-的结构剖析)。
+不要忘记 `LANGUAGES` 中的 `Fortran` 以及 `find_package(ALPS ...)` 中的 `COMPONENTS fortran`——如果缺少它们，CMake 要么根本不会启用 Fortran 编译器，要么不会提供 `ALPS::fortran` 目标。关于这里每一行为什么重要，请参见 [Integration-01](../alpsize01#cmakeliststxt-的结构剖析)。
 {{< /callout >}}
 
 ## 移植一个已有的 Fortran 程序
@@ -702,21 +697,15 @@ target_link_libraries(myprogram ${ALPS_LIBRARIES} ${ALPS_FORTRAN_LIBRARIES})
 按照上文[编辑 CMakeLists.txt](#编辑-cmakeliststxt)中展示的相同模式，更新 `CMakeLists.txt` 以匹配您自己的源文件名——下面这份实际上就是用来构建本教程的真实 `CMakeLists.txt`：
 
 ```cmake
-cmake_minimum_required(VERSION 3.22)
-project(alpsize NONE)
+cmake_minimum_required(VERSION 3.27...4.3)
+project(alpsize LANGUAGES C CXX Fortran)
 
-# find ALPS Library
-find_package(ALPS REQUIRED PATHS ${ALPS_ROOT_DIR} $ENV{ALPS_HOME} NO_SYSTEM_ENVIRONMENT_PATH)
-message(STATUS "Found ALPS: ${ALPS_ROOT_DIR} (revision: ${ALPS_VERSION})")
-include(${ALPS_USE_FILE})
-
-# enable C, C++, and Fortran compilers
-enable_language(C CXX Fortran)
-set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} ${OpenMP_C_FLAGS}")
+find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)
+find_package(OpenMP REQUIRED COMPONENTS Fortran)
 
 # rule for generating ising program
 add_executable(ising ising.C ising_impl.f90)
-target_link_libraries(ising ${ALPS_LIBRARIES} ${ALPS_FORTRAN_LIBRARIES})
+target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 ```
 
 ## 运行移植后的程序
@@ -724,7 +713,8 @@ target_link_libraries(ising ${ALPS_LIBRARIES} ${ALPS_FORTRAN_LIBRARIES})
 按照与 [Integration-02](../alpsize02) 中 `hello` 示例相同的方式构建：
 
 ```bash
-$ cmake -DALPS_ROOT_DIR=${ALPS_ROOT} .
+$ export ALPS_DIR=${ALPS_ROOT}/share/alps
+$ cmake .
 $ make
 ```
 

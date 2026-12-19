@@ -13,7 +13,7 @@ weight: 9
 
 ## [Integration-01：使用 CMake 打包](alpsize01)
 
-深入介绍整个教程系列中使用的 CMake 构建系统。讲解 ALPS 项目中 `CMakeLists.txt` 的结构——导入 `ALPSConfig.cmake` 和 `UseALPS.cmake`，声明可执行目标及其依赖，以及用 CTest 注册测试——并说明如何使用 `-DALPS_ROOT_DIR` 或 `$ALPS_HOME` 环境变量让 CMake 找到 ALPS 的安装位置。
+深入介绍整个教程系列中使用的 CMake 构建系统。讲解 ALPS 项目中 `CMakeLists.txt` 的结构——用 `find_package` 找到 ALPS，并将可执行文件链接到 `ALPS::alps` 目标——并说明如何用 `ALPS_DIR` 让 CMake 找到 ALPS 的安装位置。
 
 ## [Integration-02：Fortran 简介](alpsize02)
 

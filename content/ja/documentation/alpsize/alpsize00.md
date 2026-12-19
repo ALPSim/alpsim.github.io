@@ -37,7 +37,7 @@ $$
 ## はじめる前に
 
 {{< callout type="info" >}}
-本チュートリアルは、ALPS が既にインストール済みであり、コマンドラインで C/C++ コードをある程度コンパイルできることを前提としています。まだ ALPS をインストールしていない場合は、[インストールガイド](https://alps.comp-phys.org/start/install/)を参照してください。ステップ 1 以降では CMake 3.22 以降も必要になります。
+本チュートリアルには ALPS C++ SDK が必要です。SDK は [ALPS をソースからビルド](https://alps.comp-phys.org/start/source/)すると得られます。pip パッケージには含まれていません。また、コマンドラインで C/C++ コードをある程度コンパイルできることを前提としています。
 {{< /callout >}}
 
 各ステップのソースファイルは ALPS 本体と一緒に配布されており、`tutorials/alpsize-00-make` から `tutorials/alpsize-09-scheduler` までの名前を持つ、独立したサンプルディレクトリとして [ALPS リポジトリ](https://github.com/ALPSim/ALPS)に含まれています。各ディレクトリは単独でビルドできます。以下のコマンドを実行する前に、該当するステップのディレクトリに `cd` してください。
@@ -50,19 +50,14 @@ $$
 
 ディレクトリ：`tutorials/alpsize-00-make`
 
-CMake を導入する前に、このステップでは手書きの素の Makefile が ALPS のインストールを見つけてリンクできることを確認します。`hello.C` はまだ ALPS の関数を一切呼び出しません——コンパイラとリンカが正しく設定されていることを確認するためだけのものです。Makefile 自体は短いものです。
+CMake を導入する前に、このステップでは手書きの素の Makefile で `hello.C` をビルドします。`hello.C` はまだ ALPS を使いません——コンパイラが動作することを確認するためだけのものです。Makefile 自体は短いものです。
 
 ```make
-include $(ALPS_HOME)/share/alps/include.mk
-
 hello: hello.C
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o hello hello.C $(LIBS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $< $(LDLIBS)
 ```
 
-`$(ALPS_HOME)/share/alps/include.mk` を読み込むことで、ALPS に対してビルドするために必要なコンパイラ（`$(CXX)`）、プリプロセッサ・コンパイラフラグ（`$(CPPFLAGS)`、`$(CXXFLAGS)`）、リンカ設定（`$(LDFLAGS)`、`$(LIBS)`）が一括で設定されるため、自分で調べる必要がありません。
-
 ```bash
-$ export ALPS_HOME=/path/to/alps
 $ make
 $ ./hello
 hello, world
@@ -72,10 +67,13 @@ hello, world
 
 ディレクトリ：`tutorials/alpsize-01-cmake`
 
-ここから先はすべて、手書きの Makefile ではなく CMake でビルドします。このステップではステップ 0 と同じ `hello.C` をビルドしますが、ALPS を自動的に検出しテストを登録する `CMakeLists.txt` を経由します。このファイルの詳しい仕組みについては、[Integration-01：CMake によるパッケージング](../alpsize01)を参照してください。
+ここから先はすべて、手書きの Makefile ではなく CMake でビルドします。このステップではステップ 0 と同じ `hello.C` をビルドしますが、ALPS を検出してリンクする `CMakeLists.txt` を経由します。このファイルの詳しい仕組みについては、[Integration-01：CMake によるパッケージング](../alpsize01)を参照してください。
+
+CMake が ALPS を見つけられるよう、`ALPS_DIR` に ALPS インストール先の `share/alps` ディレクトリを設定してからビルドします。
 
 ```bash
-$ cmake -DALPS_ROOT_DIR=/path/to/alps .
+$ export ALPS_DIR=/path/to/alps/share/alps
+$ cmake .
 $ make
 $ ./hello
 hello, world
@@ -129,11 +127,10 @@ $ ./wolff
 
 ディレクトリ：`tutorials/alpsize-05-boost`
 
-これまでの間に合わせの実装のうち 3 か所が、Boost が提供する対応部品に置き換えられます。
+これまでの間に合わせの実装のうち 2 か所が、Boost が提供する対応部品に置き換えられます。
 
 - `<boost/array.hpp>`：固定長配列。手書きの 4 要素近傍構造体を置き換える
 - `<boost/random.hpp>`：本格的な乱数生成器（メルセンヌ・ツイスタ）。C 標準ライブラリの `rand()` を置き換え、一様分布・正規分布・ポアソン分布・指数分布などの分布も利用可能にする
-- `<boost/timer.hpp>`：実行時間計測用タイマー。`clock()` の手動呼び出しを置き換える
 
 ```bash
 $ cmake .
@@ -246,7 +243,7 @@ number of sites = 16
 number of bonds = 32
 ...
 $ ./wolff <wolff.ip
-Binder Ratio of Magnetization: 0.959454 +/- 0.000919
+Binder Ratio of Magnetization: 0.958369 +/- 0.0011
 ...
 ```
 

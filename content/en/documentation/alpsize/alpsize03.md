@@ -278,24 +278,19 @@ Reads data from the restart file. Called inside `alps_load`. Data must be restor
 User programs are built with CMake, just like ALPS itself — see [Integration-01](../alpsize01) for a general explanation of how ALPS's CMake integration works. Below is a sample `CMakeLists.txt`, following the same pattern used throughout [Integration-00](../alpsize00) and [Integration-02](../alpsize02), extended with `Fortran` support. Replace `myproject`, `main.C`, and `myprogram_impl.f90` with the actual names for your project:
 
 ```cmake
-cmake_minimum_required(VERSION 3.22 FATAL_ERROR)
-project(myproject NONE)
+cmake_minimum_required(VERSION 3.27...4.3)
+project(myproject LANGUAGES C CXX Fortran)
 
-# find ALPS Library
-find_package(ALPS REQUIRED PATHS ${ALPS_ROOT_DIR} $ENV{ALPS_HOME} NO_SYSTEM_ENVIRONMENT_PATH)
-message(STATUS "Found ALPS: ${ALPS_ROOT_DIR} (revision: ${ALPS_VERSION})")
-include(${ALPS_USE_FILE})
-
-# enable C, C++, and Fortran compilers
-enable_language(C CXX Fortran)
+find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)
+find_package(OpenMP REQUIRED COMPONENTS Fortran)
 
 # rule for generating the program
 add_executable(myprogram main.C myprogram_impl.f90)
-target_link_libraries(myprogram ${ALPS_LIBRARIES} ${ALPS_FORTRAN_LIBRARIES})
+target_link_libraries(myprogram PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 ```
 
 {{< callout type="warning" >}}
-Don't forget `enable_language(... Fortran)` and `PATHS ${ALPS_ROOT_DIR} $ENV{ALPS_HOME}` — without them, CMake will not enable a Fortran compiler at all, or (without `NO_SYSTEM_ENVIRONMENT_PATH`'s companion `PATHS` argument) may fail to locate ALPS. See [Integration-01](../alpsize01#anatomy-of-a-cmakeliststxt) for why each line here matters.
+Don't forget `Fortran` in `LANGUAGES` and `COMPONENTS fortran` in `find_package(ALPS ...)` — without them, CMake will not enable a Fortran compiler at all, or will not provide the `ALPS::fortran` target. See [Integration-01](../alpsize01#anatomy-of-a-cmakeliststxt) for why each line here matters.
 {{< /callout >}}
 
 ## Porting an Existing Fortran Program
@@ -701,21 +696,15 @@ The `ising.C` file provides the program entry point, exactly as described in [En
 Update `CMakeLists.txt` to match your own source file names, following the same pattern shown in [Editing the CMakeLists.txt](#editing-the-cmakeliststxt) above — this is, in fact, exactly the real `CMakeLists.txt` used to build this tutorial:
 
 ```cmake
-cmake_minimum_required(VERSION 3.22)
-project(alpsize NONE)
+cmake_minimum_required(VERSION 3.27...4.3)
+project(alpsize LANGUAGES C CXX Fortran)
 
-# find ALPS Library
-find_package(ALPS REQUIRED PATHS ${ALPS_ROOT_DIR} $ENV{ALPS_HOME} NO_SYSTEM_ENVIRONMENT_PATH)
-message(STATUS "Found ALPS: ${ALPS_ROOT_DIR} (revision: ${ALPS_VERSION})")
-include(${ALPS_USE_FILE})
-
-# enable C, C++, and Fortran compilers
-enable_language(C CXX Fortran)
-set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} ${OpenMP_C_FLAGS}")
+find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)
+find_package(OpenMP REQUIRED COMPONENTS Fortran)
 
 # rule for generating ising program
 add_executable(ising ising.C ising_impl.f90)
-target_link_libraries(ising ${ALPS_LIBRARIES} ${ALPS_FORTRAN_LIBRARIES})
+target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 ```
 
 ## Running the Ported Program
@@ -723,7 +712,8 @@ target_link_libraries(ising ${ALPS_LIBRARIES} ${ALPS_FORTRAN_LIBRARIES})
 Build it the same way as the `hello` sample in [Integration-02](../alpsize02):
 
 ```bash
-$ cmake -DALPS_ROOT_DIR=${ALPS_ROOT} .
+$ export ALPS_DIR=${ALPS_ROOT}/share/alps
+$ cmake .
 $ make
 ```
 

@@ -37,7 +37,7 @@ Because the physics never changes across the tutorial, every difference you see 
 ## Before You Start
 
 {{< callout type="info" >}}
-This tutorial assumes ALPS is already installed and that you are reasonably comfortable compiling C/C++ code from the command line. If you have not installed ALPS yet, see the [installation guide](https://alps.comp-phys.org/start/install/). From Step 1 onward you will also need CMake 3.22 or later.
+This tutorial needs the ALPS C++ SDK, which you get by [building ALPS from source](https://alps.comp-phys.org/start/source/); the pip package does not include it. It also assumes that you are reasonably comfortable compiling C/C++ code from the command line.
 {{< /callout >}}
 
 The source files for every step are distributed with ALPS itself, as a set of self-contained example directories named `tutorials/alpsize-00-make` through `tutorials/alpsize-09-scheduler` in the [ALPS repository](https://github.com/ALPSim/ALPS). Each directory builds independently — `cd` into a step's directory before running the commands shown below.
@@ -50,19 +50,14 @@ Work through the steps below in order. Each one starts from the previous step's 
 
 Directory: `tutorials/alpsize-00-make`
 
-Before introducing CMake, this step checks that a plain, hand-written Makefile can find and link against your ALPS installation. `hello.C` does not call any ALPS function yet — its only job is to confirm that the compiler and linker are configured correctly. The Makefile itself is short:
+Before introducing CMake, this step builds `hello.C` with a plain, hand-written Makefile. `hello.C` does not use ALPS yet — its only job is to confirm that your compiler works. The Makefile itself is short:
 
 ```make
-include $(ALPS_HOME)/share/alps/include.mk
-
 hello: hello.C
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o hello hello.C $(LIBS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $< $(LDLIBS)
 ```
 
-Including `$(ALPS_HOME)/share/alps/include.mk` pulls in the compiler (`$(CXX)`), preprocessor and compiler flags (`$(CPPFLAGS)`, `$(CXXFLAGS)`), and linker settings (`$(LDFLAGS)`, `$(LIBS)`) needed to build against ALPS, so you do not have to work them out by hand.
-
 ```bash
-$ export ALPS_HOME=/path/to/alps
 $ make
 $ ./hello
 hello, world
@@ -72,10 +67,13 @@ hello, world
 
 Directory: `tutorials/alpsize-01-cmake`
 
-From here on, every step is built with CMake instead of a hand-written Makefile. This step builds the same `hello.C` as Step 0, but through a `CMakeLists.txt` that locates ALPS automatically and registers a test. See [Integration-01: Packaging with CMake](../alpsize01) for a full explanation of how this file works.
+From here on, every step is built with CMake instead of a hand-written Makefile. This step builds the same `hello.C` as Step 0, but through a `CMakeLists.txt` that locates ALPS and links against it. See [Integration-01: Packaging with CMake](../alpsize01) for a full explanation of how this file works.
+
+Set `ALPS_DIR` to the `share/alps` directory of your ALPS installation so that CMake finds it, then build:
 
 ```bash
-$ cmake -DALPS_ROOT_DIR=/path/to/alps .
+$ export ALPS_DIR=/path/to/alps/share/alps
+$ cmake .
 $ make
 $ ./hello
 hello, world
@@ -129,11 +127,10 @@ $ ./wolff
 
 Directory: `tutorials/alpsize-05-boost`
 
-Three components from Boost replace their ad hoc equivalents from the earlier steps:
+Two components from Boost replace their ad hoc equivalents from the earlier steps:
 
 - `<boost/array.hpp>`: a fixed-length array type, replacing the hand-written 4-element neighbor struct
 - `<boost/random.hpp>`: a proper random-number generator (Mersenne Twister) replacing the C library's `rand()`, together with distributions (uniform, normal, Poisson, exponential, …)
-- `<boost/timer.hpp>`: a timer for measuring execution time, replacing manual calls to `clock()`
 
 ```bash
 $ cmake .
@@ -246,7 +243,7 @@ number of sites = 16
 number of bonds = 32
 ...
 $ ./wolff <wolff.ip
-Binder Ratio of Magnetization: 0.959454 +/- 0.000919
+Binder Ratio of Magnetization: 0.958369 +/- 0.0011
 ...
 ```
 

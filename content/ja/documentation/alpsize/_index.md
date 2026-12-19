@@ -13,7 +13,7 @@ ALPS スケジューラとその利点を紹介し、続いて、Wolff クラス
 
 ## [Integration-01: CMake によるパッケージ化](alpsize01)
 
-チュートリアルシリーズ全体で使われる CMake ビルドシステムを詳しく見ていきます。ALPS プロジェクトの `CMakeLists.txt` の構成――`ALPSConfig.cmake` と `UseALPS.cmake` の取り込み、実行ファイルのターゲットとその依存関係の宣言、CTest へのテストの登録――を説明し、`-DALPS_ROOT_DIR` または環境変数 `$ALPS_HOME` を使って CMake に ALPS のインストール先を指定する方法を示します。
+チュートリアルシリーズ全体で使われる CMake ビルドシステムを詳しく見ていきます。ALPS プロジェクトの `CMakeLists.txt` の構成――`find_package` による ALPS の検出と、実行ファイルの `ALPS::alps` ターゲットへのリンク――を説明し、`ALPS_DIR` を使って CMake に ALPS のインストール先を指定する方法を示します。
 
 ## [Integration-02: Fortran 入門](alpsize02)
 

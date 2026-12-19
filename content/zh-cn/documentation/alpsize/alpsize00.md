@@ -37,7 +37,7 @@ $$
 ## 准备工作
 
 {{< callout type="info" >}}
-本教程假设您已经安装好 ALPS，并且能够较为熟练地在命令行中编译 C/C++ 代码。如果尚未安装 ALPS，请参阅[安装指南](https://alps.comp-phys.org/start/install/)。从第 1 步开始，您还需要 CMake 3.22 或更高版本。
+本教程需要 ALPS C++ SDK，可通过[从源码构建 ALPS](https://alps.comp-phys.org/start/source/)获得；pip 包不包含它。本教程还假设您能够较为熟练地在命令行中编译 C/C++ 代码。
 {{< /callout >}}
 
 每一步所需的源文件都随 ALPS 一起发布，是一组独立的示例目录，名称从 `tutorials/alpsize-00-make` 到 `tutorials/alpsize-09-scheduler`，位于 [ALPS 代码仓库](https://github.com/ALPSim/ALPS)中。每个目录都可以独立编译——在运行下面的命令之前，请先 `cd` 进入相应步骤的目录。
@@ -50,19 +50,14 @@ $$
 
 目录：`tutorials/alpsize-00-make`
 
-在引入 CMake 之前，这一步先确认一个手写的普通 Makefile 能够找到并链接到您的 ALPS 安装。`hello.C` 尚未调用任何 ALPS 函数——它唯一的作用是确认编译器和链接器已正确配置。Makefile 本身很简短：
+在引入 CMake 之前，这一步先用一个手写的普通 Makefile 构建 `hello.C`。`hello.C` 尚未使用 ALPS——它唯一的作用是确认您的编译器可以正常工作。Makefile 本身很简短：
 
 ```make
-include $(ALPS_HOME)/share/alps/include.mk
-
 hello: hello.C
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o hello hello.C $(LIBS)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $< $(LDLIBS)
 ```
 
-引入 `$(ALPS_HOME)/share/alps/include.mk` 会带入编译与 ALPS 所需的编译器（`$(CXX)`）、预处理与编译选项（`$(CPPFLAGS)`、`$(CXXFLAGS)`）以及链接选项（`$(LDFLAGS)`、`$(LIBS)`），因此您无需自己摸索这些设置。
-
 ```bash
-$ export ALPS_HOME=/path/to/alps
 $ make
 $ ./hello
 hello, world
@@ -72,10 +67,13 @@ hello, world
 
 目录：`tutorials/alpsize-01-cmake`
 
-从这一步开始，后续所有步骤都改用 CMake 而非手写 Makefile 进行构建。这一步构建的是与第 0 步相同的 `hello.C`，但通过一个能自动定位 ALPS 并注册测试的 `CMakeLists.txt` 完成。关于这个文件的详细说明，请参阅 [Integration-01：使用 CMake 打包](../alpsize01)。
+从这一步开始，后续所有步骤都改用 CMake 而非手写 Makefile 进行构建。这一步构建的是与第 0 步相同的 `hello.C`，但通过一个定位 ALPS 并链接到它的 `CMakeLists.txt` 完成。关于这个文件的详细说明，请参阅 [Integration-01：使用 CMake 打包](../alpsize01)。
+
+将 `ALPS_DIR` 设为 ALPS 安装目录下的 `share/alps` 目录，以便 CMake 找到它，然后构建：
 
 ```bash
-$ cmake -DALPS_ROOT_DIR=/path/to/alps .
+$ export ALPS_DIR=/path/to/alps/share/alps
+$ cmake .
 $ make
 $ ./hello
 hello, world
@@ -129,11 +127,10 @@ $ ./wolff
 
 目录：`tutorials/alpsize-05-boost`
 
-前面步骤中的三处临时实现被 Boost 提供的对应组件取代：
+前面步骤中的两处临时实现被 Boost 提供的对应组件取代：
 
 - `<boost/array.hpp>`：固定长度数组，替代手写的 4 元素近邻结构体
 - `<boost/random.hpp>`：正规的随机数生成器（Mersenne Twister），替代 C 标准库中的 `rand()`，并提供多种分布（均匀分布、正态分布、泊松分布、指数分布等）
-- `<boost/timer.hpp>`：用于测量执行时间的计时器，替代手动调用 `clock()`
 
 ```bash
 $ cmake .
@@ -246,7 +243,7 @@ number of sites = 16
 number of bonds = 32
 ...
 $ ./wolff <wolff.ip
-Binder Ratio of Magnetization: 0.959454 +/- 0.000919
+Binder Ratio of Magnetization: 0.958369 +/- 0.0011
 ...
 ```
 

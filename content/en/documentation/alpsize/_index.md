@@ -13,7 +13,7 @@ Introduces the ALPS scheduler and its benefits, then walks through a ten-step tu
 
 ## [Integration-01: Packaging with CMake](alpsize01)
 
-A closer look at the CMake build system used throughout the tutorial series. Explains the anatomy of a `CMakeLists.txt` for an ALPS project — importing `ALPSConfig.cmake` and `UseALPS.cmake`, declaring executable targets and their dependencies, and registering tests with CTest — and shows how to point CMake at an ALPS installation using `-DALPS_ROOT_DIR` or the `$ALPS_HOME` environment variable.
+A closer look at the CMake build system used throughout the tutorial series. Explains the anatomy of a `CMakeLists.txt` for an ALPS project — finding ALPS with `find_package` and linking executables to the `ALPS::alps` target — and shows how to point CMake at an ALPS installation with `ALPS_DIR`.
 
 ## [Integration-02: Fortran Introduction](alpsize02)
 
