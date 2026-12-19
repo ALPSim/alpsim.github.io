@@ -290,16 +290,32 @@
       ]
     },
     {
+      "name": "loop",
+      "sources": [
+        "src/apps/qmc/looper/*.C",
+        "src/apps/qmc/looper/*.h",
+        "src/apps/qmc/looper/looper/*.h",
+        "src/alps/input/looper.cpp",
+        "src/alps/input/include/alps/input/looper.hpp",
+        "src/alps/input/parapack.cpp"
+      ],
+      "pages": [
+        "documentation/methods/qmc/loop.md"
+      ]
+    },
+    {
       "name": "dirloop_sse",
       "sources": [
         "src/apps/qmc/sse/SSE*.cpp",
         "src/apps/qmc/sse/evaluate.C",
         "src/apps/qmc/sse2/SSE*.cpp",
-        "src/apps/qmc/sse4/*.h"
+        "src/apps/qmc/sse4/*.h",
+        "src/apps/qmc/sse4/*.cc",
+        "src/apps/qmc/sse4/*.cpp",
+        "src/apps/qmc/qmc.h"
       ],
       "pages": [
         "documentation/methods/qmc/sse.md",
-        "documentation/methods/qmc/sse_old.md",
         "documentation/methods/qmc/bhol.md",
         "tutorials/mcs/qmc/_index.md"
       ]

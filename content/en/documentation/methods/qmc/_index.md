@@ -8,6 +8,12 @@ weight: 3
 <br>
 {{< hextra/feature-grid maxcolumns="2" >}}
   {{< hextra/feature-card
+    title="Loop"
+    subtitle="Loop (Multi-Cluster) Algorithm for Quantum Spin Models"
+    link="loop"
+    icon=""
+  >}}
+  {{< hextra/feature-card
     title="SSE"
     subtitle="Directed Loop Algorithm with SSE"
     link="sse"
