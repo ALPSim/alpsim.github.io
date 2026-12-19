@@ -4,4 +4,3 @@ public
 .idea
 go.sum
 .hugo_build.lock
-static/data/docs-index.json
