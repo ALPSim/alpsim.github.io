@@ -1,7 +1,9 @@
 ---
 title: 视频演示
 description: "ALPS 安装视频"
-weight: 4
+weight: 5
+aliases:
+  - /install/videos/
 toc: true
 cascade:
     type: docs

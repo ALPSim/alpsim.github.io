@@ -31,10 +31,10 @@ ALPS 及其所有应用均以 [MIT 许可证](https://github.com/ALPSim/ALPS/blo
 
 ### 如何安装 ALPS？
 
-详细安装说明请参阅我们的安装页面。我们支持[二进制](../install/binary/)、[Spack](../install/spack/) 和[源码](../install/source/)三种安装方式。
+运行 `pip install pyalps`。安装页面列出了支持的系统，并介绍了从源码构建和使用 Spack 安装的方法。
 
 <div class="btn-grid">
-{{< cta-button text="安装说明" link="../install/" icon="download" >}}
+{{< cta-button text="安装说明" link="../start/install/" icon="download" >}}
 </div>
 
 ### 如何为 ALPS 贡献代码？
@@ -47,3 +47,7 @@ ALPS 及其所有应用均以 [MIT 许可证](https://github.com/ALPSim/ALPS/blo
 {{< cta-button text="治理" link="../govern/" icon="account_balance" >}}
 {{< cta-button text="Issues" link="https://github.com/ALPSim/ALPS/issues" icon="bug_report" >}}
 </div>
+
+### AI 助手能帮我使用 ALPS 吗？
+
+可以，但请先让它读取 ALPS 文档。[AI 助手](../start/ai/)介绍了如何把单个页面或整个网站交给 ChatGPT、Claude 等助手。

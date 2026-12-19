@@ -9,10 +9,25 @@ hasCJKLanguage: true
 enableInlineShortcodes: true
 #copyright: "ALPS Collaboration"
 
+# llms.txt, llms-full.txt and a Markdown copy of every page (index.md), for AI
+# assistants. The llms and markdown formats are defined by the Hextra theme.
+outputFormats:
+  # index.md next to index.html, so relative links in the Markdown resolve as on the page.
+  markdown:
+    baseName: index
+    mediaType: text/markdown
+    isPlainText: true
+    ugly: false
+  llmsfull:
+    baseName: llms-full
+    mediaType: text/plain
+    isPlainText: true
+    notAlternative: true
+
 outputs:
-  home: [HTML]
-  page: [HTML]
-  section: [HTML, RSS]
+  home: [HTML, llms, llmsfull, markdown]
+  page: [HTML, markdown]
+  section: [HTML, RSS, markdown]
 
 defaultContentLanguage: en
     
@@ -25,13 +40,9 @@ languages:
     weight: 1
     menu:
       main:
-        - identifier: installation
-          name: Installation
-          pageRef: /install
-          weight: 1
         - identifier: start
           name: Getting Started
-          pageRef: /start
+          pageRef: /start/install
           weight: 2
         - identifier: tutorials
           name: Tutorials
@@ -41,16 +52,12 @@ languages:
           name: Documentation
           pageRef: /documentation
           weight: 4
-        - identifier: about
-          name: About
-          pageRef: /about
-          weight: 5
         - identifier: govern
           name: Governance
           pageRef: /govern
           weight: 6
         - identifier: events
-          name: Events
+          name: News & Events
           pageRef: /events
           weight: 7
         - identifier: opportunities
@@ -100,13 +107,9 @@ languages:
     weight: 2
     menu:
       main:
-        - identifier: installation
-          name: 安装指南
-          pageRef: /install
-          weight: 1
         - identifier: start
           name: 快速入门
-          pageRef: /start
+          pageRef: /start/install
           weight: 2
         - identifier: tutorials
           name: 教程资源
@@ -116,16 +119,12 @@ languages:
           name: 文档中心
           pageRef: /documentation
           weight: 4
-        - identifier: about
-          name: 关于我们
-          pageRef: /about
-          weight: 5
         - identifier: govern
           name: 领导团队
           pageRef: /govern
           weight: 6
         - identifier: events
-          name: 活动日程
+          name: 新闻与活动
           pageRef: /events
           weight: 7
         - identifier: opportunities
@@ -175,13 +174,9 @@ languages:
     weight: 3
     menu:
       main:
-        - identifier: installation
-          name: インストール
-          pageRef: /install
-          weight: 1
         - identifier: start
           name: はじめに
-          pageRef: /start
+          pageRef: /start/install
           weight: 2
         - identifier: tutorials
           name: チュートリアル
@@ -191,16 +186,12 @@ languages:
           name: ドキュメント
           pageRef: /documentation
           weight: 4
-        - identifier: about
-          name: 概要
-          pageRef: /about
-          weight: 5
         - identifier: govern
           name: 運営体制
           pageRef: /govern
           weight: 6
         - identifier: events
-          name: イベント
+          name: ニュースとイベント
           pageRef: /events
           weight: 7
         - identifier: opportunities
@@ -279,6 +270,14 @@ params:
     displayToggle: true
   page:
     width: normal
+    # "Copy page" menu on documentation pages (Markdown copy, open in an AI assistant).
+    contextMenu:
+      enable: true
+      links:
+        - name: Open in ChatGPT
+          url: "https://chatgpt.com/?hints=search&q=Read+{markdown_url}+and+answer+questions+about+it."
+        - name: Open in Claude
+          url: "https://claude.ai/new?q=Read+{markdown_url}+and+answer+questions+about+it."
   editURL:
     enable: true
     base: "https://github.com/ALPSim/alpsim.github.io/edit/main/content"

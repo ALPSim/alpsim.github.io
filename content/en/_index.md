@@ -1,5 +1,8 @@
 ---
 layout: alps-home
+aliases:
+  - /about/
+  - /about/sys/
 toc: true
 ---
 
@@ -11,7 +14,7 @@ toc: true
 
 ALPS (Algorithms and Libraries for Physics Simulations) is an open-source package for numerical simulations of quantum and classical condensed matter systems. It provides production-ready implementations of leading quantum algorithms for spin, bosonic, and fermionic lattice models. A Python interface and standardized file formats make it straightforward to set up simulations, run them on a laptop or HPC cluster, and analyse the results.
 
-Since its inception, ALPS has been used by hundreds of researchers across at least 52 countries, has underpinned thousands of publications, and has been applied to more than 20 research disciplines.
+Since its inception, ALPS has been used by hundreds of researchers across at least 52 countries, has underpinned thousands of publications, and has been applied to more than 20 research disciplines. ALPS is free and open source under the [MIT license](https://github.com/ALPSim/ALPS/blob/master/LICENSE.txt).
 
 </div>
 <div class="rightX" >
@@ -21,10 +24,9 @@ Since its inception, ALPS has been used by hundreds of researchers across at lea
 </div>
 
 <div class="btn-grid">
-{{< cta-button text="Get Started" link="start" icon="rocket_launch" color="#3B5B8C" >}}
+{{< cta-button text="Get Started" link="start/install" icon="rocket_launch" color="#3B5B8C" >}}
 {{< cta-button text="GitHub Source" link="https://github.com/ALPSim/ALPS" icon="code" >}}
-{{< cta-button text="Events" link="events" icon="event" >}}
-{{< cta-button text="Installation" link="install" icon="download" >}}
+{{< cta-button text="News & Events" link="events" icon="event" >}}
 {{< cta-button text="Issues" link="https://github.com/ALPSim/ALPS/issues" icon="bug_report" >}}
 {{< cta-button text="Governance" link="govern" icon="account_balance" >}}
 {{< cta-button text="Tutorials" link="tutorials/" icon="school" >}}
@@ -33,9 +35,7 @@ Since its inception, ALPS has been used by hundreds of researchers across at lea
 {{< cta-button text="FAQ" link="faqs" icon="help" >}}
 {{< cta-button text="Opportunities" link="opportunities" icon="work" >}}
 {{< cta-button text="Cite" link="documentation/pubs/" icon="format_quote" >}}
-<div class="btn-span-full" style="grid-column: 1 / -1;">
 {{< cta-button text="Contributors" link="govern/contribute" icon="group" >}}
-</div>
 </div>
 
 ### Tutorials

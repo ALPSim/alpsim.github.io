@@ -2,14 +2,16 @@
 ---
 title: Spackでインストール
 description: "ALPS Spack インストール"
-weight: 3
+weight: 4
+aliases:
+  - /install/spack/
 toc: true
 cascade:
     type: docs
 ---
 
 {{< callout type="info" >}}
-現在、`spack install alps`でインストールされるのはALPS 3.0.0です。ALPS 3.1.0のSpackレシピは準備中です。利用可能になるまでは、3.1.0は[pipで](../binary)または[ソースから](../source)インストールしてください。
+現在、`spack install alps`でインストールされるのはALPS 3.0.0です。ALPS 3.1.0のSpackレシピは準備中です。利用可能になるまでは、3.1.0は[pipで](../install/)または[ソースから](../source)インストールしてください。
 {{< /callout >}}
 
 [Spack](https://spack.io)は、ALPSとそのすべての依存関係を、ご自身のディレクトリ内でソースから

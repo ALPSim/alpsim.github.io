@@ -37,7 +37,7 @@ Because the physics never changes across the tutorial, every difference you see 
 ## Before You Start
 
 {{< callout type="info" >}}
-This tutorial assumes ALPS is already installed and that you are reasonably comfortable compiling C/C++ code from the command line. If you have not installed ALPS yet, see the [installation guide](https://alps.comp-phys.org/install/). From Step 1 onward you will also need CMake 3.22 or later.
+This tutorial assumes ALPS is already installed and that you are reasonably comfortable compiling C/C++ code from the command line. If you have not installed ALPS yet, see the [installation guide](https://alps.comp-phys.org/start/install/). From Step 1 onward you will also need CMake 3.22 or later.
 {{< /callout >}}
 
 The source files for every step are distributed with ALPS itself, as a set of self-contained example directories named `tutorials/alpsize-00-make` through `tutorials/alpsize-09-scheduler` in the [ALPS repository](https://github.com/ALPSim/ALPS). Each directory builds independently — `cd` into a step's directory before running the commands shown below.

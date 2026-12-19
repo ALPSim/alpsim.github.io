@@ -16,7 +16,7 @@ weight: 3
 
 |       |          |
 | :---- | :------- |
-| ALPS  | 构建时需启用 `ALPS_BUILD_FORTRAN` 这一 CMake 选项（见下文[安装](#安装)）。一般的运行环境要求请参见 [ALPS 安装页面](https://alps.comp-phys.org/install/)。 |
+| ALPS  | 构建时需启用 `ALPS_BUILD_FORTRAN` 这一 CMake 选项（见下文[安装](#安装)）。一般的运行环境要求请参见 [ALPS 安装页面](https://alps.comp-phys.org/start/install/)。 |
 | CMake | 3.22 或更高版本，用于编译 ALPS 本身以及您的 Fortran 客户端代码。 |
 | Fortran 编译器（GNU/Intel/Fujitsu） | 需要与构建 ALPS 时使用的相同编译器，因为不同编译器之间 Fortran 的名称修饰（name mangling）和运行时库并不兼容。各编译器的安装方法请参阅其对应手册。 |
 
@@ -28,7 +28,7 @@ ALPS Fortran 的支持已经直接内置在 ALPS 主源码树中（位于 `src/a
 $ cmake -DALPS_BUILD_FORTRAN=ON ...
 ```
 
-（将其与您[从源码构建 ALPS](https://alps.comp-phys.org/install/) 时已经使用的其他选项一起添加即可）。启用该选项构建 ALPS 后，会额外生成以下文件（`${ALPS_ROOT}` 为您的 ALPS 安装前缀，例如 `/opt/alps`）：
+（将其与您[从源码构建 ALPS](https://alps.comp-phys.org/start/source/) 时已经使用的其他选项一起添加即可）。启用该选项构建 ALPS 后，会额外生成以下文件（`${ALPS_ROOT}` 为您的 ALPS 安装前缀，例如 `/opt/alps`）：
 
 - `${ALPS_ROOT}/lib/libalps_fortran.a`
 - `${ALPS_ROOT}/include/alps/fortran/alps_fortran.h`

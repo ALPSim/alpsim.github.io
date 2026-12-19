@@ -2,12 +2,12 @@
 title: Density Matrix Renormalization Group
 linkTitle: DMRG
 description: "Find the ground state of a 32-site S=1/2 Heisenberg chain using DMRG and study convergence."
-weight: 4
+weight: 13
 math: true
 ---
 
 {{< callout type="info" >}}
-This tutorial assumes that pyalps is already installed. If you have not set it up yet, see the [Getting Started](../) guide.
+This example needs `pyalps`. If you have not installed it yet, see [Installation](../install/).
 {{< /callout >}}
 
 ## What is DMRG?
@@ -126,7 +126,7 @@ plt.yscale('log')
 plt.ylabel('Truncation error')
 plt.xlabel('Iteration')
 
-plt.show()
+plt.show()  # without a display (SSH, HPC): plt.savefig('name.png') after each figure instead
 ```
 
 ## Results

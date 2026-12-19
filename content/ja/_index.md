@@ -1,5 +1,8 @@
 ---
 layout: alps-home
+aliases:
+  - /about/
+  - /about/sys/
 toc: true
 ---
 
@@ -11,7 +14,7 @@ toc: true
 
 ALPS（Algorithms and Libraries for Physics Simulations）は、量子および古典的な凝縮系物理システムの数値シミュレーションのためのオープンソースパッケージです。スピン系・ボソン系・フェルミオン系の格子モデルに対応した最先端の量子アルゴリズムを、すぐに研究に使える形で実装しています。Pythonインターフェースと標準化されたファイル形式により、ノートパソコンからHPCクラスターまで、シミュレーションのセットアップ・実行・解析を手軽に行うことができます。
 
-発足以来、ALPSは少なくとも52か国の数百人の研究者に利用され、数千本の論文を支え、20以上の研究分野に応用されています。
+発足以来、ALPSは少なくとも52か国の数百人の研究者に利用され、数千本の論文を支え、20以上の研究分野に応用されています。ALPSは[MITライセンス](https://github.com/ALPSim/ALPS/blob/master/LICENSE.txt)の下で公開されている無料のオープンソースソフトウェアです。
 
 </div>
 <div class="rightX" >
@@ -21,10 +24,9 @@ ALPS（Algorithms and Libraries for Physics Simulations）は、量子および�
 </div>
 
 <div class="btn-grid">
-{{< cta-button text="はじめる" link="start" icon="rocket_launch" >}}
+{{< cta-button text="はじめる" link="start/install" icon="rocket_launch" >}}
 {{< cta-button text="GitHubソース" link="https://github.com/ALPSim/ALPS" icon="code" >}}
-{{< cta-button text="イベント" link="events" icon="event" >}}
-{{< cta-button text="インストール" link="install" icon="download" >}}
+{{< cta-button text="ニュースとイベント" link="events" icon="event" >}}
 {{< cta-button text="問題を報告" link="https://github.com/ALPSim/ALPS/issues" icon="bug_report" >}}
 {{< cta-button text="運営体制" link="govern" icon="account_balance" >}}
 {{< cta-button text="チュートリアル" link="tutorials/" icon="school" >}}

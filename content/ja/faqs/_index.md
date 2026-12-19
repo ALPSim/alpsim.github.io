@@ -31,10 +31,10 @@ ALPSを活用して科学的な成果を発表される場合は、論文の引�
 
 ### ALPSのインストール方法は？
 
-詳細なインストール手順はインストールページをご覧ください。[バイナリ](../install/binary/)、[Spack](../install/spack/)、[ソース](../install/source/)の3種類のインストール方法に対応しています。
+`pip install pyalps` を実行してください。インストールページには対応システムの一覧と、ソースからのビルドおよびSpackによるインストール方法が記載されています。
 
 <div class="btn-grid">
-{{< cta-button text="インストール" link="../install/" icon="download" >}}
+{{< cta-button text="インストール" link="../start/install/" icon="download" >}}
 </div>
 
 ### ALPSへの貢献方法は？
@@ -47,3 +47,7 @@ ALPSへの参加に関心のある学部生の方は、[学生向けオンボー
 {{< cta-button text="ガバナンス" link="../govern/" icon="account_balance" >}}
 {{< cta-button text="Issues" link="https://github.com/ALPSim/ALPS/issues" icon="bug_report" >}}
 </div>
+
+### AI アシスタントに ALPS について質問できますか？
+
+はい。ただし、先に ALPS のドキュメントを読ませてください。ChatGPT、Claude などのアシスタントに 1 ページまたはサイト全体を渡す方法は、[AI アシスタント](../start/ai/)を参照してください。

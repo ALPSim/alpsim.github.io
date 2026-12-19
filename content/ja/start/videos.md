@@ -1,7 +1,9 @@
 ---
 title: 動画による手順紹介
 description: "ALPSインストール動画"
-weight: 4
+weight: 5
+aliases:
+  - /install/videos/
 toc: true
 cascade:
     type: docs
