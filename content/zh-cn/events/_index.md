@@ -10,7 +10,7 @@ icon: event
 
 ## 新闻
 
-- 祝贺 ALPS 软件工程师 Tobias Wolf 获得赫尔辛基大学研究奖学金，将于2027年春季入职 [详情](2026/tobias_wolf)
+- 祝贺 ALPS 软件工程师 Tobias Wolf 获得赫尔辛基大学研究员职位，将于2027年春季入职 [详情](2026/tobias_wolf)
 
 ## 往期会议回顾
 
