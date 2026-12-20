@@ -306,9 +306,6 @@
     {
       "name": "dirloop_sse",
       "sources": [
-        "src/apps/qmc/sse/SSE*.cpp",
-        "src/apps/qmc/sse/evaluate.C",
-        "src/apps/qmc/sse2/SSE*.cpp",
         "src/apps/qmc/sse4/*.h",
         "src/apps/qmc/sse4/*.cc",
         "src/apps/qmc/sse4/*.cpp",

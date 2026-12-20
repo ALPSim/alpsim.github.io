@@ -174,7 +174,7 @@ Besides the lattice, the model and their parameters (see [common parameters](../
 | EPSILON | 0 | Constant added to the diagonal energy of every interaction. A small positive value (for example $S/2$ for spin $S$) lowers the bounce probability at some cost in run time. For frustrated models, some values can make the algorithm non-ergodic. |
 | WHICH_LOOP_TYPE | `minbounce` | Scattering probabilities at the vertices: `minbounce` (Alet, Wessel and Troyer), `heatbath` (Sandvik) or `locopt` (Pollet et al.). |
 | NO_WORMWEIGHT | false | Set the matrix element of the worm to 1 instead of its value in the current configuration. |
-| INITIAL_CUTOFF | 10 | Initial length of the operator string; it grows as needed during thermalization. |
+| INITIAL_CUTOFF | 10 | Initial length of the operator string. It grows whenever the expansion order comes close to it, during and after thermalization. |
 | WORM_ABORT | 0 | If nonzero, a loop longer than `WORM_ABORT` times the length of the operator string is abandoned. This disables the Green's function measurement. |
 | RESTRICT_MEASUREMENTS[N], RESTRICT_MEASUREMENTS[Sz] | | Measure only in configurations with this particle number or magnetization. The simulation stays grand canonical, so tune `mu` or `h` to sample them. |
 | MEASURE[Green Function] | false | Measure the equal-time Green's function $\langle b^\dagger_i b_j \rangle$ (or $\langle S^+_i S^-_j \rangle$) from the loops, for all distances, or from `INITIAL_SITE` if given. |

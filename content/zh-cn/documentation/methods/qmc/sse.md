@@ -175,7 +175,7 @@ Density         0.97249 +/- 0.00049
 | EPSILON | 0 | 加到每个相互作用对角能量上的常数。较小的正值（例如自旋 $S$ 取 $S/2$）以运行时间为代价降低反弹概率。对阻挫模型，某些取值可能使算法不遍历。 |
 | WHICH_LOOP_TYPE | `minbounce` | 顶点处的散射概率：`minbounce`（Alet、Wessel 和 Troyer）、`heatbath`（Sandvik）或 `locopt`（Pollet 等）。 |
 | NO_WORMWEIGHT | false | 把蠕虫的矩阵元设为 1，而不是其在当前构型中的值。 |
-| INITIAL_CUTOFF | 10 | 算符串的初始长度；热化期间按需增长。 |
+| INITIAL_CUTOFF | 10 | 算符串的初始长度。展开阶数接近它时会增长，热化期间和热化之后都是如此。 |
 | WORM_ABORT | 0 | 若不为零，长度超过算符串长度 `WORM_ABORT` 倍的环会被放弃。这会关闭格林函数的测量。 |
 | RESTRICT_MEASUREMENTS[N], RESTRICT_MEASUREMENTS[Sz] | | 只在具有该粒子数或磁化的构型中测量。模拟仍是巨正则的，因此需调节 `mu` 或 `h` 使这些构型被抽样到。 |
 | MEASURE[Green Function] | false | 由环测量等时格林函数 $\langle b^\dagger_i b_j \rangle$（或 $\langle S^+_i S^-_j \rangle$），对所有距离，或给出 `INITIAL_SITE` 时从该格点出发。 |

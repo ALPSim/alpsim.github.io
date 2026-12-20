@@ -175,7 +175,7 @@ Density         0.97249 +/- 0.00049
 | EPSILON | 0 | すべての相互作用の対角エネルギーに加える定数。小さな正の値（例えばスピン $S$ に対して $S/2$）は、実行時間と引き換えに跳ね返り確率を下げる。フラストレートした模型では、値によってはアルゴリズムが非エルゴード的になる。 |
 | WHICH_LOOP_TYPE | `minbounce` | 頂点での散乱確率：`minbounce`（Alet、Wessel、Troyer）、`heatbath`（Sandvik）、`locopt`（Pollet ら）。 |
 | NO_WORMWEIGHT | false | ワームの行列要素を、現在の配位での値の代わりに 1 とする。 |
-| INITIAL_CUTOFF | 10 | 演算子列の初期長。熱平衡化中に必要に応じて伸びる。 |
+| INITIAL_CUTOFF | 10 | 演算子列の初期長。展開次数がこれに近づくと、熱平衡化中でもその後でも伸びる。 |
 | WORM_ABORT | 0 | 0 でなければ、演算子列の長さの `WORM_ABORT` 倍より長いループは破棄される。グリーン関数の測定は無効になる。 |
 | RESTRICT_MEASUREMENTS[N], RESTRICT_MEASUREMENTS[Sz] | | この粒子数または磁化をもつ配位でのみ測定する。シミュレーションは大正準のままなので、それらがサンプルされるよう `mu` や `h` を調整する。 |
 | MEASURE[Green Function] | false | ループから等時刻グリーン関数 $\langle b^\dagger_i b_j \rangle$（または $\langle S^+_i S^-_j \rangle$）を、すべての距離について、または `INITIAL_SITE` を与えればそこから測定する。 |
