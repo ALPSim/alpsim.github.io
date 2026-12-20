@@ -46,11 +46,10 @@ The programs are in <a href="https://github.com/ALPSim/ALPS/tree/master/tutorial
 cd tutorials/ietl
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/alps
 cmake --build build
-export OPENBLAS_NUM_THREADS=1
 build/ising_strip
 ```
 
-With OpenBLAS, set `OPENBLAS_NUM_THREADS=1`: the solvers diagonalize small matrices in every step, and threads can make that much slower. The Python script `plot.py` runs the programs and draws the figures.
+The Python script `plot.py` runs the programs and draws the figures.
 
 {{< callout type="info" >}}
 The tutorials need an ALPS version later than 3.1.0. Earlier versions have errors in several of the solvers; the ALPS changelog lists them.

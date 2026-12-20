@@ -31,7 +31,7 @@ $$
 ```cpp
 void multiply(Vector const& x, Vector& y) const
 {
-    y.resize(x.size(), false);
+    y.resize(x.size());
     for (unsigned s = 0; s < x.size(); ++s)
         y[s] = sqrt_d[s] * x[s];
     // F is a product of 2x2 matrices, one for each spin
@@ -48,7 +48,7 @@ void multiply(Vector const& x, Vector& y) const
 }
 ```
 
-関数 `ietl::mult` がこのクラスをライブラリにつなぎます。この関数は、Boost uBLAS ベクトルの演算を IETL に与える `ietl/interface/ublas.h` の後、ソルバーのヘッダーの**前**に置く必要があります。
+関数 `ietl::mult` がこのクラスをライブラリにつなぎます。この関数は、Eigen ベクトルの演算を IETL に与える `ietl/interface/eigen.h` の後、ソルバーのヘッダーの**前**に置く必要があります。
 
 ```cpp
 // The product that the IETL solvers call. Declare it before including them.

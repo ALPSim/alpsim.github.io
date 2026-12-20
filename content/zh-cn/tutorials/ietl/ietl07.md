@@ -42,7 +42,7 @@ namespace ietl {
 inline void mult(BoseHubbard const& h, Vector const& x, Vector& y) { h.multiply(x, y); }
 inline void mult(DiagonalPreconditioner const& k, Vector const& x, Vector& y)
 {
-    y = element_prod(k.inverse, x);
+    y = k.inverse.cwiseProduct(x);
 }
 }
 ```
@@ -91,10 +91,10 @@ private:
 ```
 # ground state and gap: matrix-vector products
 #  U/t  E0             gap         Lanczos  JD  JD+preconditioner
-    10  -2.362682844  6.002505      184   241   113
-    20  -1.195458225  15.509914      263   333   156
-    40  -0.599436191  35.284782      304   404   149
-    80  -0.299929647  75.178147      338   482   163
+    10  -2.362682844  6.002505      199   241   113
+    20  -1.195458225  15.509914      236   333   156
+    40  -0.599436191  35.284782      272   404   149
+    80  -0.299929647  75.178147      337   482   163
 ```
 
 三种方法得到的能量一致，并且在 $U$ 很大时与二阶微扰论的 $E_0\approx-4(L-1)t^2/U$ 相符。能隙趋近 $U$，但因多余玻色子和空穴的动能而减小。

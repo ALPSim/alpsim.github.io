@@ -42,7 +42,7 @@ namespace ietl {
 inline void mult(BoseHubbard const& h, Vector const& x, Vector& y) { h.multiply(x, y); }
 inline void mult(DiagonalPreconditioner const& k, Vector const& x, Vector& y)
 {
-    y = element_prod(k.inverse, x);
+    y = k.inverse.cwiseProduct(x);
 }
 }
 ```
@@ -91,10 +91,10 @@ private:
 ```
 # ground state and gap: matrix-vector products
 #  U/t  E0             gap         Lanczos  JD  JD+preconditioner
-    10  -2.362682844  6.002505      184   241   113
-    20  -1.195458225  15.509914      263   333   156
-    40  -0.599436191  35.284782      304   404   149
-    80  -0.299929647  75.178147      338   482   163
+    10  -2.362682844  6.002505      199   241   113
+    20  -1.195458225  15.509914      236   333   156
+    40  -0.599436191  35.284782      272   404   149
+    80  -0.299929647  75.178147      337   482   163
 ```
 
 3つの方法のエネルギーは一致し、$U$ が大きいときは2次摂動論の $E_0\approx-4(L-1)t^2/U$ とも一致します。ギャップは $U$ に近づきますが、余分なボソンとホールの運動エネルギーの分だけ小さくなります。

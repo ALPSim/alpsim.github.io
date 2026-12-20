@@ -31,7 +31,7 @@ The program is <a class="alps-download" href="https://raw.githubusercontent.com/
 ```cpp
 void multiply(Vector const& x, Vector& y) const
 {
-    y.resize(x.size(), false);
+    y.resize(x.size());
     for (unsigned s = 0; s < x.size(); ++s)
         y[s] = sqrt_d[s] * x[s];
     // F is a product of 2x2 matrices, one for each spin
@@ -48,7 +48,7 @@ void multiply(Vector const& x, Vector& y) const
 }
 ```
 
-The function `ietl::mult` connects the class to the library. It must come **before** the solver headers, and after `ietl/interface/ublas.h`, which teaches IETL the operations on Boost uBLAS vectors:
+The function `ietl::mult` connects the class to the library. It must come **before** the solver headers, and after `ietl/interface/eigen.h`, which teaches IETL the operations on Eigen vectors:
 
 ```cpp
 // The product that the IETL solvers call. Declare it before including them.

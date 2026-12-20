@@ -31,7 +31,7 @@ $$
 ```cpp
 void multiply(Vector const& x, Vector& y) const
 {
-    y.resize(x.size(), false);
+    y.resize(x.size());
     for (unsigned s = 0; s < x.size(); ++s)
         y[s] = sqrt_d[s] * x[s];
     // F is a product of 2x2 matrices, one for each spin
@@ -48,7 +48,7 @@ void multiply(Vector const& x, Vector& y) const
 }
 ```
 
-函数 `ietl::mult` 将该类与库连接起来。它必须出现在求解器头文件**之前**，并在 `ietl/interface/ublas.h` 之后，后者使 IETL 能够对 Boost uBLAS 向量进行运算：
+函数 `ietl::mult` 将该类与库连接起来。它必须出现在求解器头文件**之前**，并在 `ietl/interface/eigen.h` 之后，后者使 IETL 能够对 Eigen 向量进行运算：
 
 ```cpp
 // The product that the IETL solvers call. Declare it before including them.

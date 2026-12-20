@@ -32,7 +32,7 @@ struct CgSolver {
         y = ietl::ietl_cg(10000)(m, v, v, 1e-12);
         Vector r;
         ietl::mult(m, y, r);
-        if (ietl::two_norm(r - v) > 1e-10)
+        if ((r - v).norm() > 1e-10)
             throw std::runtime_error("the conjugate gradient solver did not converge");
     }
 };

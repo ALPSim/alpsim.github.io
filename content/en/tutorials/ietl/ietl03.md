@@ -36,14 +36,14 @@ for (unsigned steps : {20, 40, 80, 160, 320, 640}) {
      20  -5.387386888       1   -5.031321695       1           20              20
      40  -5.387390917       1   -5.031543404       1           40              40
      80  -5.387390917       2   -5.031543404       1           79              78
-    160  -5.387390917       4   -5.031543404       3          149             142
-    320  -5.387390917       8   -5.031543404       6          264             246
-    640  -5.387390917      15   -5.387371737       0          442             388
+    160  -5.387390917       4   -5.031543404       3          149             143
+    320  -5.387390917       7   -5.387390917       0          265             247
+    640  -5.387390917      16   -5.031543404      13          438             389
 ```
 
-The ground state converges in 40 steps. After 80 steps there are two copies, after 640 steps fifteen: a new one arrives about every 40 steps, the time that it takes to converge from scratch. None of this harms the energies.
+The ground state converges in 40 steps. After 80 steps there are two copies, after 640 steps sixteen: a new one arrives about every 40 steps, the time that it takes to converge from scratch. None of this harms the energies. The exact numbers of copies depend on rounding errors and can differ on your computer.
 
-The last row shows a ghost being born. Its second level, $-5.387371737$, is not an eigenvalue of $H$: it is a sixteenth copy of the ground state on its way down. IETL recognizes it with the test of Cullum and Willoughby: delete the first row and column of $T$ and diagonalize again. An eigenvalue of $T$ that occurs once and does not change does not depend on the start vector, so it is spurious. IETL marks it with multiplicity 0 and leaves it out of `eigenvalues()`, which discards the ghosts by default.
+The row for 320 steps shows a ghost being born. Its second level is not an eigenvalue of $H$: it is an eighth copy of the ground state on its way down, and differs from it only beyond the digits shown. IETL recognizes it with the test of Cullum and Willoughby: delete the first row and column of $T$ and diagonalize again. An eigenvalue of $T$ that occurs once and does not change does not depend on the start vector, so it is spurious. IETL marks it with multiplicity 0 and leaves it out of `eigenvalues()`, which discards the ghosts by default.
 
 So use `eigenvalues()`, and do not read `multiplicities()` as degeneracies: they count copies.
 
@@ -65,8 +65,6 @@ std::vector<int> band_lanczos(HeisenbergChain const& h, unsigned n, unsigned& st
         true,  // discard ghosts
         n);    // number of distinct levels
     solver.calculate_eigenvalues(iter, boost::lagged_fibonacci607());
-    if (!solver.converged())
-        throw std::runtime_error("the band Lanczos algorithm did not converge");
     steps = iter.iterations();
     return solver.multiplicities();
 }
@@ -75,11 +73,11 @@ std::vector<int> band_lanczos(HeisenbergChain const& h, unsigned n, unsigned& st
 We ask for five levels, then for ten. The columns are the Lanczos energies, and the copies that band Lanczos finds in the two runs:
 
 ```
-# copies in band Lanczos with three start vectors, after 130 and 193 steps
+# copies in band Lanczos with three start vectors, after 169 and 257 steps
  0  -5.387390917  1  2
- 1  -5.031543404  1  1
- 2  -4.777389334  1  1
- 3  -4.569374411  2  2
+ 1  -5.031543404  1  2
+ 2  -4.777389334  1  2
+ 3  -4.569374411  2  4
  4  -4.297688547  2  2
  5  -4.070529326  -  1
  6  -4.000600430  -  2
@@ -90,10 +88,10 @@ We ask for five levels, then for ten. The columns are the Lanczos energies, and 
 
 Levels 3 and 4 are doubly degenerate. They are states with momenta $+k$ and $-k$, which have the same energy because the chain looks the same from both ends. Lanczos alone gives no hint of this.
 
-But look at the ground state. It is unique, and the first run says so; the second, longer run finds it twice. This is a ghost again: band Lanczos discards unconverged ghosts, but it cannot tell a copy of a converged level from a second state. Two rules help:
+But look at the second, longer run. It finds the ground state twice, although it is unique, and level 3 four times. These are ghosts again: band Lanczos discards unconverged ghosts, but it cannot tell a copy of a converged level from another state. Two rules help:
 
 1. Ask for no more levels than you need. The extra copies come when the run goes on after a level has converged.
-2. Repeat the run with another number of levels or start vectors. A true degeneracy stays the same; the number of ghosts changes.
+2. Repeat the run with another number of levels or start vectors, and trust the smallest count: ghosts only add copies. Use at least as many start vectors as the degeneracy you expect, since a run with fewer can miss states.
 
 The surest way is to use the symmetry: in a sector of fixed momentum these two states do not occur together. `sparsediag` can do this, see [ED-03](../../ed/ed03).
 

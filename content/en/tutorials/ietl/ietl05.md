@@ -26,7 +26,7 @@ The program is <a class="alps-download" href="https://raw.githubusercontent.com/
 
 ```cpp
 using Scalar = std::complex<double>;
-using Vector = boost::numeric::ublas::vector<Scalar>;
+using Vector = Eigen::VectorXcd; // elements of type Scalar
 ```
 
 the product, in which the two directions of a hop have conjugate phases,
@@ -34,7 +34,7 @@ the product, in which the two directions of a hop have conjugate phases,
 ```cpp
 void multiply(Vector const& x, Vector& y) const
 {
-    y.resize(x.size(), false);
+    y.resize(x.size());
     const double t = 1 / (2 * a * a);
     for (int j = 0; j < N; ++j)     // y direction
         for (int i = 0; i < N; ++i) { // x direction
@@ -85,15 +85,15 @@ The iteration object is new, too. In every step `lanczos_iteration_nlowest` diag
 ```
 # grid 63 x 63: lowest levels, exact levels in the second line
 #   B  steps  E
-  0.5    220  1.02815  1.80608  2.30128  2.58322
+  0.5    240  1.02815  1.80608  2.30128  2.58322
               1.03078  1.81155  2.31155  2.59233
-  1.0    280  1.11408  1.73009  2.34583  2.71829
+  1.0    220  1.11408  1.73009  2.34583  2.71829
               1.11803  1.73607  2.35410  2.73607
   1.5    260  1.24366  1.74215  2.24055  2.73886
               1.25000  1.75000  2.25000  2.75000
-  2.0    260  1.40435  1.81742  2.23046  2.64346
+  2.0    240  1.40435  1.81742  2.23046  2.64346
               1.41421  1.82843  2.24264  2.65685
-  2.5    260  1.58624  1.93614  2.28602  2.63589
+  2.5    300  1.58624  1.93614  2.28602  2.63589
               1.60078  1.95156  2.30234  2.65312
   3.0    220  1.78241  2.08449  2.38657  2.68864
               1.80278  2.10555  2.40833  2.71110

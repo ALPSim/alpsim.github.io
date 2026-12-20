@@ -24,7 +24,7 @@ The Hamiltonian is in <a class="alps-download" href="https://raw.githubuserconte
 ```cpp
 void multiply(Vector const& x, Vector& y) const
 {
-    y.resize(x.size(), false);
+    y.resize(x.size());
     for (unsigned k = 0; k < states.size(); ++k) {
         const unsigned s = states[k];
         double sum = 0;
@@ -69,8 +69,8 @@ The ground state for even $L$ is a singlet, in the sector with $L/2$ up spins. T
 
 ```
 #  L  dimension  steps  E0              error    E0/L       c        gap        L*gap
-   4          6      4  -2.000000000  1e-15  -0.500000  1.1060  1.000000  4.0000
-   6         20     13  -2.802775638  2e-16  -0.467129  1.0497  0.684742  4.1084
+   4          6      4  -2.000000000  4e-16  -0.500000  1.1060  1.000000  4.0000
+   6         20     13  -2.802775638  7e-17  -0.467129  1.0497  0.684742  4.1084
    8         70     32  -3.651093409  2e-14  -0.456387  1.0302  0.522674  4.1814
   10        252     40  -4.515446354  9e-14  -0.451545  1.0210  0.423239  4.2324
   12        924     51  -5.387390917  5e-14  -0.448949  1.0158  0.355848  4.2702

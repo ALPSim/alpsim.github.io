@@ -46,11 +46,10 @@ math: true
 cd tutorials/ietl
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/alps
 cmake --build build
-export OPENBLAS_NUM_THREADS=1
 build/ising_strip
 ```
 
-使用 OpenBLAS 时请设置 `OPENBLAS_NUM_THREADS=1`：求解器在每一步都要对角化小矩阵，多线程可能使其慢得多。Python 脚本 `plot.py` 运行这些程序并绘制图形。
+Python 脚本 `plot.py` 运行这些程序并绘制图形。
 
 {{< callout type="info" >}}
 这些教程需要 3.1.0 之后的 ALPS 版本。更早的版本中有若干求解器存在错误，详见 ALPS 的更新日志。

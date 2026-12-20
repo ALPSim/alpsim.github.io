@@ -46,11 +46,10 @@ math: true
 cd tutorials/ietl
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/alps
 cmake --build build
-export OPENBLAS_NUM_THREADS=1
 build/ising_strip
 ```
 
-OpenBLAS を使う場合は `OPENBLAS_NUM_THREADS=1` を設定してください。ソルバーは毎ステップ小さな行列を対角化するため、マルチスレッドではかえって大幅に遅くなることがあります。Python スクリプト `plot.py` はプログラムを実行して図を描きます。
+Python スクリプト `plot.py` はプログラムを実行して図を描きます。
 
 {{< callout type="info" >}}
 このチュートリアルには 3.1.0 より後の ALPS が必要です。それ以前のバージョンではいくつかのソルバーに誤りがあります。詳しくは ALPS の変更履歴を参照してください。
