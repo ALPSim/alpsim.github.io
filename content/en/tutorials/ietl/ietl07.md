@@ -76,12 +76,12 @@ public:
     double operator()() { const double r = 0.01 * random(); return k++ == site ? 1 : r; }
 private:
     unsigned site, k;
-    boost::lagged_fibonacci607 random;
+    Random random;
 };
 ```
 
 {{< callout type="warning" >}}
-With a random start vector and this preconditioner, `jd` misses the ground state in most runs and returns excited levels instead, without an error. In ten runs for each $U$ of the table below it found the ground state at most twice.
+With a random start vector and this preconditioner, `jd` misses the ground state in most runs and returns excited levels instead, without an error. In ten runs for each $U$ of the table below it found the ground state at most three times.
 {{< /callout >}}
 
 This is a property of the method. A correction that is computed accurately leads to the level closest to the current $\theta$, and a random vector has an energy in the middle of the spectrum. So start from an approximation to the state that you want, and compare with Lanczos for a small system, as the program does.
@@ -91,10 +91,10 @@ This is a property of the method. A correction that is computed accurately leads
 ```
 # ground state and gap: matrix-vector products
 #  U/t  E0             gap         Lanczos  JD  JD+preconditioner
-    10  -2.362682844  6.002505      199   241   113
-    20  -1.195458225  15.509914      236   333   156
-    40  -0.599436191  35.284782      272   404   149
-    80  -0.299929647  75.178147      337   482   163
+    10  -2.362682844  6.002505      208   255   127
+    20  -1.195458225  15.509914      266   354   149
+    40  -0.599436191  35.284782      314   433   156
+    80  -0.299929647  75.178147      353   532   177
 ```
 
 The energies of the three methods agree, and for large $U$ they agree with $E_0\approx-4(L-1)t^2/U$ from second-order perturbation theory. The gap approaches $U$, reduced by the kinetic energy of the extra boson and the hole.

@@ -63,7 +63,22 @@ inline void mult(TransferMatrix const& t, Vector const& x, Vector& y) { t.multip
 
 **2. 向量空间** `ietl::vectorspace<Vector>`，它知道维数并创建新向量。
 
-**3. 生成器**，用于产生初始向量，可以是任何返回数值的函数对象。
+**3. 生成器**，用于产生初始向量，可以是任何返回数值的函数对象。所有教程都使用 <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/ietl/random.hpp" data-filename="random.hpp" target="_blank" rel="noopener">`random.hpp`</a> 中的生成器：
+
+```cpp
+// Numbers in [0,1). IETL passes the generator by value and copies it to create
+// the same start vector again: a copy of a std::mt19937 continues with the same
+// numbers. Dividing by 2^32 gives the same numbers on every platform, which
+// std::uniform_real_distribution does not promise.
+class Random {
+public:
+    explicit Random(unsigned seed = 1) : engine(seed) {}
+    double operator()() { return engine() / 4294967296.; }
+private:
+    std::mt19937 engine;
+};
+```
+
 
 **4. 迭代对象**，它对步数计数并决定何时停止。`ietl::basic_iteration` 接受最大步数以及残差 $|Ax-\lambda x|$ 的相对容差。
 
@@ -72,7 +87,7 @@ Result largest_eigenvalue(int L, double K)
 {
     TransferMatrix t(L, K);
     ietl::vectorspace<Vector> space(1u << L);
-    boost::lagged_fibonacci607 gen; // random numbers in [0,1)
+    Random gen;
     ietl::basic_iteration<double> iter(100000, 1e-10); // steps, relative tolerance
     const auto result = ietl::power(t, gen, iter, space);
     if (iter.error_code() != 0)
@@ -90,12 +105,12 @@ Result largest_eigenvalue(int L, double K)
 ```
 # critical point, K = 0.44068679
 #  L  ln(lambda)/L    exact           steps    c
-   4  0.9467841410  0.9467841410     98  0.52219
-   6  0.9370953534  0.9370953534    139  0.50878
-   8  0.9338245734  0.9338245734    157  0.50471
-  10  0.9323288953  0.9323288953    217  0.50296
+   4  0.9467841410  0.9467841410     97  0.52219
+   6  0.9370953534  0.9370953534    142  0.50878
+   8  0.9338245734  0.9338245734    174  0.50471
+  10  0.9323288953  0.9323288953    209  0.50296
   12  0.9315208580  0.9315208580    252  0.50204
-  14  0.9310350874  0.9310350874    277  0.50149
+  14  0.9310350874  0.9310350874    268  0.50149
 ```
 
 第二列和第三列有十位数字一致；精确值取自 [Kaufman (1949)](https://doi.org/10.1103/PhysRev.76.1232)。最后一列体现了物理内容。共形场论预言了临界条带的自由能如何趋近无限平面的值，
@@ -114,12 +129,12 @@ $$
 # L = 10, steps and correlation length
 #  T/Tc   steps        xi   steps/xi
    2.00      18     0.919      19.58
-   1.50      29     1.502      19.31
-   1.20      57     3.145      18.12
-   1.10      94     5.290      17.77
-   1.00     217    12.679      17.12
-   0.95     395    23.726      16.65
-   0.90     817    50.758      16.10
+   1.50      28     1.502      18.64
+   1.20      56     3.145      17.81
+   1.10      92     5.290      17.39
+   1.00     209    12.679      16.48
+   0.95     378    23.726      15.93
+   0.90     776    50.758      15.29
 ```
 
 在 $T_c$ 以下，$\xi$ 随 $L$ 指数增长，因为 $\Lambda_0$ 和 $\Lambda_1$ 趋于对应两种磁化方向的简并态，幂法便不再可用。[IETL-02](../ietl02) 的 Lanczos 算法收敛快得多。

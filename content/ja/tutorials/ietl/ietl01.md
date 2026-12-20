@@ -63,7 +63,22 @@ inline void mult(TransferMatrix const& t, Vector const& x, Vector& y) { t.multip
 
 **2. ベクトル空間** `ietl::vectorspace<Vector>`。次元を保持し、新しいベクトルを作ります。
 
-**3. 生成器。** 初期ベクトルを作るためのもので、数を返す関数オブジェクトなら何でもかまいません。
+**3. 生成器。** 初期ベクトルを作るためのもので、数を返す関数オブジェクトなら何でもかまいません。すべてのチュートリアルで <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/ietl/random.hpp" data-filename="random.hpp" target="_blank" rel="noopener">`random.hpp`</a> の生成器を使います。
+
+```cpp
+// Numbers in [0,1). IETL passes the generator by value and copies it to create
+// the same start vector again: a copy of a std::mt19937 continues with the same
+// numbers. Dividing by 2^32 gives the same numbers on every platform, which
+// std::uniform_real_distribution does not promise.
+class Random {
+public:
+    explicit Random(unsigned seed = 1) : engine(seed) {}
+    double operator()() { return engine() / 4294967296.; }
+private:
+    std::mt19937 engine;
+};
+```
+
 
 **4. 反復オブジェクト。** ステップ数を数え、いつ止めるかを決めます。`ietl::basic_iteration` は最大ステップ数と、残差 $|Ax-\lambda x|$ の相対許容誤差を受け取ります。
 
@@ -72,7 +87,7 @@ Result largest_eigenvalue(int L, double K)
 {
     TransferMatrix t(L, K);
     ietl::vectorspace<Vector> space(1u << L);
-    boost::lagged_fibonacci607 gen; // random numbers in [0,1)
+    Random gen;
     ietl::basic_iteration<double> iter(100000, 1e-10); // steps, relative tolerance
     const auto result = ietl::power(t, gen, iter, space);
     if (iter.error_code() != 0)
@@ -90,12 +105,12 @@ Result largest_eigenvalue(int L, double K)
 ```
 # critical point, K = 0.44068679
 #  L  ln(lambda)/L    exact           steps    c
-   4  0.9467841410  0.9467841410     98  0.52219
-   6  0.9370953534  0.9370953534    139  0.50878
-   8  0.9338245734  0.9338245734    157  0.50471
-  10  0.9323288953  0.9323288953    217  0.50296
+   4  0.9467841410  0.9467841410     97  0.52219
+   6  0.9370953534  0.9370953534    142  0.50878
+   8  0.9338245734  0.9338245734    174  0.50471
+  10  0.9323288953  0.9323288953    209  0.50296
   12  0.9315208580  0.9315208580    252  0.50204
-  14  0.9310350874  0.9310350874    277  0.50149
+  14  0.9310350874  0.9310350874    268  0.50149
 ```
 
 2列目と3列目は10桁まで一致します。厳密値は [Kaufman (1949)](https://doi.org/10.1103/PhysRev.76.1232) によるものです。最後の列には物理が現れています。共形場理論は、臨界状態にある帯の自由エネルギーが無限平面の値にどう近づくかを予言します。
@@ -114,12 +129,12 @@ $$
 # L = 10, steps and correlation length
 #  T/Tc   steps        xi   steps/xi
    2.00      18     0.919      19.58
-   1.50      29     1.502      19.31
-   1.20      57     3.145      18.12
-   1.10      94     5.290      17.77
-   1.00     217    12.679      17.12
-   0.95     395    23.726      16.65
-   0.90     817    50.758      16.10
+   1.50      28     1.502      18.64
+   1.20      56     3.145      17.81
+   1.10      92     5.290      17.39
+   1.00     209    12.679      16.48
+   0.95     378    23.726      15.93
+   0.90     776    50.758      15.29
 ```
 
 $T_c$ より下では、$\Lambda_0$ と $\Lambda_1$ が2つの磁化方向に対応する縮退した状態に近づくため、$\xi$ は $L$ とともに指数関数的に増大し、べき乗法は役に立たなくなります。[IETL-02](../ietl02) の Lanczos 法ははるかに速く収束します。

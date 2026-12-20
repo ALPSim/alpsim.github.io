@@ -45,13 +45,13 @@ struct CgSolver {
 ```
 # L = 1000, W = 2
 # method               target    energy          residual  steps
-inverse, elimination   1.0000  +1.0063893771  4e-13     31
-inverse, CG           -3.1000  -2.6578363583  4e-11    252
-Rayleigh quotient        none  -1.5122852264  3e-13      4
+inverse, elimination   1.0000  +1.0063893771  3e-13     33
+inverse, CG           -3.1000  -2.6578363583  4e-11    243
+Rayleigh quotient        none  -1.5122852264  1e-16      3
 ```
 
 - The first line is the state closest to $E=1$, in the middle of the spectrum.
-- The second is the ground state of the chain. Its 252 steps show the weakness of inverse iteration: in each step the error shrinks by $|E_0-\sigma|/|E_1-\sigma|$, and this ratio is close to 1 because $\sigma=-3.1$ is far from both levels.
+- The second is the ground state of the chain. Its 243 steps show the weakness of inverse iteration: in each step the error shrinks by $|E_0-\sigma|/|E_1-\sigma|$, and this ratio is close to 1 because $\sigma=-3.1$ is far from both levels.
 - Rayleigh iteration converges in four steps, but to *some* state. It has no target.
 
 The two methods complement each other. A few steps of inverse iteration move the vector into the neighborhood of $E$, then Rayleigh iteration converges fast. To hand over the vector, we use a generator that returns its elements:
@@ -68,7 +68,7 @@ struct StartFrom {
 // its neighborhood, then Rayleigh quotient iteration to converge fast.
 Vector state_near(AndersonChain const& h, double E, ietl::vectorspace<Vector> const& space)
 {
-    boost::lagged_fibonacci607 gen;
+    Random gen;
     ietl::basic_iteration<double> few(5);
     const Vector v = ietl::inverse(h, gen, TridiagonalSolver(), few, E, space).second;
 
@@ -89,11 +89,11 @@ With this, we take 500 chains for each $W$ and measure how many sites a state ne
 ```
 # E = 1, L = 4000, average over 500 chains
 #  W      P    error     xi   P/xi
- 0.5   302.3    5.8   288.0  1.05
- 0.7   162.2    3.3   146.9  1.10
- 1.0    85.0    1.7    72.0  1.18
- 1.4    41.8    0.8    36.7  1.14
- 2.0    21.3    0.4    18.0  1.18
+ 0.5   303.2    5.9   288.0  1.05
+ 0.7   161.2    3.3   146.9  1.10
+ 1.0    85.1    1.7    72.0  1.18
+ 1.4    42.0    0.8    36.7  1.14
+ 2.0    21.1    0.4    18.0  1.17
 ```
 
 For weak disorder, perturbation theory gives the localization length $\xi=24(4-E^2)/W^2$, over which the state decays as $e^{-|i-i_0|/\xi}$. $P$ follows it: while $P$ shrinks by a factor of 14, $P/\xi$ stays between $1.05$ and $1.2$. Even weak disorder localizes all states, with a size that diverges as $W^{-2}$.

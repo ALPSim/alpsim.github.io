@@ -54,7 +54,7 @@ and the generator, which returns complex numbers. Eigenvalues and tolerances sta
 ```cpp
 // random numbers for complex vectors
 struct ComplexGenerator {
-    boost::lagged_fibonacci607 gen;
+    Random gen;
     Scalar operator()()
     {
         const double re = gen() - 0.5;
@@ -89,13 +89,13 @@ The iteration object is new, too. In every step `lanczos_iteration_nlowest` diag
               1.03078  1.81155  2.31155  2.59233
   1.0    220  1.11408  1.73009  2.34583  2.71829
               1.11803  1.73607  2.35410  2.73607
-  1.5    260  1.24366  1.74215  2.24055  2.73886
+  1.5    240  1.24366  1.74215  2.24055  2.73886
               1.25000  1.75000  2.25000  2.75000
-  2.0    240  1.40435  1.81742  2.23046  2.64346
+  2.0    220  1.40435  1.81742  2.23046  2.64346
               1.41421  1.82843  2.24264  2.65685
-  2.5    300  1.58624  1.93614  2.28602  2.63589
+  2.5    220  1.58624  1.93614  2.28602  2.63589
               1.60078  1.95156  2.30234  2.65312
-  3.0    220  1.78241  2.08449  2.38657  2.68864
+  3.0    320  1.78241  2.08449  2.38657  2.68864
               1.80278  2.10555  2.40833  2.71110
 ```
 
@@ -109,7 +109,7 @@ The computed levels lie slightly below the exact ones. This is not an error of t
   15  0.7500      80  0.063912
   31  0.3750     100  0.015845
   63  0.1875     160  0.003956
- 127  0.0938     300  0.000989
+ 127  0.0938     280  0.000989
 ```
 
 Half the spacing gives a quarter of the error, as expected for the second-order difference formula. It also takes up to twice as many steps: the number of steps grows as the square root of the width of the spectrum, here $\approx4/a^2$, divided by the distance between the levels. Know which error dominates before you ask the solver for more digits.

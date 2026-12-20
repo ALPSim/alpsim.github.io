@@ -33,17 +33,17 @@ for (unsigned steps : {20, 40, 80, 160, 320, 640}) {
 
 ```
 # steps   E0             copies   E1             copies   all levels  without ghosts
-     20  -5.387386888       1   -5.031321695       1           20              20
+     20  -5.387335793       1   -4.995071470       1           20              20
      40  -5.387390917       1   -5.031543404       1           40              40
      80  -5.387390917       2   -5.031543404       1           79              78
     160  -5.387390917       4   -5.031543404       3          149             143
-    320  -5.387390917       7   -5.387390917       0          265             247
-    640  -5.387390917      16   -5.031543404      13          438             389
+    320  -5.387390917       7   -5.387379604       0          264             247
+    640  -5.387390917      15   -5.256014383       0          438             390
 ```
 
-The ground state converges in 40 steps. After 80 steps there are two copies, after 640 steps sixteen: a new one arrives about every 40 steps, the time that it takes to converge from scratch. None of this harms the energies. The exact numbers of copies depend on rounding errors and can differ on your computer.
+The ground state converges in 40 steps. After 80 steps there are two copies, after 640 steps fifteen: a new one arrives about every 40 steps, the time that it takes to converge from scratch. None of this harms the energies. The exact numbers of copies depend on rounding errors and can differ on your computer.
 
-The row for 320 steps shows a ghost being born. Its second level is not an eigenvalue of $H$: it is an eighth copy of the ground state on its way down, and differs from it only beyond the digits shown. IETL recognizes it with the test of Cullum and Willoughby: delete the first row and column of $T$ and diagonalize again. An eigenvalue of $T$ that occurs once and does not change does not depend on the start vector, so it is spurious. IETL marks it with multiplicity 0 and leaves it out of `eigenvalues()`, which discards the ghosts by default.
+The row for 320 steps shows a ghost being born. Its second level, $-5.387379604$, is not an eigenvalue of $H$: it is an eighth copy of the ground state on its way down. IETL recognizes it with the test of Cullum and Willoughby: delete the first row and column of $T$ and diagonalize again. An eigenvalue of $T$ that occurs once and does not change does not depend on the start vector, so it is spurious. IETL marks it with multiplicity 0 and leaves it out of `eigenvalues()`, which discards the ghosts by default.
 
 So use `eigenvalues()`, and do not read `multiplicities()` as degeneracies: they count copies.
 
@@ -64,7 +64,7 @@ std::vector<int> band_lanczos(HeisenbergChain const& h, unsigned n, unsigned& st
         1e-10, // two levels closer than this are copies
         true,  // discard ghosts
         n);    // number of distinct levels
-    solver.calculate_eigenvalues(iter, boost::lagged_fibonacci607());
+    solver.calculate_eigenvalues(iter, Random());
     steps = iter.iterations();
     return solver.multiplicities();
 }
@@ -73,7 +73,7 @@ std::vector<int> band_lanczos(HeisenbergChain const& h, unsigned n, unsigned& st
 We ask for five levels, then for ten. The columns are the Lanczos energies, and the copies that band Lanczos finds in the two runs:
 
 ```
-# copies in band Lanczos with three start vectors, after 169 and 257 steps
+# copies in band Lanczos with three start vectors, after 169 and 255 steps
  0  -5.387390917  1  2
  1  -5.031543404  1  2
  2  -4.777389334  1  2

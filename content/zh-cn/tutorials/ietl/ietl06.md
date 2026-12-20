@@ -45,13 +45,13 @@ struct CgSolver {
 ```
 # L = 1000, W = 2
 # method               target    energy          residual  steps
-inverse, elimination   1.0000  +1.0063893771  4e-13     31
-inverse, CG           -3.1000  -2.6578363583  4e-11    252
-Rayleigh quotient        none  -1.5122852264  3e-13      4
+inverse, elimination   1.0000  +1.0063893771  3e-13     33
+inverse, CG           -3.1000  -2.6578363583  4e-11    243
+Rayleigh quotient        none  -1.5122852264  1e-16      3
 ```
 
 - 第一行是最接近 $E=1$ 的态，位于谱的中部。
-- 第二行是该链的基态。它的 252 步显示了反迭代的弱点：每一步误差缩小为原来的 $|E_0-\sigma|/|E_1-\sigma|$，而由于 $\sigma=-3.1$ 离两个能级都很远，这个比值接近 1。
+- 第二行是该链的基态。它的 243 步显示了反迭代的弱点：每一步误差缩小为原来的 $|E_0-\sigma|/|E_1-\sigma|$，而由于 $\sigma=-3.1$ 离两个能级都很远，这个比值接近 1。
 - Rayleigh 迭代在四步内收敛，但收敛到*某个*态。它没有目标。
 
 这两种方法互为补充。先用几步反迭代将向量移到 $E$ 附近，然后 Rayleigh 迭代快速收敛。为了传递向量，我们使用一个依次返回其各分量的生成器：
@@ -68,7 +68,7 @@ struct StartFrom {
 // its neighborhood, then Rayleigh quotient iteration to converge fast.
 Vector state_near(AndersonChain const& h, double E, ietl::vectorspace<Vector> const& space)
 {
-    boost::lagged_fibonacci607 gen;
+    Random gen;
     ietl::basic_iteration<double> few(5);
     const Vector v = ietl::inverse(h, gen, TridiagonalSolver(), few, E, space).second;
 
@@ -89,11 +89,11 @@ Vector state_near(AndersonChain const& h, double E, ietl::vectorspace<Vector> co
 ```
 # E = 1, L = 4000, average over 500 chains
 #  W      P    error     xi   P/xi
- 0.5   302.3    5.8   288.0  1.05
- 0.7   162.2    3.3   146.9  1.10
- 1.0    85.0    1.7    72.0  1.18
- 1.4    41.8    0.8    36.7  1.14
- 2.0    21.3    0.4    18.0  1.18
+ 0.5   303.2    5.9   288.0  1.05
+ 0.7   161.2    3.3   146.9  1.10
+ 1.0    85.1    1.7    72.0  1.18
+ 1.4    42.0    0.8    36.7  1.14
+ 2.0    21.1    0.4    18.0  1.17
 ```
 
 对于弱无序，微扰论给出局域化长度 $\xi=24(4-E^2)/W^2$，态按 $e^{-|i-i_0|/\xi}$ 衰减。$P$ 与之一致：当 $P$ 缩小到十四分之一时，$P/\xi$ 始终在 $1.05$ 到 $1.2$ 之间。即使很弱的无序也会使所有态局域化，其大小按 $W^{-2}$ 发散。

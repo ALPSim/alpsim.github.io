@@ -33,17 +33,17 @@ for (unsigned steps : {20, 40, 80, 160, 320, 640}) {
 
 ```
 # steps   E0             copies   E1             copies   all levels  without ghosts
-     20  -5.387386888       1   -5.031321695       1           20              20
+     20  -5.387335793       1   -4.995071470       1           20              20
      40  -5.387390917       1   -5.031543404       1           40              40
      80  -5.387390917       2   -5.031543404       1           79              78
     160  -5.387390917       4   -5.031543404       3          149             143
-    320  -5.387390917       7   -5.387390917       0          265             247
-    640  -5.387390917      16   -5.031543404      13          438             389
+    320  -5.387390917       7   -5.387379604       0          264             247
+    640  -5.387390917      15   -5.256014383       0          438             390
 ```
 
-基态在 40 步内收敛。80 步后有两个副本，640 步后有十六个：大约每 40 步出现一个新副本，这正是从头开始收敛所需的步数。这一切都不影响能量的正确性。副本的确切数目取决于舍入误差，在您的计算机上可能有所不同。
+基态在 40 步内收敛。80 步后有两个副本，640 步后有十五个：大约每 40 步出现一个新副本，这正是从头开始收敛所需的步数。这一切都不影响能量的正确性。副本的确切数目取决于舍入误差，在您的计算机上可能有所不同。
 
-320 步的那一行显示了一个正在产生的鬼能级。其第二个能级不是 $H$ 的本征值：它是基态的第八个副本，正在向下收敛，与基态的差别已小于所显示的位数。IETL 用 Cullum 和 Willoughby 的判据识别它：删去 $T$ 的第一行和第一列，再次对角化。如果 $T$ 的某个本征值只出现一次而且保持不变，它就不依赖于初始向量，因而是虚假的。IETL 将其重数标记为 0，并将其从 `eigenvalues()` 中去除，该函数默认剔除鬼能级。
+320 步的那一行显示了一个正在产生的鬼能级。其第二个能级 $-5.387379604$ 不是 $H$ 的本征值：它是基态的第八个副本，正在向下收敛。IETL 用 Cullum 和 Willoughby 的判据识别它：删去 $T$ 的第一行和第一列，再次对角化。如果 $T$ 的某个本征值只出现一次而且保持不变，它就不依赖于初始向量，因而是虚假的。IETL 将其重数标记为 0，并将其从 `eigenvalues()` 中去除，该函数默认剔除鬼能级。
 
 因此请使用 `eigenvalues()`，并且不要把 `multiplicities()` 当作简并度：它统计的是副本数。
 
@@ -64,7 +64,7 @@ std::vector<int> band_lanczos(HeisenbergChain const& h, unsigned n, unsigned& st
         1e-10, // two levels closer than this are copies
         true,  // discard ghosts
         n);    // number of distinct levels
-    solver.calculate_eigenvalues(iter, boost::lagged_fibonacci607());
+    solver.calculate_eigenvalues(iter, Random());
     steps = iter.iterations();
     return solver.multiplicities();
 }
@@ -73,7 +73,7 @@ std::vector<int> band_lanczos(HeisenbergChain const& h, unsigned n, unsigned& st
 我们先要求五个能级，再要求十个。各列依次为 Lanczos 能量，以及带状 Lanczos 在两次运行中找到的副本数：
 
 ```
-# copies in band Lanczos with three start vectors, after 169 and 257 steps
+# copies in band Lanczos with three start vectors, after 169 and 255 steps
  0  -5.387390917  1  2
  1  -5.031543404  1  2
  2  -4.777389334  1  2

@@ -33,17 +33,17 @@ for (unsigned steps : {20, 40, 80, 160, 320, 640}) {
 
 ```
 # steps   E0             copies   E1             copies   all levels  without ghosts
-     20  -5.387386888       1   -5.031321695       1           20              20
+     20  -5.387335793       1   -4.995071470       1           20              20
      40  -5.387390917       1   -5.031543404       1           40              40
      80  -5.387390917       2   -5.031543404       1           79              78
     160  -5.387390917       4   -5.031543404       3          149             143
-    320  -5.387390917       7   -5.387390917       0          265             247
-    640  -5.387390917      16   -5.031543404      13          438             389
+    320  -5.387390917       7   -5.387379604       0          264             247
+    640  -5.387390917      15   -5.256014383       0          438             390
 ```
 
-基底状態は40ステップで収束します。80ステップ後にはコピーが2つ、640ステップ後には16個あります。新しいコピーは約40ステップごとに現れますが、これは最初から収束するのにかかるステップ数と同じです。いずれもエネルギーの値には影響しません。コピーの正確な数は丸め誤差に依存し、お使いの計算機では異なることがあります。
+基底状態は40ステップで収束します。80ステップ後にはコピーが2つ、640ステップ後には15個あります。新しいコピーは約40ステップごとに現れますが、これは最初から収束するのにかかるステップ数と同じです。いずれもエネルギーの値には影響しません。コピーの正確な数は丸め誤差に依存し、お使いの計算機では異なることがあります。
 
-320ステップの行には、生まれつつあるゴーストが見えます。2番目の準位は $H$ の固有値ではなく、基底状態の8番目のコピーが収束していく途中のもので、基底状態との差は表示された桁より小さくなっています。IETL は Cullum と Willoughby の判定法でこれを見分けます。$T$ の最初の行と列を取り除き、もう一度対角化します。$T$ に1回だけ現れ、かつこの操作で変わらない固有値は、初期ベクトルに依存しないので偽物です。IETL はその多重度を 0 とし、`eigenvalues()` から除きます。この関数は既定でゴーストを取り除きます。
+320ステップの行には、生まれつつあるゴーストが見えます。2番目の準位 $-5.387379604$ は $H$ の固有値ではなく、基底状態の8番目のコピーが収束していく途中のものです。IETL は Cullum と Willoughby の判定法でこれを見分けます。$T$ の最初の行と列を取り除き、もう一度対角化します。$T$ に1回だけ現れ、かつこの操作で変わらない固有値は、初期ベクトルに依存しないので偽物です。IETL はその多重度を 0 とし、`eigenvalues()` から除きます。この関数は既定でゴーストを取り除きます。
 
 したがって `eigenvalues()` を使い、`multiplicities()` を縮退度と解釈しないでください。これはコピーの数です。
 
@@ -64,7 +64,7 @@ std::vector<int> band_lanczos(HeisenbergChain const& h, unsigned n, unsigned& st
         1e-10, // two levels closer than this are copies
         true,  // discard ghosts
         n);    // number of distinct levels
-    solver.calculate_eigenvalues(iter, boost::lagged_fibonacci607());
+    solver.calculate_eigenvalues(iter, Random());
     steps = iter.iterations();
     return solver.multiplicities();
 }
@@ -73,7 +73,7 @@ std::vector<int> band_lanczos(HeisenbergChain const& h, unsigned n, unsigned& st
 まず5準位、次に10準位を要求します。列は順に、Lanczos 法のエネルギーと、2回の計算でバンド Lanczos 法が見つけたコピーの数です。
 
 ```
-# copies in band Lanczos with three start vectors, after 169 and 257 steps
+# copies in band Lanczos with three start vectors, after 169 and 255 steps
  0  -5.387390917  1  2
  1  -5.031543404  1  2
  2  -4.777389334  1  2

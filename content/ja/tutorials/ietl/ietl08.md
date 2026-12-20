@@ -26,8 +26,8 @@ std::vector<std::complex<double>> slowest_modes(int L, double p, double q, unsig
 {
     ExclusionProcess m(L, L / 2, p, q);
     Space space(m.dimension());
-    boost::lagged_fibonacci607 gen;
-    ietl::simple_arnoldi<ExclusionProcess, Space, boost::lagged_fibonacci607> solver(m, space, gen);
+    Random gen;
+    ietl::simple_arnoldi<ExclusionProcess, Space, Random> solver(m, space, gen);
     ietl::arnoldi_iteration<double> iter(400, 2, 1e-8, 1e-8); // steps, levels, tolerances
     solver.calculate_eigenvalues(iter);
     if (iter.error_code() != 0)
@@ -47,20 +47,20 @@ std::vector<std::complex<double>> slowest_modes(int L, double p, double q, unsig
 # p = 0.5, q = 0.5, half filling
 #  L  steps  steady state  gap       exponent  1-cos(2 pi/L)
    6     12         2e-15  0.500000            0.500000
-   8     35         4e-15  0.292893  1.8590    0.292893
-  10     55         1e-14  0.190983  1.9164    0.190983
-  12     74         7e-15  0.133975  1.9446    0.133975
-  14     92         7e-15  0.099031  1.9605    0.099031
-  16    113         1e-14  0.076120  1.9705    0.076120
+   8     35         1e-15  0.292893  1.8590    0.292893
+  10     59         1e-14  0.190983  1.9164    0.190983
+  12     72         6e-15  0.133975  1.9446    0.133975
+  14     92         2e-14  0.099031  1.9605    0.099031
+  16    114         4e-16  0.076120  1.9705    0.076120
 
 # p = 1.0, q = 0.0, half filling
 #  L  steps  steady state  gap       exponent  gap*L^(3/2)
-   6     13         4e-15  0.534429            7.854467
-   8     40         2e-15  0.337173  1.6011    7.629355
-  10     81         5e-15  0.235678  1.6049    7.452781
-  12    128         1e-14  0.176086  1.5988    7.319739
-  14    179         4e-15  0.137790  1.5909    7.217859
-  16    245         1e-14  0.111531  1.5834    7.137961
+   6     13         5e-16  0.534429            7.854467
+   8     40         4e-15  0.337173  1.6011    7.629355
+  10     83         2e-15  0.235678  1.6049    7.452781
+  12    127         7e-16  0.176086  1.5988    7.319739
+  14    182         2e-14  0.137790  1.5909    7.217859
+  16    246         2e-15  0.111531  1.5834    7.137961
 
 # exact for p = 1, q = 0, large L: gap*L^(3/2) = 6.509189
 ```
