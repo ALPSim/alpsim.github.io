@@ -726,6 +726,24 @@
       "pages": [
         "tutorials/mcs/mc08.md"
       ]
+    },
+    {
+      "name": "Inside ALPS notebooks",
+      "sources": [
+        "python/pyalps/src/pyalps/tools.py",
+        "python/pyalps/src/pyalps/load.py",
+        "python/pyalps/src/pyalps/ngs.py",
+        "src/alps/resources/lattices.xml",
+        "src/alps/resources/models.xml",
+        "src/alps/parapack/include/alps/parapack/clone_info.h",
+        "src/apps/dmft/qmc/externalsolver.C"
+      ],
+      "pages": [
+        "tutorials/jupyter/inside/inside01.md",
+        "tutorials/jupyter/inside/inside02.md",
+        "tutorials/jupyter/inside/inside03.md",
+        "tutorials/jupyter/inside/inside04.md"
+      ]
     }
   ],
   "unmapped": {
