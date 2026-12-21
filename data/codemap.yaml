@@ -1,0 +1,179 @@
+# The ALPS code map drawn by the code-map shortcode on the Libraries overview page.
+# Layers run from what users call (1) down to external packages (5). Each item is a
+# chip; "kind" colours it by the framework a program is built on:
+#   scheduler, parapack, mcbase, driver (own main loop), unbuilt (in the tree, not built),
+#   lib (a library), plain (a file, tool or package).
+# Text fields have one entry per site language.
+
+legend:
+  title: {en: "Programs, by framework:", ja: "プログラム（フレームワーク別）：", zh-cn: "程序（按框架）："}
+  kinds:
+    - {kind: scheduler, label: {en: scheduler, ja: scheduler, zh-cn: scheduler}}
+    - {kind: parapack, label: {en: parapack, ja: parapack, zh-cn: parapack}}
+    - {kind: mcbase, label: {en: mcbase, ja: mcbase, zh-cn: mcbase}}
+    - {kind: driver, label: {en: own driver, ja: 独自のドライバー, zh-cn: 自有驱动}}
+    - {kind: unbuilt, label: {en: "in the tree, not built", ja: ソースのみ（ビルドされない）, zh-cn: 仅有源码（不构建）}}
+
+layers:
+  - title: {en: "1 · How you call ALPS", ja: "1 · ALPS の呼び出し方", zh-cn: "1 · 如何调用 ALPS"}
+    text: {en: "Python scripts, the command line and the tutorials.", ja: "Python スクリプト、コマンドライン、チュートリアル。", zh-cn: "Python 脚本、命令行和教程。"}
+    down: {en: "runs the programs, or calls the libraries through the compiled extensions", ja: "プログラムを実行する。またはコンパイル済み拡張モジュールを通じてライブラリを呼ぶ", zh-cn: "运行程序，或通过编译好的扩展模块调用库"}
+    groups:
+      - title: {en: "Python package", ja: "Python パッケージ", zh-cn: "Python 包"}
+        path: python/pyalps
+        items:
+          - {name: tools.py, kind: plain, note: {en: "write input, run programs", ja: 入力の作成と実行, zh-cn: 写输入、运行程序}}
+          - {name: load.py, kind: plain, note: {en: read results, ja: 結果の読み込み, zh-cn: 读取结果}}
+          - {name: plot.py, kind: plain}
+          - {name: alea.py, kind: plain}
+          - {name: maxent.py, kind: plain}
+          - {name: ngs.py, kind: plain}
+          - {name: hdf5.py, kind: plain}
+          - {name: cpp/, kind: plain, note: {en: "compiled extensions (nanobind)", ja: "コンパイル済み拡張（nanobind）", zh-cn: "编译扩展（nanobind）"}}
+      - title: {en: "Command-line tools", ja: "コマンドラインツール", zh-cn: "命令行工具"}
+        path: src/tools
+        items:
+          - {name: parameter2xml, kind: plain}
+          - {name: parameter2hdf5, kind: plain}
+          - {name: alps-xml, kind: plain}
+          - {name: archive, kind: plain}
+          - {name: lattice2xml, kind: plain}
+          - {name: printgraph, kind: plain}
+          - {name: alps2fcidump, kind: plain}
+          - {name: pevaluate, kind: plain}
+          - {name: compactrun, kind: plain}
+          - {name: pconfig, kind: plain}
+      - title: {en: "Tutorials and tests", ja: "チュートリアルとテスト", zh-cn: "教程与测试"}
+        path: tutorials · tests
+        items:
+          - {name: "mc-, ed-, dmrg-, dmft-, dca-…", kind: plain}
+          - {name: "alpsize-, code-…", kind: plain}
+          - {name: GoogleTest, kind: plain}
+          - {name: pytest, kind: plain}
+
+  - title: {en: "2 · Simulation programs", ja: "2 · シミュレーションプログラム", zh-cn: "2 · 模拟程序"}
+    path: src/apps
+    text: {en: "One executable per method, plus *_evaluate post-processors.", ja: "手法ごとに 1 つの実行ファイルと、後処理用の *_evaluate。", zh-cn: "每种方法一个可执行程序，另有后处理程序 *_evaluate。"}
+    down: {en: "each is built on one of the frameworks", ja: "それぞれがいずれかのフレームワークの上に作られている", zh-cn: "每个程序都基于其中一个框架"}
+    groups:
+      - title: {en: "Classical Monte Carlo", ja: "古典モンテカルロ", zh-cn: "经典蒙特卡洛"}
+        path: mc/
+        items:
+          - {name: spinmc, kind: scheduler}
+          - {name: simplemc, kind: parapack}
+      - title: {en: "Quantum Monte Carlo", ja: "量子モンテカルロ", zh-cn: "量子蒙特卡洛"}
+        path: qmc/
+        items:
+          - {name: loop, kind: parapack, note: {en: looper, ja: looper, zh-cn: looper}}
+          - {name: dirloop_sse, kind: scheduler, note: {en: sse4, ja: sse4, zh-cn: sse4}}
+          - {name: worm, kind: scheduler, note: {en: worms, ja: worms, zh-cn: worms}}
+          - {name: qwl, kind: scheduler}
+          - {name: checksign, kind: driver}
+          - {name: "sse, sse2", kind: unbuilt, note: {en: old SSE codes, ja: 旧 SSE コード, zh-cn: 旧 SSE 代码}}
+      - title: {en: "Exact diagonalization", ja: "厳密対角化", zh-cn: "精确对角化"}
+        path: diag/
+        items:
+          - {name: fulldiag, kind: scheduler}
+          - {name: sparsediag, kind: scheduler}
+          - {name: fulldiagfqhe, kind: unbuilt}
+      - title: {en: "DMRG", ja: "DMRG", zh-cn: "DMRG"}
+        path: dmrg/
+        items:
+          - {name: dmrg, kind: scheduler}
+      - title: {en: "DMFT and impurity solvers", ja: "DMFT と不純物ソルバー", zh-cn: "DMFT 与杂质求解器"}
+        path: dmft/
+        items:
+          - {name: dmft, kind: driver, note: {en: self-consistency loop, ja: 自己無撞着ループ, zh-cn: 自洽循环}}
+          - {name: hirschfye, kind: scheduler}
+          - {name: hybridization, kind: mcbase}
+          - {name: interaction, kind: mcbase, note: {en: CT-INT, ja: CT-INT, zh-cn: CT-INT}}
+          - {name: ct-hyb-segment, kind: mcbase}
+          - {name: ctaux, kind: mcbase, note: {en: after 3.1.0, ja: 3.1.0 以降, zh-cn: 3.1.0 之后}}
+          - {name: dca, kind: driver}
+      - title: {en: "Analytic continuation", ja: "解析接続", zh-cn: "解析延拓"}
+        path: maxent/
+        items:
+          - {name: maxent, kind: driver}
+
+  - title: {en: "3 · Frameworks", ja: "3 · フレームワーク", zh-cn: "3 · 框架"}
+    path: src/alps
+    text: {en: "Drive a run: read the parameters, loop over tasks, checkpoint, collect measurements.", ja: "実行を駆動する：パラメータの読み込み、タスクのループ、チェックポイント、測定の集計。", zh-cn: "驱动一次运行：读取参数、遍历任务、保存检查点、汇总测量。"}
+    down: {en: "link the core libraries, gathered in ALPS::alps", ja: "コアライブラリにリンクする（ALPS::alps にまとめられている）", zh-cn: "链接核心库（汇集在 ALPS::alps 中）"}
+    frameworks:
+      - kind: scheduler
+        title: {en: Scheduler, ja: Scheduler, zh-cn: Scheduler}
+        path: scheduler/
+        text: {en: "The original task and run machinery: XML jobs, Monte Carlo runs, measurement operators, ALEA observables.", ja: "最初からあるタスクと実行の仕組み：XML ジョブ、モンテカルロ実行、測定演算子、ALEA 観測量。", zh-cn: "最早的任务与运行机制：XML 作业、蒙特卡洛运行、测量算符、ALEA 观测量。"}
+      - kind: parapack
+        title: {en: Parapack, ja: Parapack, zh-cn: Parapack}
+        path: parapack/
+        text: {en: "Parallel scheduler with workers, threads, temperature sets and replica exchange.", ja: "ワーカー、スレッド、温度セット、レプリカ交換をもつ並列スケジューラ。", zh-cn: "带有 worker、线程、温度集合和副本交换的并行调度器。"}
+      - kind: mcbase
+        title: {en: mcbase, ja: mcbase, zh-cn: mcbase}
+        path: "mc/ · accumulators/"
+        text: {en: "ALPSCore's Monte Carlo base with typed parameters and accumulators; also used from Python.", ja: "ALPSCore 由来のモンテカルロ基盤。型付きパラメータとアキュムレータをもち、Python からも使える。", zh-cn: "来自 ALPSCore 的蒙特卡洛基础框架，带类型化参数和累加器，也可从 Python 使用。"}
+      - kind: driver
+        title: {en: Shared pieces, ja: 共通部品, zh-cn: 共享组件}
+        path: "solvers/ · input/"
+        text: {en: "<alps/solvers.hpp> for MaxEnt and CT-QMC, and the parameter parsers of dmft, parapack, loop and simplemc.", ja: "MaxEnt と CT-QMC 用の <alps/solvers.hpp>、および dmft、parapack、loop、simplemc のパラメータ解析。", zh-cn: "供 MaxEnt 和 CT-QMC 使用的 <alps/solvers.hpp>，以及 dmft、parapack、loop、simplemc 的参数解析器。"}
+
+  - title: {en: "4 · Core libraries", ja: "4 · コアライブラリ", zh-cn: "4 · 核心库"}
+    path: src/alps
+    text: {en: "Separate ALPS:: targets; ALPS::alps links most of them.", ja: "個別の ALPS:: ターゲット。ALPS::alps がその大半をリンクする。", zh-cn: "各自独立的 ALPS:: 目标；ALPS::alps 链接其中大部分。"}
+    down: {en: "depend on", ja: "依存する", zh-cn: "依赖于"}
+    groups:
+      - title: {en: "Physics description", ja: "物理の記述", zh-cn: "物理描述"}
+        items:
+          - {name: lattice, kind: lib}
+          - {name: graph, kind: lib}
+          - {name: model, kind: lib}
+          - {name: expression, kind: lib}
+          - {name: resources, kind: lib, note: {en: "lattices.xml, models.xml", ja: "lattices.xml, models.xml", zh-cn: "lattices.xml, models.xml"}}
+      - title: {en: "Statistics", ja: "統計", zh-cn: "统计"}
+        items:
+          - {name: alea, kind: lib}
+          - {name: aleav2, kind: lib}
+          - {name: accumulators, kind: lib}
+          - {name: random, kind: lib}
+      - title: {en: "Parameters and I/O", ja: "パラメータと入出力", zh-cn: "参数与输入输出"}
+        items:
+          - {name: params, kind: lib}
+          - {name: legacy_parameters, kind: lib}
+          - {name: hdf5, kind: lib}
+          - {name: xml, kind: lib}
+          - {name: osiris, kind: lib, note: {en: checkpoints, ja: チェックポイント, zh-cn: 检查点}}
+          - {name: cli, kind: lib}
+      - title: {en: "Numerics", ja: "数値計算", zh-cn: "数值计算"}
+        items:
+          - {name: numerics, kind: lib}
+          - {name: numeric_io, kind: lib}
+          - {name: ietl, kind: lib, note: {en: eigensolvers, ja: 固有値ソルバー, zh-cn: 本征值求解器}}
+          - {name: gf, kind: lib, note: {en: "Green's functions", ja: グリーン関数, zh-cn: 格林函数}}
+      - title: {en: "Foundations", ja: "基盤", zh-cn: "基础"}
+        items:
+          - {name: utilities, kind: lib}
+          - {name: containers, kind: lib}
+          - {name: fortran, kind: lib}
+          - {name: plotting, kind: lib}
+
+  - title: {en: "5 · External packages", ja: "5 · 外部パッケージ", zh-cn: "5 · 外部软件包"}
+    path: "third_party · system"
+    text: {en: "Found by CMake; two are included in the source tree.", ja: "CMake が検出する。2 つはソースツリーに同梱。", zh-cn: "由 CMake 查找；其中两个随源码树提供。"}
+    groups:
+      - title: {en: "Required", ja: "必須", zh-cn: "必需"}
+        items:
+          - {name: Boost, kind: plain}
+          - {name: HDF5, kind: plain}
+          - {name: BLAS / LAPACK, kind: plain}
+      - title: {en: "Optional", ja: "任意", zh-cn: "可选"}
+        items:
+          - {name: Eigen, kind: plain, note: {en: "aleav2, gf", ja: "aleav2, gf", zh-cn: "aleav2, gf"}}
+          - {name: MPI, kind: plain}
+          - {name: OpenMP, kind: plain}
+          - {name: "NFFT3 · FFTW3 · GSL", kind: plain}
+          - {name: nanobind, kind: plain, note: {en: pyalps, ja: pyalps, zh-cn: pyalps}}
+      - title: {en: "Included", ja: "同梱", zh-cn: "随附"}
+        path: third_party/
+        items:
+          - {name: boost_numeric_bindings, kind: plain}
+          - {name: xdr, kind: plain}

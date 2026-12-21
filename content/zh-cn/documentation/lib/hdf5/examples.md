@@ -1,20 +1,20 @@
 
 ---
 title: "示例"
-description: "hdf5 库使用示例"
+description: "hdf5 库的使用示例"
 weight: 2
 ---
 
-The snippets below use the class `alps::hdf5::archive` and need `#include <alps/hdf5.hpp>` (or `alps/hdf5/archive.hpp` plus `alps/hdf5/vector.hpp` for `std::vector` and `alps/hdf5/pointer.hpp` for C arrays). The second constructor argument is the file mode: `"r"` (read, the default), `"w"` (write; replaces an existing file) or `"a"` (write; appends to an existing file).
+以下代码片段使用类 `alps::hdf5::archive`，需要 `#include <alps/hdf5.hpp>`（或者 `alps/hdf5/archive.hpp`，并对 `std::vector` 加上 `alps/hdf5/vector.hpp`、对 C 数组加上 `alps/hdf5/pointer.hpp`）。构造函数的第二个参数是文件模式：`"r"`（读取，默认）、`"w"`（写入；替换已有文件）或 `"a"`（写入；追加到已有文件）。
 
-### write a scalar to hdf5
+### 将标量写入 hdf5 {#write-a-scalar-to-hdf5}
 
 ```cpp
 alps::hdf5::archive ar("data.h5", "w");
 ar << alps::make_pvp("/value", 42);
 ```
 
-### read a scalar from hdf5
+### 从 hdf5 读取标量 {#read-a-scalar-from-hdf5}
 
 ```cpp
 alps::hdf5::archive ar("data.h5");
@@ -22,7 +22,7 @@ int i;
 ar >> alps::make_pvp("/value", i);
 ```
 
-### read a scalar as string
+### 将标量作为字符串读取 {#read-a-scalar-as-string}
 
 ```cpp
 alps::hdf5::archive ar("data.h5");
@@ -30,7 +30,7 @@ std::string s;
 ar >> alps::make_pvp("/value", s);
 ```
 
-### write a std::vector to hdf5
+### 将 std::vector 写入 hdf5 {#write-a-stdvector-to-hdf5}
 
 ```cpp
 alps::hdf5::archive ar("data.h5", "w");
@@ -38,7 +38,7 @@ std::vector<double> vec(5, 42);
 ar << alps::make_pvp("/path/2/vec", vec);
 ```
 
-### read a std::vector from hdf5
+### 从 hdf5 读取 std::vector {#read-a-stdvector-from-hdf5}
 
 ```cpp
 std::vector<double> vec;
@@ -46,7 +46,7 @@ alps::hdf5::archive ar("data.h5");
 ar >> alps::make_pvp("/path/2/vec", vec);
 ```
 
-### write a string to hdf5
+### 将字符串写入 hdf5 {#write-a-string-to-hdf5}
 
 ```cpp
 std::string str("foobar");
@@ -54,7 +54,7 @@ alps::hdf5::archive ar("data.h5", "w");
 ar << alps::make_pvp("/foo/bar", str);
 ```
 
-### read a string form hdf5
+### 从 hdf5 读取字符串 {#read-a-string-form-hdf5}
 
 ```cpp
 alps::hdf5::archive ar("data.h5");
@@ -62,17 +62,17 @@ std::string str;
 ar >> alps::make_pvp("/foo/bar", str);
 ```
 
-### write a c-array to hdf5
+### 将 C 数组写入 hdf5 {#write-a-c-array-to-hdf5}
 
 ```cpp
 long *d = new long[17];
-// fill the array
+// 填充数组
 alps::hdf5::archive ar("data.h5", "w");
 ar << alps::make_pvp("/c/array", d, 17);
 delete[] d;
 ```
 
-### read a c-array from hdf5
+### 从 hdf5 读取 C 数组 {#read-a-c-array-from-hdf5}
 
 ```cpp
 alps::hdf5::archive ar("data.h5");
@@ -82,7 +82,7 @@ ar >> alps::make_pvp("/c/array", d, size);
 delete[] d;
 ```
 
-### write / read a class to / from hdf5 (if the path inside a class does not start with "/", it is taken as a relative path. e.g d will be saved to "/my/class/value")
+### 将类写入 hdf5 / 从 hdf5 读取类（如果类内部的路径不以 "/" 开头，则视为相对路径。例如 `d` 将被保存到 "/my/class/value"） {#write--read-a-class-to--from-hdf5-if-the-path-inside-a-class-does-not-start-with--it-is-taken-as-a-relative-path-eg-d-will-be-saved-to-myclassvalue}
 
 ```cpp
 class my_class {
@@ -108,7 +108,7 @@ int main() {
 }
 ```
         
-### write / read an custom type to / from hdf5
+### 将自定义类型写入 hdf5 / 从 hdf5 读取 {#write--read-an-custom-type-to--from-hdf5}
 
 ```cpp
 typedef enum { A = 13, B = 23 } enum_type;
@@ -154,16 +154,16 @@ int main() {
 }
 ```
 
-### write an attribute to hdf5 (an attributes can only be scalar type or string)
+### 将属性写入 hdf5（属性只能是标量类型或字符串） {#write-an-attribute-to-hdf5-an-attributes-can-only-be-scalar-type-or-string}
 
 ```cpp
 alps::hdf5::archive ar("data.h5", "w");
-// the parent of an attribute must exist
+// 属性的父节点必须已存在
 ar.create_group("/foo");
 ar << alps::make_pvp("/foo/@bar", std::string("hello"));
 ```
 
-### read an attribute from hdf5
+### 从 hdf5 读取属性 {#read-an-attribute-from-hdf5}
 
 ```cpp
 alps::hdf5::archive ar("data.h5");

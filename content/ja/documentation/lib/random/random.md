@@ -5,49 +5,49 @@ description: "ALPS 乱数ライブラリ"
 weight: 1
 ---
 
-- [Multivariate normal distribution](#multivariate-normal-distribution)
-- [Runtime-polymorphic buffered generator classes](#runtime-polymorphic-buffered-generator-classes)
-- [Parallel random number generators](#parallel-random-number-generators)
-- [Wrappers to the SPRNG parallel random number library](#wrappers-to-the-sprng-parallel-random-number-library)
+- [多変量正規分布](#multivariate-normal-distribution)
+- [実行時多態なバッファ付き生成器クラス](#runtime-polymorphic-buffered-generator-classes)
+- [並列乱数生成器](#parallel-random-number-generators)
+- [SPRNG 並列乱数ライブラリのラッパー](#wrappers-to-the-sprng-parallel-random-number-library)
 
-The Random library provides extensions to the Boost Random library, in particular a multivariate normal distribution and parallel random number generators.
+Random ライブラリは Boost Random ライブラリに対する拡張を提供します。特に、多変量正規分布と並列乱数生成器を提供します。
 
-## Multivariate normal distribution
+## 多変量正規分布 {#multivariate-normal-distribution}
 
-The multivariate_normal_distribution class template implements a multi-variate normal distribution of correlated normally distributed random numbers.
+multivariate_normal_distribution クラステンプレートは、相関のある正規分布乱数を生成する多変量正規分布を実装します。
 
-Multivariate normally distributed random numbers are sequences of n random numbers, distributed with given mean values M(i), and covariance matrix Cov(i,j).
+多変量正規分布に従う乱数とは、与えられた平均値 M(i) と共分散行列 Cov(i,j) に従って分布する n 個の乱数の列です。
 
-Instead of using a sequence type aresult_type the design decision was to keep the underlying real number type as the `result_type`. Hence, n succesive calls are required to obtain all n multivariate normal numbers. This removes the need to choose a specific container type asresult_type, while still allowing any container to be filled using, for example, `std::generate`.
+シーケンス型を `result_type` として用いるのではなく、基底となる実数型を `result_type` のままにするという設計判断がなされました。そのため、n 個の多変量正規乱数をすべて得るには n 回の連続した呼び出しが必要です。これにより、`result_type` として特定のコンテナ型を選ぶ必要がなくなり、しかも例えば `std::generate` を用いて任意のコンテナを埋めることができます。
 
-The constructor of the distribution takes the Cholesky decomposition C of the covariance matrix Cov = C[sup T]C, and the vector of mean values M. The algoritm used first creates a vector v of n normally distributed random numbers with 0 mean and unit variance and then calculates the multivariate randim numbers using the equation m + C * v.
+この分布のコンストラクタは、共分散行列 Cov = C C<sup>T</sup> のコレスキー分解 C と、平均値のベクトル M を受け取ります。用いられるアルゴリズムは、まず平均 0・分散 1 の正規分布に従う n 個の乱数からなるベクトル v を生成し、次に式 M + C * v によって多変量乱数を計算します。
 
-## Runtime-polymorphic buffered generator classes
+## 実行時多態なバッファ付き生成器クラス {#runtime-polymorphic-buffered-generator-classes}
 
-- [Introduction](#introduction)
-- [Example 1: a buffered generator](#example-1-a-buffered-generator)
-- [Example 2: a buffered engine](#example-2-a-buffered-engine)
+- [はじめに](#introduction)
+- [使用例 1：バッファ付き生成器](#example-1-a-buffered-generator)
+- [使用例 2：バッファ付きエンジン](#example-2-a-buffered-engine)
 
-### Introduction
+### はじめに {#introduction}
 
-`Boost.Random` and the TR1 random number library provide a number of efficient pseudo random number generators. These pseudo random number generators follow an algorithmic prescription to generate numbers that look "sufficiently" random to be used in place of true random numbers. Since, however these "random numbers" are not truly random, one has to be careful when using them for high-precision Monte Carlo simulations. Experience has shown that the only reliable test for the quality of a random number generator for a given application is to redo the calculation with more than one type of random number generator.
+`Boost.Random` と TR1 の乱数ライブラリは、効率的な擬似乱数生成器を多数提供しています。これらの擬似乱数生成器は、真の乱数の代わりに使えるほど「十分に」ランダムに見える数を生成するアルゴリズム上の規則に従っています。しかし、これらの「乱数」は真にランダムではないため、高精度のモンテカルロシミュレーションで使用する際には注意が必要です。経験上、特定の用途に対する乱数生成器の品質を確かめる唯一の信頼できる検査は、複数の種類の乱数生成器を用いて計算をやり直すことです。
 
-In order to facilitate the switching of random number engines at runtime, we here provide polymorphic generator classes. Since the cost os a virtual operator(), requiring a virtual function call for every single number is prohibitive in high performance applications, the buffered_generator uses a virtual function [memfunref alps::buffered_generator::fill_buffer fill_buffer] to generate not just one but a sequence of numbers, and then return values from that buffer using an inlines <code>operator()</code> until the buffer is exhausted.
+実行時に乱数エンジンを切り替えやすくするために、ここでは多態的な生成器クラスを提供します。仮想 `operator()` のコスト、すなわち 1 つの数ごとに仮想関数呼び出しが必要になるコストは、高性能アプリケーションでは許容できないため、buffered_generator は仮想関数 `fill_buffer` を用いて 1 つではなく一連の数を生成し、バッファが尽きるまではインライン化された `operator()` によってそのバッファから値を返します。
 
-We provide an abstract class template buffered_generator<ResultType> and a concrete derived class template basic_buffered_generator<GeneratorType,ResultType> which uses a given generator to fill the buffer.
+抽象クラステンプレート buffered_generator<ResultType> と、与えられた生成器を用いてバッファを埋める具象派生クラステンプレート basic_buffered_generator<GeneratorType,ResultType> を提供します。
 
-Since generators can have different ranges, we additionally provide, for convenience, a buffered_uniform_01<RealType> random number generator class template (with the concrete derived template basic_buffered_uniform_01<Engine,RealType>). This template models a uniform random number generator by providing `min()` and `max()` functions and can thus be used with any of the distributions of `Boost.Random`.
+生成器ごとに値域が異なりうるため、利便性のために乱数生成器クラステンプレート buffered_uniform_01<RealType>（具象派生テンプレート basic_buffered_uniform_01<Engine,RealType> を伴う）も追加で提供します。このテンプレートは `min()` と `max()` 関数を提供することで一様乱数生成器をモデル化しており、したがって `Boost.Random` の任意の分布と組み合わせて使用できます。
 
-### Example 1: a buffered generator
+### 使用例 1：バッファ付き生成器 {#example-1-a-buffered-generator}
 
-The first example shows how a buffered generator can be created and used in a simulation.
+最初の例は、バッファ付き生成器を作成してシミュレーションで使用する方法を示します。
 
 ```cpp
 #include <alps/random/buffered_generator.hpp>
 #include <boost/random.hpp>
 #include <iostream>
 
-// A simple example simulation - usually it will be much more complex
+// 簡単なシミュレーションの例。通常はもっとずっと複雑になります
 double simulate(alps::buffered_generator<double>& gen)
 {
     double sum=0;
@@ -56,7 +56,7 @@ double simulate(alps::buffered_generator<double>& gen)
     return sum;
 }
 
-// create a buffered_generator
+// buffered_generator を作成する
 template <class RNG>
 void simulate_it()
 {
@@ -68,7 +68,7 @@ void simulate_it()
     std::cout << simulate(gen) << std::endl;
 }
 
-// call the simulation with two different generators
+// 2 種類の生成器でシミュレーションを呼び出す
 int main()
 {
     simulate_it<boost::mt11213b>();
@@ -76,15 +76,15 @@ int main()
 }
 ```
 
-### Example 2: a buffered engine
-The next example uses a polymorphic `buffered_uniform_01` generator as a uniform random number generation engine to create variates with different distributions: uniform and normally distributed. Note that the buffered_generator is a model of Generator but not of UniformRandomNumberGenerator and can thus not be used as an engine in a `variate_generator`.
+### 使用例 2：バッファ付きエンジン {#example-2-a-buffered-engine}
+次の例では、多態的な `buffered_uniform_01` 生成器を一様乱数生成エンジンとして用い、一様分布と正規分布という異なる分布に従う変量を生成します。buffered_generator は Generator のモデルですが UniformRandomNumberGenerator のモデルではないため、`variate_generator` のエンジンとしては使用できないことに注意してください。
 
 ```cpp
 #include <alps/random/buffered_uniform_01.hpp>
 #include <boost/random.hpp>
 #include <iostream>
 
-// A simple example simulation - usually it will be much more complex
+// 簡単なシミュレーションの例。通常はもっとずっと複雑になります
 double simulate(alps::buffered_uniform_01<double>& gen)
 {
     double sum=0;
@@ -98,7 +98,7 @@ double simulate(alps::buffered_uniform_01<double>& gen)
     return sum;
 }
 
-// create a buffered_generator
+// buffered_generator を作成する
 template <class RNG>
 void simulate_it()
 {
@@ -106,7 +106,7 @@ void simulate_it()
     std::cout << simulate(gen) << std::endl;
 }
 
-// call the simulation with two different generators
+// 2 種類の生成器でシミュレーションを呼び出す
 int main()
 {
     simulate_it<boost::mt11213b>();
@@ -114,118 +114,122 @@ int main()
 }
 ```
 
-## Parallel random number generators
+## 並列乱数生成器 {#parallel-random-number-generators}
 
-- [Introduction to Parallel Random Number Generator](#introduction-to-parallel-random-number-generator)
-- [Parallel Uniform Random Number Generator concept](#parallel-uniform-random-number-generator-concept)
-- [Named parameters interface](#named-parameters-interface)
-- [Parallel seeding functions](#parallel-seeding-functions)
-- [Parallel random number generators](#parallel-random-number-generators)
+- [並列乱数生成器の概要](#introduction-to-parallel-random-number-generator)
+- [並列一様乱数生成器のコンセプト](#parallel-uniform-random-number-generator-concept)
+- [名前付きパラメータインターフェース](#named-parameters-interface)
+- [並列シード設定関数](#parallel-seeding-functions)
+- [利用可能な並列生成器](#parallel-random-number-generators-1)
 
-### Introduction to Parallel Random Number Generator
+### 並列乱数生成器の概要 {#introduction-to-parallel-random-number-generator}
 
-Stochastic simulations on parallel machines face an additional problem over simulations on a single CPU: we not only need one random number stream but uncorrelated random number streams for each CPU. Since massively parallel machines with 65536 CPUs exist, this can be a formidable challenge.
+並列計算機上の確率的シミュレーションには、単一 CPU 上のシミュレーションにはない問題がもう 1 つあります。乱数ストリームが 1 本あればよいのではなく、CPU ごとに互いに相関のない乱数ストリームが必要になるのです。65536 個の CPU を持つ超並列計算機も存在するため、これは非常に難しい課題になりえます。
 
-The [Scalable Parallel Pseuo Random Number Generators Library (SPRNG)](https://web.archive.org/web/20260213000904/http://sprng.org/) is a C-library that was designed to solve this challenge. As explained in detail in the [SPRNG paper](https://web.archive.org/web/20260213000904/http://sprng.org/Version1.0/paper/node7.html), there are several methods of creating independent parallel random number streams, using parametrization of the generator, or cycle division techniques.
+[Scalable Parallel Pseudo Random Number Generators Library (SPRNG)](https://web.archive.org/web/20260213000904/http://sprng.org/) は、この課題を解決するために設計された C ライブラリです。[SPRNG の論文](https://web.archive.org/web/20260213000904/http://sprng.org/Version1.0/paper/node7.html)で詳しく説明されているように、生成器のパラメータ化やサイクル分割の手法を用いるなど、独立な並列乱数ストリームを作成する方法はいくつかあります。
 
-Since the method to create independent streams depends on the choice of generator, no generic seeding can be implemented, but the seeding mechanism is specific to the generator. However, a common interface is possible, and we follow the design of the SPRNG library by requiring the following two parameters next to a global seed
+独立なストリームを作成する方法は生成器の選択に依存するため、汎用的なシード設定は実装できず、シード設定の仕組みは生成器固有のものになります。しかし、共通のインターフェースは可能であり、私たちは SPRNG ライブラリの設計に従い、グローバルシードに加えて次の 2 つのパラメータを要求します。
 
-- `stream_number`: the number of the current stream
-- `total_streams`: the total number of streams required
+- `stream_number`：現在のストリームの番号
+- `total_streams`：必要なストリームの総数
 
-Any parallel random number generator has to guarantee that generators created with the same values of `total_streams`, `global_seed` but different values for `stream_number` produce independent non-overlapping sequences of random numbers. In a parallel application, typically the node number is chosen as `stream_number` and the total number of nodes as `total_streams`.
+どの並列乱数生成器も、`total_streams` と `global_seed` が同じ値で `stream_number` が異なる値で作成された生成器が、互いに独立で重なりのない乱数列を生成することを保証しなければなりません。並列アプリケーションでは、典型的にはノード番号を `stream_number` に、ノードの総数を `total_streams` に選びます。
 
-### Parallel Uniform Random Number Generator concept
+### 並列一様乱数生成器のコンセプト {#parallel-uniform-random-number-generator-concept}
 
-A parallel uniform random number generator is a refinement of the UniformRandomNumberGenerator that provides not one but many independent streams (sequences) of uniform random numbers.
+並列一様乱数生成器は UniformRandomNumberGenerator を精緻化したもので、一様乱数のストリーム（列）を 1 本だけでなく、互いに独立なものを多数提供します。
 
-In the following table,
+以下の表において、
 
-- `X` denotes a model of the concept ParallelUniformRandomNumberGenerator.
-- `v` is an object of typeX.
-- `s` is an integral value.
-- `num` and `total` are unsigned integral values saitsfying `num < total`.
-- `first` and `last` are input iterators with a value type convertible to `unsigned int`. `first` is required to be non-const.
-Parallel uniform random number generators seeded with the same values of `num` and `total` must produce independent non-overlapping sequences of random numbers, if all other arguments besides v are equivalent, including where applicable, the values of the range `[first, last)`.
+- `X` はコンセプト ParallelUniformRandomNumberGenerator のモデルを表します。
+- `v` は型 `X` のオブジェクトです。
+- `s` は整数値です。
+- `num` と `total` は `num < total` を満たす符号なし整数値です。
+- `first` と `last` は値型が `unsigned int` に変換可能な入力イテレータです。`first` は非 const である必要があります。
 
-**Table 3.1. ParallelUniformRandomNumberGenerator requirements**
+`total` の値が同じで `num` の値が異なるようにシードされた並列一様乱数生成器は、`v` 以外のすべての引数（該当する場合は範囲 `[first, last)` の値も含む）が等価であれば、互いに独立で重なりのない乱数列を生成しなければなりません。
 
-| **Expression** | **Return type** | **Note** |
+**表 3.1. ParallelUniformRandomNumberGenerator の要件**
+
+| **式** | **戻り値の型** | **備考** |
 | :------------- | :-------------- | :------- |
-| `seed(v,num,total)` | `void` | default parallel seeding of `v` |
-| `seed(v,num,total,s)` | `void` | parallel seeding of `v` from a seed `s` |
-| `seed(v,num,total,first,last)` | `void` | parallel seeding of `v` from two iterators. The semantics is identical to that of the seeding of a UniformRandomNumberGenerator from a pair of iterators, with the only distinction that for identical elements in the range `[first, last)` and identical values of total but different values of `num`, independent non-overlapping sequences of random numbers will be produced by the generator. |
+| `seed(v,num,total)` | `void` | `v` のデフォルトの並列シード設定 |
+| `seed(v,num,total,s)` | `void` | シード `s` による `v` の並列シード設定 |
+| `seed(v,num,total,first,last)` | `void` | 2 つのイテレータによる `v` の並列シード設定。意味論は、イテレータの組による UniformRandomNumberGenerator のシード設定と同一ですが、唯一の違いとして、範囲 `[first, last)` の要素が同一で total の値も同一だが `num` の値が異なる場合、生成器は互いに独立で重なりのない乱数列を生成します。 |
 
-### Named parameters interface
+### 名前付きパラメータインターフェース {#named-parameters-interface}
 
-To simplify seeding of parallel random number generators, the generators provided in this library implement a named parameter interface:
+並列乱数生成器のシード設定を簡単にするため、このライブラリで提供される生成器は名前付きパラメータインターフェースを実装しています。
 
-**Table 3.2. ParallelUniformRandomNumberGenerator named parameters interface**
+**表 3.2. ParallelUniformRandomNumberGenerator の名前付きパラメータインターフェース**
 
-| **Expression** | **Return type** | **Note** |
+| **式** | **戻り値の型** | **備考** |
 | :------------- | :-------------- | :------- |
-| `X::max_streams` | `int` | the maximum number of independent streams provided by `X` |
-| `X(...)` | `X` | creates an object of type `X` with the named parameter arguments given in the table below |
-| `v.seed(...)` | `void` | seeds `v` with the named parameter arguments given in the table below |
-| `v.seed(first,last,...)` | `void` | seeds `v` with the range of values given by `[first, last)`, and the named parameter arguments given in the table below |
+| `X::max_streams` | `int` | `X` が提供する独立なストリームの最大数 |
+| `X(...)` | `X` | 下表に示す名前付きパラメータ引数を用いて型 `X` のオブジェクトを作成します |
+| `v.seed(...)` | `void` | 下表に示す名前付きパラメータ引数を用いて `v` をシードします |
+| `v.seed(first,last,...)` | `void` | `[first, last)` で与えられる値の範囲と、下表に示す名前付きパラメータ引数を用いて `v` をシードします |
 
 
-using the following parameters:
+使用するパラメータは次のとおりです。
 
-**Table 3.3. Named parameters for seeding of a ParallelUniformRandomNumberGenerator**
+**表 3.3. ParallelUniformRandomNumberGenerator のシード設定のための名前付きパラメータ**
 
-| **Parameter name** | **Default** | **Legal values** |
+| **パラメータ名** | **デフォルト** | **有効な値** |
 | :----------------- | :---------- | :--------------- |
 | `total_streams` | 1 | `0 <= total_streams < X::max_streams` |
 | `stream_number` | 0 | `0 <= stream_number < total_streams` |
 | `global_seed` | 0 |  |
 
-Parallel uniform random number generators created with the same values of `total_streams`, `global_seed` but different values for `stream_number` will produce independent non-overlapping sequences of random numbers.
+`total_streams` と `global_seed` が同じ値で `stream_number` が異なる値で作成された並列一様乱数生成器は、互いに独立で重なりのない乱数列を生成します。
 
-### Parallel seeding functions
+### 並列シード設定関数 {#parallel-seeding-functions}
 
-The headers [`alps/random/parallel/seed.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/seed.hpp) and [`alps/random/parallel/mpi.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/mpi.hpp) provide default implementations of the parallel seeding functions required by the ParallelUniformRandomNumberGenerator concept, and additional convencience functions.
+ヘッダー [`alps/random/parallel/seed.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/seed.hpp) と [`alps/random/parallel/mpi.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/mpi.hpp) は、ParallelUniformRandomNumberGenerator コンセプトが要求する並列シード設定関数のデフォルト実装と、追加の便利な関数を提供します。
 
-### Parallel random number generators
+### 利用可能な並列生成器 {#parallel-random-number-generators-1}
 
-The ALPS Random library includes a 64-bit linear congruential generator and the WELL generators in the headers [`alps/random/parallel/lcg64.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/lcg64.hpp) and [`alps/random/parallel/well.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/well.hpp).
+ALPS Random ライブラリには、64 ビット線形合同法生成器と WELL 生成器が、ヘッダー [`alps/random/parallel/lcg64.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/lcg64.hpp) と [`alps/random/parallel/well.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/well.hpp) に含まれています。
 
-The 64-bit linear congruential generator template `alps::random::parallel::lcg64` comes with three predfined instantiations [`lcg64a`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/lcg64.hpp), [`lcg64b`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/lcg64.hpp), and [`lcg64c`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/lcg64.hpp), using three well-tested choices of multipliers. As for other linear congruential generators, the recursion relation x(n+1) := (a * x(n) + c) mod m is used. In this implementation, m=2^64 and the multiplier a, which is given as template parameter is different for the three generators . The prime additive constant c is chosen depending on the stream number, thus giving independent sequences for each stream.
+64 ビット線形合同法生成器テンプレート `alps::random::parallel::lcg64` には、十分に検証された 3 通りの乗数を用いる 3 つの定義済みインスタンス化 `lcg64a`、`lcg64b`、`lcg64c` が用意されています。他の線形合同法生成器と同様に、漸化式 x(n+1) := (a * x(n) + c) mod m が用いられます。この実装では m=2^64 であり、テンプレート引数として与えられる乗数 a は 3 つの生成器でそれぞれ異なります。素数の加算定数 c はストリーム番号に応じて選ばれるため、各ストリームに対して独立な列が得られます。
 
-The WELL generators provided by two instantiations [`well512a`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/well.hpp) and [`well1024a`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/well.hpp) of the class template `alps::random::parallel::well` model a parallel uniform pseude random number generator, whose algorithm is described in [Improved Long-Period Generators Based on Linear Recurrences Modulo 2, F. Panneton, P. L'Ecuyer and M. Matsumoto, submitted to ACM TOMS](https://doi.org/10.1145/1132973.1132974). The parallel seeding is based on stochastic cycle division: \* The single seed method calls a pseudo-random number generator (default: `alps::lcg64a`), which provides the random seeds for `total_streams` WELL generators. \* In the iterator method the state vector of all `total_streams` WELL generators is filled from a buffer.
+クラステンプレート `alps::random::parallel::well` の 2 つのインスタンス化 `well512a` と `well1024a` によって提供される WELL 生成器は、並列一様擬似乱数生成器をモデル化しており、そのアルゴリズムは [Improved Long-Period Generators Based on Linear Recurrences Modulo 2, F. Panneton, P. L'Ecuyer and M. Matsumoto, submitted to ACM TOMS](https://doi.org/10.1145/1132973.1132974) に記述されています。並列シード設定は確率的サイクル分割に基づいています。
 
-## Wrappers to the SPRNG parallel random number library
+- 単一シード方式では、擬似乱数生成器（デフォルト：`alps::lcg64a`）を呼び出し、`total_streams` 個の WELL 生成器のための乱数シードを得ます。
+- イテレータ方式では、`total_streams` 個すべての WELL 生成器の状態ベクトルをバッファから埋めます。
 
-- [Introduction to Wrappers](#introduction-to-wrappers)
-- [SPRNG wrappers](#sprng-wrappers)
-- [Building SPRNG](#building-sprng)
+## SPRNG 並列乱数ライブラリのラッパー {#wrappers-to-the-sprng-parallel-random-number-library}
 
-### Introduction to Wrappers
+- [ラッパーの概要](#introduction-to-wrappers)
+- [SPRNG ラッパー](#sprng-wrappers)
+- [SPRNG のビルド](#building-sprng)
 
-The [Scalable Parallel Pseuo Random Number Generators Library (SPRNG)](https://web.archive.org/web/20260213000904/http://sprng.org/) is the most widely used and portable C-library for parallel random number generators. This header provides Boost.Random and TR1-conforming wrappers to the generators in the SPRNG library.
+### ラッパーの概要 {#introduction-to-wrappers}
 
-### SPRNG wrappers
+[Scalable Parallel Pseudo Random Number Generators Library (SPRNG)](https://web.archive.org/web/20260213000904/http://sprng.org/) は、並列乱数生成器のための C ライブラリとして最も広く使われ、移植性の高いものです。このヘッダーは、SPRNG ライブラリの生成器に対する Boost.Random および TR1 準拠のラッパーを提供します。
 
-In addition to the members required for a parallel random number generator the SPNRG wrappers provide the follwing, where X is the type of a SPRNG generators and v and object of that type:
+### SPRNG ラッパー {#sprng-wrappers}
+
+並列乱数生成器に要求されるメンバーに加えて、SPRNG ラッパーは以下を提供します。ここで X は SPRNG 生成器の型、v はその型のオブジェクトです。
 
 
-| **Expression** | **Notes** |
+| **式** | **備考** |
 | :------------- | :-------- |
-| `X::sprng_type` | the integer SPRNG random number generator type |
-| `X::max_param` | the number of different parameter values allowed for the generator |
+| `X::sprng_type` | SPRNG 乱数生成器の種類を表す整数 |
+| `X::max_param` | この生成器で許されるパラメータ値の種類数 |
 
-The named parameters follow the convention for parallel random number generators, with the addition of one extra named parameter.
+名前付きパラメータは並列乱数生成器の規約に従いますが、名前付きパラメータが 1 つ追加されています。
 
-| **Parameter name** | **Default** | **Legal values** |
+| **パラメータ名** | **デフォルト** | **有効な値** |
 | :----------------- | :---------- | :--------------- |
 | parameter | 0 | `0 <= parameter < X::max_param` |
 
-This parameter parametrizes the generators, e.g. by choosing different multipliers in a linear congruential generator. Generators with identical seeds, but different parameters are guaranteed to provide independent sequences of random numbers. Since the value of `max_param` is typically small, the use of this extra parameter is limited, and it is in general better to obtain independent sequences by using different values for the `stream_number` parameter.
+このパラメータは、例えば線形合同法生成器で異なる乗数を選ぶといった形で生成器をパラメータ化します。シードが同一でパラメータが異なる生成器は、互いに独立な乱数列を与えることが保証されます。`max_param` の値は通常小さいため、この追加パラメータの用途は限られており、一般には `stream_number` パラメータに異なる値を用いて独立な列を得るほうがよいでしょう。
 
-The following table lists the specific values of the constants for the various SPRNG Generators:
+次の表に、各種 SPRNG 生成器の定数の具体的な値を示します。
 
 
-| **SPRNG generator** | **sprng_type** | **max_streams** | **max_param** |
+| **SPRNG 生成器** | **sprng_type** | **max_streams** | **max_param** |
 | :------------------ | :------------- | :-------------- | :------------ |
 | `alps::random::sprng::lfg` | 0 | 2^31-1 | 11 |
 | `alps::random::sprng::lcg` | 1 | 2^19 | 7 |
@@ -234,12 +238,12 @@ The following table lists the specific values of the constants for the various S
 | `alps::random::sprng::mlfg` | 4 | 2^31-1 | 11 |
 | `alps::random::sprng::pmlcg` | 5 | 2^30 | 1 |
 
-The class members and their semantics are the same as those defined in the parallel random number generator concepts.
+クラスのメンバーとその意味論は、並列乱数生成器のコンセプトで定義されたものと同じです。
 
-### Building SPRNG
+### SPRNG のビルド {#building-sprng}
 
-The SPRNG wrappers are a header-only library but executables will need to be linked with the SPRNG library, which can be downloaded in source form from the [SPRNG web page](https://web.archive.org/web/20260213000904/http://sprng.org/).
+SPRNG ラッパーはヘッダーオンリーのライブラリですが、実行ファイルは SPRNG ライブラリとリンクする必要があります。SPRNG ライブラリは [SPRNG のウェブページ](https://web.archive.org/web/20260213000904/http://sprng.org/)からソース形式でダウンロードできます。
 
-ALPS is built with CMake and does not build SPRNG or search for it; only the wrapper headers in `alps/random/sprng/` are installed. To use them, build SPRNG yourself and add its include directory and library to your own project's build (for example with `target_include_directories` and `target_link_libraries` in CMake).
+ALPS は CMake でビルドされ、SPRNG をビルドしたり検索したりはしません。インストールされるのは `alps/random/sprng/` にあるラッパーヘッダーのみです。これらを使用するには、SPRNG を自分でビルドし、そのインクルードディレクトリとライブラリを自分のプロジェクトのビルドに追加してください（例えば CMake の `target_include_directories` と `target_link_libraries` を使用します）。
 
-The PMLCG generator additionally needs the [GMP](https://gmplib.org/) library, which then also has to be linked.
+PMLCG 生成器にはさらに [GMP](https://gmplib.org/) ライブラリが必要であり、その場合はこれもリンクする必要があります。

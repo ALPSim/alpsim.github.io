@@ -7,13 +7,13 @@ description: "ALPS 乱数生成器"
 weight: 3
 ---
 
-## The Random Library
+## 乱数ライブラリ {#the-random-library}
 
-- [Multivariate normal distribution](random#multivariate-normal-distribution)
-- [Runtime-polymorphic buffered generator classes](random#runtime-polymorphic-buffered-generator-classes)
-- [Parallel random number generators](random#parallel-random-number-generators)
-- [Wrappers to the SPRNG parallel random number library](random#wrappers-to-the-sprng-parallel-random-number-library)
+- [多変量正規分布](random#multivariate-normal-distribution)
+- [実行時多態なバッファ付き生成器クラス](random#runtime-polymorphic-buffered-generator-classes)
+- [並列乱数生成器](random#parallel-random-number-generators)
+- [SPRNG 並列乱数ライブラリのラッパー](random#wrappers-to-the-sprng-parallel-random-number-library)
 
-## Reference
+## リファレンス {#reference}
 
-The C++ interface is documented in the [headers](https://github.com/ALPSim/ALPS/tree/master/src/alps/random/include/alps/random).
+C++ インターフェースは[ヘッダー](https://github.com/ALPSim/ALPS/tree/master/src/alps/random/include/alps/random)に記述されています。
