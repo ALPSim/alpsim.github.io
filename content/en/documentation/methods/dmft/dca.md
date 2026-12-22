@@ -48,7 +48,7 @@ so $t'$ is the hopping to the second neighbor along the chain in 1D, on both dia
 
 The clusters are defined in three files of the ALPS source, in `src/apps/dmft/dca/libcluster/`:
 
-- `cluster.xml`: two-dimensional Betts clusters, from `Betts2D-1A` (one site) through `Betts2D-4A`, `Betts2D-8A`, ... to `Betts2D-256A`.
+- `cluster.xml`: two-dimensional Betts clusters, from `Betts2D-1A` (one site) through `Betts2D-4A`, `Betts2D-8A`, ... to `Betts2D-256A`. It also holds the `Betts3D` and `Kent3D` clusters of `cluster3d.xml`, and the three-dimensional `Fuchs3D` clusters, from `Fuchs3D-46B` to `Fuchs3D-1000B`, which are in no other file.
 - `cluster1d.xml`: chains, from `Chain1D_1` to `Chain1D_16`.
 - `cluster3d.xml`: three-dimensional clusters, from `Betts3D-1A` to `Betts3D-36A`, and `Kent3D-8A` to `Kent3D-102A`.
 
@@ -118,7 +118,7 @@ Any parameter can also be given on the command line, for example `dca parm.ini -
 | sc.NAMBU | Superconducting calculation in Nambu space (default false). |
 | dca.ETA1_INIT, dca.ETA2_INIT, dca.ETA1, dca.ETA2 | d-wave pairing fields in the first iteration only, and in every iteration (default 0). |
 
-The `_INIT` fields break the symmetry at the start and are switched off after the first iteration, so that the order, if it survives, is spontaneous.
+The `_INIT` fields break the symmetry at the start and are switched off after the first iteration, so that the order, if it survives, is spontaneous. They enter only the starting $G_0$, so they are ignored when `dca.G0_OMEGA_INPUT` already exists.
 
 ### Self-consistency
 
@@ -167,7 +167,7 @@ with h5py.File("alps_solver_in.h5gf", "r") as fin, h5py.File("alps_solver_out.h5
 
 `dca` prints the change of $G$ in every iteration, and says whether it stopped because the change fell below `sc.SELFCONSISTENCY_CONVERGENCE` or after `sc.MAX_IT` iterations. Usually you run a fixed number of iterations and judge the convergence from the output afterwards. Near a phase transition the loop converges slowly, and many more iterations are needed than far from it.
 
-With `sc.WRITE_ITERATIONS = true`, iteration `n` writes text files `G0_omega_n`, `G0_tau_n`, `G_omega_n`, `G_tau_n` and `selfenergy_n`, and all of them to `Greens_n.h5`. The Matsubara functions are symmetrized over the spins and the cluster's point group; `G_tau_n` is the solver's $G(\tau)$ as it returned it.
+With `sc.WRITE_ITERATIONS = true`, iteration `n` writes text files `G0_omega_n`, `G0_tau_n`, `G_omega_n`, `G_tau_n` and `selfenergy_n`, and the three Matsubara functions, $G$, $G_0$ and $\Sigma$, to `Greens_n.h5`. The Matsubara functions are symmetrized over the spins and the cluster's point group; `G_tau_n` is the solver's $G(\tau)$ as it returned it.
 
 To continue a run, start `dca` again with `dca.G0_OMEGA_INPUT` set to the previous `dca.G0_OMEGA_OUTPUT`. `dca` refuses a file computed for a different `BETA`, `NMATSUBARA`, cluster or `FLAVORS`. With `sc.MAX_IT = 1` and the same file for both, each call of `dca` runs one iteration and continues from the previous one, which lets you change solver parameters, such as the random seed, between iterations.
 
@@ -181,5 +181,5 @@ When you publish results obtained with `dca`, cite the ALPS release paper on the
 
 - M. H. Hettler, A. N. Tahvildar-Zadeh, M. Jarrell, T. Pruschke and H. R. Krishnamurthy, Nonlocal dynamical correlations of strongly interacting electron systems, Phys. Rev. B 58, R7475 (1998).
 - T. Maier, M. Jarrell, T. Pruschke and M. H. Hettler, Quantum cluster theories, Rev. Mod. Phys. 77, 1027 (2005).
-- E. Gull, P. Werner, X. Wang, M. Troyer and A. J. Millis, Momentum-sector-selective metal-insulator transition in the eight-site dynamical mean-field approximation to the Hubbard model in two dimensions, Phys. Rev. B 80, 245102 (2009).
+- E. Gull, O. Parcollet, P. Werner and A. J. Millis, Momentum-sector-selective metal-insulator transition in the eight-site dynamical mean-field approximation to the Hubbard model in two dimensions, Phys. Rev. B 80, 245102 (2009).
 - E. Gull, O. Parcollet and A. J. Millis, Superconductivity and the pseudogap in the two-dimensional Hubbard model, Phys. Rev. Lett. 110, 216405 (2013).

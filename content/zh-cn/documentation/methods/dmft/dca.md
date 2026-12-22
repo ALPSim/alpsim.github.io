@@ -48,7 +48,7 @@ weight: 10
 
 团簇定义在 ALPS 源码 `src/apps/dmft/dca/libcluster/` 下的三个文件中：
 
-- `cluster.xml`：二维 Betts 团簇，从 `Betts2D-1A`（单格点）经 `Betts2D-4A`、`Betts2D-8A`、… 到 `Betts2D-256A`。
+- `cluster.xml`：二维 Betts 团簇，从 `Betts2D-1A`（单格点）经 `Betts2D-4A`、`Betts2D-8A`、… 到 `Betts2D-256A`。它还包含 `cluster3d.xml` 中的 `Betts3D` 和 `Kent3D` 团簇，以及其他文件中都没有的三维 `Fuchs3D` 团簇（从 `Fuchs3D-46B` 到 `Fuchs3D-1000B`）。
 - `cluster1d.xml`：链，从 `Chain1D_1` 到 `Chain1D_16`。
 - `cluster3d.xml`：三维团簇，从 `Betts3D-1A` 到 `Betts3D-36A`，以及从 `Kent3D-8A` 到 `Kent3D-102A`。
 
@@ -118,7 +118,7 @@ dca parm.ini
 | sc.NAMBU | 在 Nambu 空间中进行超导计算（默认 false）。 |
 | dca.ETA1_INIT, dca.ETA2_INIT, dca.ETA1, dca.ETA2 | d 波配对场，分别只在第一次迭代中和在每次迭代中施加（默认 0）。 |
 
-`_INIT` 场用于在开始时破缺对称性，第一次迭代后即关闭；因此若有序相得以保持，它就是自发的。
+`_INIT` 场用于在开始时破缺对称性，第一次迭代后即关闭；因此若有序相得以保持，它就是自发的。它们只进入初始的 $G_0$，所以当 `dca.G0_OMEGA_INPUT` 已存在时会被忽略。
 
 ### 自洽循环
 
@@ -167,7 +167,7 @@ with h5py.File("alps_solver_in.h5gf", "r") as fin, h5py.File("alps_solver_out.h5
 
 `dca` 在每次迭代中打印 $G$ 的变化，并说明它停止的原因：变化低于 `sc.SELFCONSISTENCY_CONVERGENCE`，或已完成 `sc.MAX_IT` 次迭代。通常的做法是运行固定次数的迭代，之后再根据输出判断收敛情况。在相变附近，循环收敛缓慢，所需的迭代次数比远离相变时多得多。
 
-当 `sc.WRITE_ITERATIONS = true` 时，第 `n` 次迭代会写出文本文件 `G0_omega_n`、`G0_tau_n`、`G_omega_n`、`G_tau_n` 和 `selfenergy_n`，并把它们全部写入 `Greens_n.h5`。松原函数已按自旋和团簇的点群对称化；`G_tau_n` 是求解器原样返回的 $G(\tau)$。
+当 `sc.WRITE_ITERATIONS = true` 时，第 `n` 次迭代会写出文本文件 `G0_omega_n`、`G0_tau_n`、`G_omega_n`、`G_tau_n` 和 `selfenergy_n`，并把三个松原函数 $G$、$G_0$ 和 $\Sigma$ 写入 `Greens_n.h5`。松原函数已按自旋和团簇的点群对称化；`G_tau_n` 是求解器原样返回的 $G(\tau)$。
 
 要继续计算，把 `dca.G0_OMEGA_INPUT` 设为上次的 `dca.G0_OMEGA_OUTPUT`，再次运行 `dca`。若文件是用不同的 `BETA`、`NMATSUBARA`、团簇或 `FLAVORS` 计算的，`dca` 会拒绝读取。若设 `sc.MAX_IT = 1` 并让输入和输出使用同一个文件，则每次调用 `dca` 都会接着上一次运行一次迭代，这样就可以在迭代之间改变求解器的参数，例如随机数种子。
 
@@ -181,5 +181,5 @@ with h5py.File("alps_solver_in.h5gf", "r") as fin, h5py.File("alps_solver_out.h5
 
 - M. H. Hettler, A. N. Tahvildar-Zadeh, M. Jarrell, T. Pruschke and H. R. Krishnamurthy, Nonlocal dynamical correlations of strongly interacting electron systems, Phys. Rev. B 58, R7475 (1998).
 - T. Maier, M. Jarrell, T. Pruschke and M. H. Hettler, Quantum cluster theories, Rev. Mod. Phys. 77, 1027 (2005).
-- E. Gull, P. Werner, X. Wang, M. Troyer and A. J. Millis, Momentum-sector-selective metal-insulator transition in the eight-site dynamical mean-field approximation to the Hubbard model in two dimensions, Phys. Rev. B 80, 245102 (2009).
+- E. Gull, O. Parcollet, P. Werner and A. J. Millis, Momentum-sector-selective metal-insulator transition in the eight-site dynamical mean-field approximation to the Hubbard model in two dimensions, Phys. Rev. B 80, 245102 (2009).
 - E. Gull, O. Parcollet and A. J. Millis, Superconductivity and the pseudogap in the two-dimensional Hubbard model, Phys. Rev. Lett. 110, 216405 (2013).

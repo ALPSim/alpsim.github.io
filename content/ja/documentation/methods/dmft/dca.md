@@ -48,7 +48,7 @@ $G$ が変化しなくなるとループは終わります。
 
 クラスターは ALPS のソースの `src/apps/dmft/dca/libcluster/` にある 3 つのファイルで定義されています：
 
-- `cluster.xml`：2 次元の Betts クラスター。`Betts2D-1A`（1 サイト）から `Betts2D-4A`、`Betts2D-8A`、… を経て `Betts2D-256A` まで。
+- `cluster.xml`：2 次元の Betts クラスター。`Betts2D-1A`（1 サイト）から `Betts2D-4A`、`Betts2D-8A`、… を経て `Betts2D-256A` まで。`cluster3d.xml` の `Betts3D` と `Kent3D` クラスター、および他のどのファイルにもない 3 次元の `Fuchs3D` クラスター（`Fuchs3D-46B` から `Fuchs3D-1000B` まで）も含みます。
 - `cluster1d.xml`：鎖。`Chain1D_1` から `Chain1D_16` まで。
 - `cluster3d.xml`：3 次元クラスター。`Betts3D-1A` から `Betts3D-36A` まで、および `Kent3D-8A` から `Kent3D-102A` まで。
 
@@ -118,7 +118,7 @@ dca parm.ini
 | sc.NAMBU | 南部空間での超伝導の計算（デフォルト false）。 |
 | dca.ETA1_INIT, dca.ETA2_INIT, dca.ETA1, dca.ETA2 | d 波対形成場。最初の反復のみ、および毎反復（デフォルト 0）。 |
 
-`_INIT` の場は最初に対称性を破るためのもので、最初の反復の後に切られます。そのため、秩序が残ればそれは自発的なものです。
+`_INIT` の場は最初に対称性を破るためのもので、最初の反復の後に切られます。そのため、秩序が残ればそれは自発的なものです。これらは最初の $G_0$ にしか入らないため、`dca.G0_OMEGA_INPUT` がすでに存在するときは無視されます。
 
 ### 自己無撞着ループ
 
@@ -167,7 +167,7 @@ with h5py.File("alps_solver_in.h5gf", "r") as fin, h5py.File("alps_solver_out.h5
 
 `dca` は各反復で $G$ の変化を表示し、変化が `sc.SELFCONSISTENCY_CONVERGENCE` を下回ったために停止したのか、`sc.MAX_IT` 回の反復の後に停止したのかを示します。通常は決まった回数だけ反復し、収束は後で出力から判断します。相転移の近くではループの収束が遅く、相転移から離れた場合よりずっと多くの反復が必要です。
 
-`sc.WRITE_ITERATIONS = true` のとき、反復 `n` はテキストファイル `G0_omega_n`、`G0_tau_n`、`G_omega_n`、`G_tau_n`、`selfenergy_n` を書き出し、それらすべてを `Greens_n.h5` にも書き込みます。松原関数はスピンとクラスターの点群について対称化されています。`G_tau_n` はソルバーが返したままの $G(\tau)$ です。
+`sc.WRITE_ITERATIONS = true` のとき、反復 `n` はテキストファイル `G0_omega_n`、`G0_tau_n`、`G_omega_n`、`G_tau_n`、`selfenergy_n` を書き出し、3 つの松原関数 $G$、$G_0$、$\Sigma$ を `Greens_n.h5` に書き込みます。松原関数はスピンとクラスターの点群について対称化されています。`G_tau_n` はソルバーが返したままの $G(\tau)$ です。
 
 計算を続けるには、`dca.G0_OMEGA_INPUT` を前回の `dca.G0_OMEGA_OUTPUT` にして `dca` を再び実行します。`dca` は、`BETA`、`NMATSUBARA`、クラスター、`FLAVORS` が異なる計算のファイルを受け付けません。`sc.MAX_IT = 1` とし、入力と出力に同じファイルを指定すると、`dca` を呼ぶたびに 1 回の反復が前回の続きとして実行されます。これにより、反復ごとに乱数の種などのソルバーのパラメータを変えることができます。
 
@@ -181,5 +181,5 @@ with h5py.File("alps_solver_in.h5gf", "r") as fin, h5py.File("alps_solver_out.h5
 
 - M. H. Hettler, A. N. Tahvildar-Zadeh, M. Jarrell, T. Pruschke and H. R. Krishnamurthy, Nonlocal dynamical correlations of strongly interacting electron systems, Phys. Rev. B 58, R7475 (1998).
 - T. Maier, M. Jarrell, T. Pruschke and M. H. Hettler, Quantum cluster theories, Rev. Mod. Phys. 77, 1027 (2005).
-- E. Gull, P. Werner, X. Wang, M. Troyer and A. J. Millis, Momentum-sector-selective metal-insulator transition in the eight-site dynamical mean-field approximation to the Hubbard model in two dimensions, Phys. Rev. B 80, 245102 (2009).
+- E. Gull, O. Parcollet, P. Werner and A. J. Millis, Momentum-sector-selective metal-insulator transition in the eight-site dynamical mean-field approximation to the Hubbard model in two dimensions, Phys. Rev. B 80, 245102 (2009).
 - E. Gull, O. Parcollet and A. J. Millis, Superconductivity and the pseudogap in the two-dimensional Hubbard model, Phys. Rev. Lett. 110, 216405 (2013).
