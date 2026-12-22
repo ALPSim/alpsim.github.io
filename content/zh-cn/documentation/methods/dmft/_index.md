@@ -14,6 +14,12 @@ weight: 4
     icon=""
   >}}
   {{< hextra/feature-card
+    title="CT-HYB-SEGMENT"
+    subtitle="连续时间杂化展开求解器（片段表示）"
+    link="ct-hyb-segment"
+    icon=""
+  >}}
+  {{< hextra/feature-card
     title="DCA"
     subtitle="动力学团簇近似"
     link="dca"

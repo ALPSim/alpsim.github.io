@@ -14,6 +14,12 @@ weight: 4
     icon=""
   >}}
   {{< hextra/feature-card
+    title="CT-HYB-SEGMENT"
+    subtitle="連続時間混成展開ソルバー（セグメント表示）"
+    link="ct-hyb-segment"
+    icon=""
+  >}}
+  {{< hextra/feature-card
     title="DCA"
     subtitle="動的クラスター近似"
     link="dca"
