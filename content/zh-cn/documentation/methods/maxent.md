@@ -120,8 +120,8 @@ maxent twopeaks.in.h5
 | `time` | `bosonic` | $\chi(\tau_i) = \int d\omega\, \frac{\omega}{2} \frac{e^{-\tau\omega} + e^{-(\beta-\tau)\omega}}{1 - e^{-\beta\omega}} A(\omega)$，其中 $A(\omega) = \mathrm{Im}\,\chi(\omega)/(\pi\omega)$。 |
 | `time` | `tzero` | 零温下的 $G(\tau_i)$，核为 $-e^{-\tau\omega}$；与 `OMEGA_MIN = 0` 一起使用。 |
 | `frequency` | `fermionic` | `PARTICLE_HOLE_SYMMETRY = true` 时为 $\mathrm{Im}\, G(i\omega_i)$，$\omega_i = (2i+1)\pi/\beta$。否则第 $2n$ 和 $2n+1$ 行为 $\mathrm{Re}$ 和 $\mathrm{Im}\, G(i\omega_n)$，`NDAT` 为频率数的两倍。 |
-| `frequency` | `bosonic` | 对 $-\chi(i\Omega_n)$ 同上，$\Omega_n = 2n\pi/\beta$；注意符号。频率网格不能包含 $\omega = 0$：请在线性网格上使用偶数的 `NFREQ`。 |
-| `frequency` | `anomalous` | 对反常（南部表示中的非对角）格林函数同上。 |
+| `frequency` | `bosonic` | 对 $-\chi(i\Omega_n)$ 同上，$\Omega_n = 2n\pi/\beta$，但 `PARTICLE_HOLE_SYMMETRY = true` 时数据为实部；注意符号。频率网格不能包含 $\omega = 0$：请在线性网格上使用偶数的 `NFREQ`。 |
+| `frequency` | `anomalous` | 对反常（南部表示中的非对角）格林函数同上，但 `PARTICLE_HOLE_SYMMETRY = true` 时数据为实部。 |
 | `legendre` | `fermionic` | 勒让德系数 $G_l = \sqrt{2l+1} \int_0^\beta d\tau\, P_l(2\tau/\beta - 1)\, G(\tau)$，$l = i$。 |
 
 虚时点是均匀的，$\tau_i = i\beta/(N_\text{dat} - 1)$，除非以参数 `TAU_0`、`TAU_1`、... 给出。对玻色子核和反常核，`maxent` 还输出 $\pi\omega A(\omega)$，对玻色子函数而言即 $\mathrm{Im}\,\chi(\omega)$。
@@ -142,7 +142,7 @@ maxent twopeaks.in.h5
 | CM_EIGENVALUE_CUTOFF | 1e-10 | 舍弃协方差矩阵中本征值小于此值的方向。 |
 | DATASPACE | time | `time`、`frequency` 或 `legendre`。 |
 | KERNEL | fermionic | `fermionic`、`bosonic`、`anomalous`（仅频率）或 `tzero`（仅虚时）。 |
-| PARTICLE_HOLE_SYMMETRY | false | 频率数据只有虚部。 |
+| PARTICLE_HOLE_SYMMETRY | false | 频率数据只有一部分：`fermionic` 为虚部，`bosonic` 和 `anomalous` 为实部。 |
 | NORM | 1 | 谱的归一化。 |
 | SELF | false | 数据为自能。 |
 | ENFORCE_NORMALIZATION, SIGMA_NORMALIZATION | false | 用归一化条件替换最后一个数据点，误差取给定值。 |
@@ -198,7 +198,7 @@ maxent twopeaks.in.h5
 
 设置 `TEXT_OUTPUT = true` 时，`BASENAME.avspec.dat`、`.maxspec.dat` 和 `.chispec.dat` 包含 $\omega$、$A(\omega)$ 和 $D(\omega)$；`.prob.dat` 和 `.chi2.dat` 包含 $P(\alpha \mid G)$ 和 $\chi^2$ 随 $\alpha$ 的变化；`.spex.dat` 包含每个 $\alpha$ 的谱；`.fits.dat` 并列给出拟合与数据，二者都除以误差棒。设置 `SELF = true` 时，即使没有 `TEXT_OUTPUT`，`maxent` 也会把 $\mathrm{Im}\,\Sigma(\omega) = -\pi A(\omega)$ 写入 `.avspec_self.dat`、`.maxspec_self.dat` 和 `.chispec_self.dat`。
 
-谱是频率区间中心处的密度。`maxent` 总会把区间宽度写入工作目录中的 `deltaOmega.dat`，每行为 `索引 宽度`；要在非线性网格上对谱积分，把 $A$ 乘以这些宽度再求和。
+谱是频率区间中心处的密度。`maxent` 总会把区间宽度写入工作目录中的 `deltaOmega.dat`，每行为 `索引 宽度 权重`，权重是默认模型乘以宽度，并归一化使其和为 1；要在非线性网格上对谱积分，把 $A$ 乘以这些宽度再求和。
 
 ## 得到可靠的谱
 

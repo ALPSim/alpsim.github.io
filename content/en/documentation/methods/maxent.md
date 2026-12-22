@@ -120,8 +120,8 @@ This gives the same result as the Python function. Set `BASENAME`: the output go
 | `time` | `bosonic` | $\chi(\tau_i) = \int d\omega\, \frac{\omega}{2} \frac{e^{-\tau\omega} + e^{-(\beta-\tau)\omega}}{1 - e^{-\beta\omega}} A(\omega)$, with $A(\omega) = \mathrm{Im}\,\chi(\omega)/(\pi\omega)$. |
 | `time` | `tzero` | $G(\tau_i)$ at zero temperature, kernel $-e^{-\tau\omega}$; use with `OMEGA_MIN = 0`. |
 | `frequency` | `fermionic` | With `PARTICLE_HOLE_SYMMETRY = true`: $\mathrm{Im}\, G(i\omega_i)$, $\omega_i = (2i+1)\pi/\beta$. Otherwise rows $2n$ and $2n+1$ are $\mathrm{Re}$ and $\mathrm{Im}\, G(i\omega_n)$, and `NDAT` is twice the number of frequencies. |
-| `frequency` | `bosonic` | The same for $-\chi(i\Omega_n)$, $\Omega_n = 2n\pi/\beta$; note the sign. The frequency grid must not contain $\omega = 0$: use an even `NFREQ` with the linear grid. |
-| `frequency` | `anomalous` | The same for an anomalous (off-diagonal Nambu) Green's function. |
+| `frequency` | `bosonic` | The same for $-\chi(i\Omega_n)$, $\Omega_n = 2n\pi/\beta$, except that with `PARTICLE_HOLE_SYMMETRY = true` the data are the real parts; note the sign. The frequency grid must not contain $\omega = 0$: use an even `NFREQ` with the linear grid. |
+| `frequency` | `anomalous` | The same for an anomalous (off-diagonal Nambu) Green's function, except that with `PARTICLE_HOLE_SYMMETRY = true` the data are the real parts. |
 | `legendre` | `fermionic` | Legendre coefficient $G_l = \sqrt{2l+1} \int_0^\beta d\tau\, P_l(2\tau/\beta - 1)\, G(\tau)$, $l = i$. |
 
 In imaginary time the points are uniform, $\tau_i = i\beta/(N_\text{dat} - 1)$, unless they are given as parameters `TAU_0`, `TAU_1`, .... For the bosonic and anomalous kernels `maxent` also writes $\pi\omega A(\omega)$, which for a bosonic function is $\mathrm{Im}\,\chi(\omega)$.
@@ -142,7 +142,7 @@ The data are divided by `NORM`, and the spectrum integrates to `NORM`. For a Gre
 | CM_EIGENVALUE_CUTOFF | 1e-10 | Directions of the covariance matrix with smaller eigenvalues are dropped. |
 | DATASPACE | time | `time`, `frequency` or `legendre`. |
 | KERNEL | fermionic | `fermionic`, `bosonic`, `anomalous` (frequency only) or `tzero` (time only). |
-| PARTICLE_HOLE_SYMMETRY | false | Frequency data are imaginary parts only. |
+| PARTICLE_HOLE_SYMMETRY | false | Frequency data are one part only: the imaginary parts for `fermionic`, the real parts for `bosonic` and `anomalous`. |
 | NORM | 1 | Normalization of the spectrum. |
 | SELF | false | The data are a self-energy. |
 | ENFORCE_NORMALIZATION, SIGMA_NORMALIZATION | false | Replace the last data point by the normalization, with the given error. |
@@ -198,7 +198,7 @@ The data are divided by `NORM`, and the spectrum integrates to `NORM`. For a Gre
 
 With `TEXT_OUTPUT = true`, `BASENAME.avspec.dat`, `.maxspec.dat` and `.chispec.dat` contain $\omega$, $A(\omega)$ and $D(\omega)$; `.prob.dat` and `.chi2.dat` contain $P(\alpha \mid G)$ and $\chi^2$ against $\alpha$; `.spex.dat` the spectrum for every $\alpha$; and `.fits.dat` the fit next to the data, both divided by the error bars. With `SELF = true`, `maxent` writes `.avspec_self.dat`, `.maxspec_self.dat` and `.chispec_self.dat` with $\mathrm{Im}\,\Sigma(\omega) = -\pi A(\omega)$, also without `TEXT_OUTPUT`.
 
-The spectra are densities at the centers of the frequency bins. `maxent` always writes the bin widths to `deltaOmega.dat` in the working directory, with rows `index width`; to integrate a spectrum on a non-linear grid, sum $A$ times these widths.
+The spectra are densities at the centers of the frequency bins. `maxent` always writes the bin widths to `deltaOmega.dat` in the working directory, with rows `index width weight`, where the weight is the default model times the width, normalized to sum to 1; to integrate a spectrum on a non-linear grid, sum $A$ times these widths.
 
 ## Getting reliable spectra
 

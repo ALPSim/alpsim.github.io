@@ -120,8 +120,8 @@ Python 関数と同じ結果が得られます。`BASENAME` を指定してく�
 | `time` | `bosonic` | $\chi(\tau_i) = \int d\omega\, \frac{\omega}{2} \frac{e^{-\tau\omega} + e^{-(\beta-\tau)\omega}}{1 - e^{-\beta\omega}} A(\omega)$。ここで $A(\omega) = \mathrm{Im}\,\chi(\omega)/(\pi\omega)$。 |
 | `time` | `tzero` | 絶対零度の $G(\tau_i)$。核は $-e^{-\tau\omega}$。`OMEGA_MIN = 0` とともに使います。 |
 | `frequency` | `fermionic` | `PARTICLE_HOLE_SYMMETRY = true` のとき $\mathrm{Im}\, G(i\omega_i)$、$\omega_i = (2i+1)\pi/\beta$。それ以外では行 $2n$ と $2n+1$ が $\mathrm{Re}$ と $\mathrm{Im}\, G(i\omega_n)$ で、`NDAT` は振動数の数の 2 倍です。 |
-| `frequency` | `bosonic` | $-\chi(i\Omega_n)$、$\Omega_n = 2n\pi/\beta$ について同様です。符号に注意してください。振動数グリッドが $\omega = 0$ を含んではいけません。線形グリッドで偶数の `NFREQ` を使ってください。 |
-| `frequency` | `anomalous` | 異常（南部表示の非対角）グリーン関数について同様です。 |
+| `frequency` | `bosonic` | $-\chi(i\Omega_n)$、$\Omega_n = 2n\pi/\beta$ について同様です。ただし `PARTICLE_HOLE_SYMMETRY = true` のときデータは実部です。符号に注意してください。振動数グリッドが $\omega = 0$ を含んではいけません。線形グリッドで偶数の `NFREQ` を使ってください。 |
+| `frequency` | `anomalous` | 異常（南部表示の非対角）グリーン関数について同様です。ただし `PARTICLE_HOLE_SYMMETRY = true` のときデータは実部です。 |
 | `legendre` | `fermionic` | ルジャンドル係数 $G_l = \sqrt{2l+1} \int_0^\beta d\tau\, P_l(2\tau/\beta - 1)\, G(\tau)$、$l = i$。 |
 
 虚時間の点は、パラメータ `TAU_0`、`TAU_1`、... で与えない限り一様で、$\tau_i = i\beta/(N_\text{dat} - 1)$ です。ボソンと異常の核では、`maxent` は $\pi\omega A(\omega)$ も出力します。ボソンの関数ではこれは $\mathrm{Im}\,\chi(\omega)$ です。
@@ -142,7 +142,7 @@ Python 関数と同じ結果が得られます。`BASENAME` を指定してく�
 | CM_EIGENVALUE_CUTOFF | 1e-10 | これより小さい固有値をもつ共分散行列の方向は捨てる。 |
 | DATASPACE | time | `time`、`frequency` または `legendre`。 |
 | KERNEL | fermionic | `fermionic`、`bosonic`、`anomalous`（振動数のみ）または `tzero`（時間のみ）。 |
-| PARTICLE_HOLE_SYMMETRY | false | 振動数データが虚部のみ。 |
+| PARTICLE_HOLE_SYMMETRY | false | 振動数データが一方の部分のみ。`fermionic` では虚部、`bosonic` と `anomalous` では実部。 |
 | NORM | 1 | スペクトルの規格化。 |
 | SELF | false | データが自己エネルギー。 |
 | ENFORCE_NORMALIZATION, SIGMA_NORMALIZATION | false | 最後のデータ点を、与えた誤差をもつ規格化条件で置き換える。 |
@@ -198,7 +198,7 @@ Python 関数と同じ結果が得られます。`BASENAME` を指定してく�
 
 `TEXT_OUTPUT = true` のとき、`BASENAME.avspec.dat`、`.maxspec.dat`、`.chispec.dat` には $\omega$、$A(\omega)$、$D(\omega)$ が、`.prob.dat` と `.chi2.dat` には $\alpha$ に対する $P(\alpha \mid G)$ と $\chi^2$ が、`.spex.dat` には各 $\alpha$ のスペクトルが、`.fits.dat` にはフィットとデータが（どちらも誤差棒で割って）並べて書き出されます。`SELF = true` のとき、`maxent` は `TEXT_OUTPUT` がなくても `.avspec_self.dat`、`.maxspec_self.dat`、`.chispec_self.dat` に $\mathrm{Im}\,\Sigma(\omega) = -\pi A(\omega)$ を書き出します。
 
-スペクトルは振動数ビンの中心での密度です。`maxent` は常にビンの幅を作業ディレクトリの `deltaOmega.dat` に `インデックス 幅` の行で書き出します。非線形グリッド上でスペクトルを積分するには、$A$ にこの幅を掛けて和をとります。
+スペクトルは振動数ビンの中心での密度です。`maxent` は常にビンの幅を作業ディレクトリの `deltaOmega.dat` に `インデックス 幅 重み` の行で書き出します。重みはデフォルトモデルと幅の積を、和が 1 になるよう規格化したものです。非線形グリッド上でスペクトルを積分するには、$A$ にこの幅を掛けて和をとります。
 
 ## 信頼できるスペクトルを得るために
 
