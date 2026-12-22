@@ -48,6 +48,7 @@ libraries?**
 {{< cards >}}
   {{< card link="../../tutorials" title="Tutorials" subtitle="Step-by-step series for each method" icon="academic-cap" >}}
   {{< card link="../../documentation" title="Documentation" subtitle="Input files, lattices, models, and the Python interface" icon="book-open" >}}
+  {{< card link="../../documentation/codedev" title="Write your own simulation" subtitle="Build your own code on the ALPS libraries" icon="code" >}}
   {{< card link="https://discord.com/invite/JRNWnnva9g" title="Ask on Discord" subtitle="Questions, problems, and feedback" icon="discord" >}}
 {{< /cards >}}
 

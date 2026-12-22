@@ -1,6 +1,8 @@
 
 ---
 title: "ALPS 乱数"
+aliases:
+  - /documentation/lib/random/reference/
 description: "ALPS 乱数生成器"
 weight: 3
 ---
@@ -12,4 +14,6 @@ weight: 3
 - [Parallel random number generators](random#parallel-random-number-generators)
 - [Wrappers to the SPRNG parallel random number library](random#wrappers-to-the-sprng-parallel-random-number-library)
 
-## [Reference](reference)
+## Reference
+
+The C++ interface is documented in the [headers](https://github.com/ALPSim/ALPS/tree/master/src/alps/random/include/alps/random).
