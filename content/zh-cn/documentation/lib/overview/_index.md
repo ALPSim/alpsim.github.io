@@ -11,7 +11,7 @@ ALPS 源码树（[ALPSim/ALPS](https://github.com/ALPSim/ALPS)）分为五层构
 2. **模拟程序**：每种方法对应一个可执行程序，例如 `loop`、`dirloop_sse`、`fulldiag`、`dmrg` 或 `dmft`。
 3. **框架**：程序赖以构建的底层机制。它负责读取参数、运行任务、保存检查点并汇总测量结果。
 4. **核心库**：晶格、模型、统计、参数、HDF5 与 XML 输入输出以及数值计算，为所有程序所共享。
-5. **外部软件包**：Boost、HDF5、BLAS 和 LAPACK，以及 Eigen、MPI 等可选软件包。
+5. **外部软件包**：Boost、HDF5、BLAS 和 LAPACK、Eigen，以及 MPI 等可选软件包。
 
 本地图展示的是当前开发版本（`master` 分支）。3.1.0 版本的结构与之相同；在差异重要之处会加以说明。
 

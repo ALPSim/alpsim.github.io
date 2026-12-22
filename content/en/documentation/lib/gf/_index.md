@@ -62,7 +62,7 @@ G(0) = -0.993307, G(beta) = -0.00669285, G(0) + G(beta) = -1
 
 ## Building and linking
 
-GF needs [Eigen](https://eigen.tuxfamily.org) 3.3 or newer. ALPS builds it only when CMake finds Eigen.
+GF needs [Eigen](https://eigen.tuxfamily.org) 3.3 or newer.
 
 ```cmake
 find_package(ALPS CONFIG REQUIRED COMPONENTS gf)

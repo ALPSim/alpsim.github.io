@@ -11,7 +11,7 @@ The ALPS source tree ([ALPSim/ALPS](https://github.com/ALPSim/ALPS)) is built in
 2. **Simulation programs**: one executable per method, such as `loop`, `dirloop_sse`, `fulldiag`, `dmrg` or `dmft`.
 3. **Frameworks**: the machinery a program is built on. It reads the parameters, runs the tasks, saves checkpoints and collects the measurements.
 4. **Core libraries**: lattices, models, statistics, parameters, HDF5 and XML input and output, and numerics, shared by all programs.
-5. **External packages**: Boost, HDF5, BLAS and LAPACK, and optional ones such as Eigen and MPI.
+5. **External packages**: Boost, HDF5, BLAS and LAPACK, Eigen, and optional ones such as MPI.
 
 The map shows the current development version (the `master` branch). Release 3.1.0 has the same structure; the differences are noted where they matter.
 

@@ -62,7 +62,7 @@ G(0) = -0.993307, G(beta) = -0.00669285, G(0) + G(beta) = -1
 
 ## 构建与链接
 
-GF 需要 [Eigen](https://eigen.tuxfamily.org) 3.3 或更新版本。ALPS 只在 CMake 找到 Eigen 时才构建它。
+GF 需要 [Eigen](https://eigen.tuxfamily.org) 3.3 或更新版本。
 
 ```cmake
 find_package(ALPS CONFIG REQUIRED COMPONENTS gf)

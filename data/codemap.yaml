@@ -158,16 +158,16 @@ layers:
 
   - title: {en: "5 · External packages", ja: "5 · 外部パッケージ", zh-cn: "5 · 外部软件包"}
     path: "third_party · system"
-    text: {en: "Found by CMake; two are included in the source tree.", ja: "CMake が検出する。2 つはソースツリーに同梱。", zh-cn: "由 CMake 查找；其中两个随源码树提供。"}
+    text: {en: "Found by CMake; one is included in the source tree.", ja: "CMake が検出する。1 つはソースツリーに同梱。", zh-cn: "由 CMake 查找；其中一个随源码树提供。"}
     groups:
       - title: {en: "Required", ja: "必須", zh-cn: "必需"}
         items:
           - {name: Boost, kind: plain}
           - {name: HDF5, kind: plain}
           - {name: BLAS / LAPACK, kind: plain}
+          - {name: Eigen, kind: plain}
       - title: {en: "Optional", ja: "任意", zh-cn: "可选"}
         items:
-          - {name: Eigen, kind: plain, note: {en: "aleav2, gf", ja: "aleav2, gf", zh-cn: "aleav2, gf"}}
           - {name: MPI, kind: plain}
           - {name: OpenMP, kind: plain}
           - {name: "NFFT3 · FFTW3 · GSL", kind: plain}
@@ -175,5 +175,4 @@ layers:
       - title: {en: "Included", ja: "同梱", zh-cn: "随附"}
         path: third_party/
         items:
-          - {name: boost_numeric_bindings, kind: plain}
           - {name: xdr, kind: plain}

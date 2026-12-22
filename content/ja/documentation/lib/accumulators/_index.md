@@ -100,7 +100,7 @@ int main() {
 <x> = 0.00242103 +/- 0.00291935, tau = 3.97547
 ```
 
-ALEA v2 には [Eigen](https://eigen.tuxfamily.org) 3.3 以降が必要です。ALPS は CMake が Eigen を見つけたときだけこれをビルドします。プログラムも Eigen を必要とするので、ALPS のフルビルドには必ず含まれます。
+ALEA v2 には [Eigen](https://eigen.tuxfamily.org) 3.3 以降が必要です。
 
 ## ビルドとリンク
 

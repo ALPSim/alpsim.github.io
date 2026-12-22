@@ -62,7 +62,7 @@ G(0) = -0.993307, G(beta) = -0.00669285, G(0) + G(beta) = -1
 
 ## ビルドとリンク
 
-GF には [Eigen](https://eigen.tuxfamily.org) 3.3 以降が必要です。ALPS は CMake が Eigen を見つけたときだけこれをビルドします。
+GF には [Eigen](https://eigen.tuxfamily.org) 3.3 以降が必要です。
 
 ```cmake
 find_package(ALPS CONFIG REQUIRED COMPONENTS gf)
