@@ -5,22 +5,13 @@ description: "ALPS 随机数库"
 weight: 1
 ---
 
-- [Multivariate normal distribution](#multivariate-normal-distribution)
 - [Runtime-polymorphic buffered generator classes](#runtime-polymorphic-buffered-generator-classes)
 - [Parallel random number generators](#parallel-random-number-generators)
 - [Wrappers to the SPRNG parallel random number library](#wrappers-to-the-sprng-parallel-random-number-library)
 
-The Random library provides extensions to the Boost Random library, in particular a multivariate normal distribution and parallel random number generators.
+The Random library provides extensions to the Boost Random library, in particular parallel random number generators.
 
-## Multivariate normal distribution
-
-The multivariate_normal_distribution class template implements a multi-variate normal distribution of correlated normally distributed random numbers.
-
-Multivariate normally distributed random numbers are sequences of n random numbers, distributed with given mean values M(i), and covariance matrix Cov(i,j).
-
-Instead of using a sequence type aresult_type the design decision was to keep the underlying real number type as the `result_type`. Hence, n succesive calls are required to obtain all n multivariate normal numbers. This removes the need to choose a specific container type asresult_type, while still allowing any container to be filled using, for example, `std::generate`.
-
-The constructor of the distribution takes the Cholesky decomposition C of the covariance matrix Cov = C[sup T]C, and the vector of mean values M. The algoritm used first creates a vector v of n normally distributed random numbers with 0 mean and unit variance and then calculates the multivariate randim numbers using the equation m + C * v.
+Release 3.1.0 also has a multivariate normal distribution, `<alps/random/multivariate_normal_distribution.hpp>`, which has been removed from the development version.
 
 ## Runtime-polymorphic buffered generator classes
 
