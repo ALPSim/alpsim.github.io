@@ -105,7 +105,7 @@ Magnetization^4 = 0.408379
 Binder Ratio of Magnetization = 0.957841
 ```
 
-Steps 3 and 4 print the same values. Step 5 changes them slightly because it switches to a different random-number generator.
+The values come from the C library's `rand()` and so depend on the platform. Steps 3 and 4 print the same values. Step 5 changes them slightly because it switches to a different random-number generator.
 
 ### Step 3 — Porting to Idiomatic C++
 
@@ -331,7 +331,7 @@ Binder Ratio of Magnetization: 0.95905 +/- 0.001
 ...
 ```
 
-The directory also contains `wolff_params`, which adds `NUM_CLONES = 16` to run 16 independent replicas ("clones") of each temperature, and a minimal `hello` worker (`./hello <hello.ip`). For production runs, convert the parameter file to XML first, so that the scheduler writes result and checkpoint files and can resume an interrupted run:
+The directory also contains `wolff_params`, which drops `SEED` and adds `NUM_CLONES = 16` to run 16 independent replicas ("clones") of each temperature, and a minimal `hello` worker (`./hello <hello.ip`). For production runs, convert the parameter file to XML first, so that the scheduler writes result and checkpoint files and can resume an interrupted run:
 
 ```bash
 parameter2xml wolff_params

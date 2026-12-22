@@ -106,7 +106,7 @@ It should print one block of output for each of the five parameter sets in `hell
 
    In the second task, `Y = 3*2` is printed as `6`: the ALPS parameter parser evaluates expressions.
 
-   A second run in the same directory finds the tasks already completed and does nothing. To start over, delete the `hello_params.*` files and repeat step 1.
+   A second run in the same directory finds the tasks already completed: it skips the simulation and only reruns the evaluation. To start over, delete the `hello_params.*` files and repeat step 1.
 
 ### MPI Parallelization
 

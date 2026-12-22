@@ -79,7 +79,7 @@ implicit none
 include "alps/fortran/alps_fortran.h"
 integer :: caller(2)
 
-! --- your code here --- !
+! --- ここにコードを書く --- !
 ```
 
 | サブルーチン | 呼び出し | 役割 |
@@ -195,13 +195,13 @@ project(alpsize LANGUAGES C CXX Fortran)
 find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)
 find_package(OpenMP REQUIRED COMPONENTS Fortran)
 
-# rule for generating ising program
+# ising プログラムを生成するルール
 add_executable(ising ising.C ising_impl.f90)
 target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 ```
 
 {{< callout type="warning" >}}
-`LANGUAGES` の `Fortran` と `find_package(ALPS ...)` の `COMPONENTS fortran` を忘れないでください。これらがないと、CMake は Fortran コンパイラを有効化しないか、`ALPS::fortran` ターゲットを提供しません。
+`LANGUAGES` の `Fortran` を忘れないでください。これがないと CMake は Fortran コンパイラを有効化せず、`find_package(OpenMP ... Fortran)` が失敗します。`COMPONENTS fortran` は省略できます。SDK は常に `ALPS::fortran` ターゲットを提供します。
 {{< /callout >}}
 
 ## 既存の Fortran プログラムを移植する
@@ -236,10 +236,11 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 - 移植前：
 
   ```fortran
-  6    DIMENSION IS(20,20),IP(20),IM(20),P(-4:4),A(4)
-  7    C PARAMETERS
-  8          DATA TEMP/2.5/, L/10/, MCS/1000/, INT/1000/
-  9          DATA IX/1234567/, V0/.465661288D-9/
+   5         IMPLICIT REAL*8(A-H,O-Z)
+   6         DIMENSION IS(20,20),IP(20),IM(20),P(-4:4),A(4)
+   7   C PARAMETERS
+   8         DATA TEMP/2.5/, L/10/, MCS/1000/, INT/1000/
+   9         DATA IX/1234567/, V0/.465661288D-9/
   ```
 
 - 移植後：

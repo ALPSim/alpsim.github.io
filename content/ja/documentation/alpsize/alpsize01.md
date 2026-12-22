@@ -1,6 +1,6 @@
 
 ---
-title: "統合 01：CMake"
+title: Integration-01 CMake
 math: true
 toc: true
 weight: 2
@@ -24,7 +24,7 @@ project(alpsize LANGUAGES C CXX)
 
 find_package(ALPS CONFIG REQUIRED)
 
-# rule for generating 'hello world' program
+# 'hello world' プログラムを生成するルール
 add_executable(hello hello.C)
 target_link_libraries(hello PRIVATE ALPS::alps)
 ```

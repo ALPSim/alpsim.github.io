@@ -79,7 +79,7 @@ implicit none
 include "alps/fortran/alps_fortran.h"
 integer :: caller(2)
 
-! --- your code here --- !
+! --- 在此编写代码 --- !
 ```
 
 | 子程序 | 调用时机 | 作用 |
@@ -195,13 +195,13 @@ project(alpsize LANGUAGES C CXX Fortran)
 find_package(ALPS CONFIG REQUIRED COMPONENTS fortran)
 find_package(OpenMP REQUIRED COMPONENTS Fortran)
 
-# rule for generating ising program
+# 生成 ising 程序的规则
 add_executable(ising ising.C ising_impl.f90)
 target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 ```
 
 {{< callout type="warning" >}}
-不要忘记 `LANGUAGES` 中的 `Fortran` 以及 `find_package(ALPS ...)` 中的 `COMPONENTS fortran`。缺少它们，CMake 就不会启用 Fortran 编译器，或者不会提供 `ALPS::fortran` 目标。
+不要忘记 `LANGUAGES` 中的 `Fortran`。缺少它，CMake 不会启用 Fortran 编译器，`find_package(OpenMP ... Fortran)` 会失败。`COMPONENTS fortran` 可以省略：SDK 总是提供 `ALPS::fortran` 目标。
 {{< /callout >}}
 
 ## 移植一个已有的 Fortran 程序
@@ -236,10 +236,11 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 - 移植前：
 
   ```fortran
-  6    DIMENSION IS(20,20),IP(20),IM(20),P(-4:4),A(4)
-  7    C PARAMETERS
-  8          DATA TEMP/2.5/, L/10/, MCS/1000/, INT/1000/
-  9          DATA IX/1234567/, V0/.465661288D-9/
+   5         IMPLICIT REAL*8(A-H,O-Z)
+   6         DIMENSION IS(20,20),IP(20),IM(20),P(-4:4),A(4)
+   7   C PARAMETERS
+   8         DATA TEMP/2.5/, L/10/, MCS/1000/, INT/1000/
+   9         DATA IX/1234567/, V0/.465661288D-9/
   ```
 
 - 移植后：

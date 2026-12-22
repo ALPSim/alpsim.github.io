@@ -104,7 +104,7 @@ Magnetization^4 = 0.408379
 Binder Ratio of Magnetization = 0.957841
 ```
 
-第 3 步和第 4 步输出相同的值。第 5 步换用了另一个随机数生成器，因此结果略有不同。
+这些数值来自 C 库的 `rand()`，因此因平台而异。第 3 步和第 4 步输出相同的值。第 5 步换用了另一个随机数生成器，因此结果略有不同。
 
 ### 第 3 步 — 移植为惯用 C++
 
@@ -330,7 +330,7 @@ Binder Ratio of Magnetization: 0.95905 +/- 0.001
 ...
 ```
 
-该目录还包含 `wolff_params`，它添加了 `NUM_CLONES = 16`，为每个温度运行 16 个独立副本（"clone"），以及一个最简的 `hello` Worker（`./hello <hello.ip`）。正式运行时，请先将参数文件转换为 XML，这样调度器会写出结果文件和检查点文件，并能恢复中断的运行：
+该目录还包含 `wolff_params`，它去掉了 `SEED` 并添加了 `NUM_CLONES = 16`，为每个温度运行 16 个独立副本（"clone"），以及一个最简的 `hello` Worker（`./hello <hello.ip`）。正式运行时，请先将参数文件转换为 XML，这样调度器会写出结果文件和检查点文件，并能恢复中断的运行：
 
 ```bash
 parameter2xml wolff_params

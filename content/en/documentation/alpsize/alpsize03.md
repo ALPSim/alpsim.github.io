@@ -201,7 +201,7 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 ```
 
 {{< callout type="warning" >}}
-Don't forget `Fortran` in `LANGUAGES` and `COMPONENTS fortran` in `find_package(ALPS ...)`. Without them, CMake does not enable a Fortran compiler or does not provide the `ALPS::fortran` target.
+Don't forget `Fortran` in `LANGUAGES`. Without it, CMake enables no Fortran compiler and `find_package(OpenMP ... Fortran)` fails. `COMPONENTS fortran` is optional: the SDK always provides the `ALPS::fortran` target.
 {{< /callout >}}
 
 ## Porting an Existing Fortran Program
@@ -236,10 +236,11 @@ The variables of `ising_original.f` move into a module, so that all subroutines 
 - Before porting:
 
   ```fortran
-  6    DIMENSION IS(20,20),IP(20),IM(20),P(-4:4),A(4)
-  7    C PARAMETERS
-  8          DATA TEMP/2.5/, L/10/, MCS/1000/, INT/1000/
-  9          DATA IX/1234567/, V0/.465661288D-9/
+   5         IMPLICIT REAL*8(A-H,O-Z)
+   6         DIMENSION IS(20,20),IP(20),IM(20),P(-4:4),A(4)
+   7   C PARAMETERS
+   8         DATA TEMP/2.5/, L/10/, MCS/1000/, INT/1000/
+   9         DATA IX/1234567/, V0/.465661288D-9/
   ```
 
 - After porting:
