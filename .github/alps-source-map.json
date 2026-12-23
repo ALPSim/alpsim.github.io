@@ -365,6 +365,18 @@
       ]
     },
     {
+      "name": "dca",
+      "sources": [
+        "src/apps/dmft/dca/*.cpp",
+        "src/apps/dmft/dca/lib*/**",
+        "src/alps/input/dca.cpp",
+        "src/alps/input/include/alps/input/dca.hpp"
+      ],
+      "pages": [
+        "documentation/methods/dmft/dca.md"
+      ]
+    },
+    {
       "name": "Alea library",
       "sources": [
         "src/alps/alea/include/**",
