@@ -18,7 +18,7 @@ We welcome prospective GSoC contributors to work on projects related to ALPS. Yo
 
 ## News
 
-- Congratulations to ALPS Software Engineer Tobias Wolf, who has received a research fellowship at the University of Helsinki starting in Spring 2027: [more info](2026/tobias_wolf)
+- Congratulations to ALPS Software Engineer Tobias Wolf, who has received a research fellowship at Aalto University starting in Spring 2027: [more info](2026/tobias_wolf)
 
 ## Past Events
 
