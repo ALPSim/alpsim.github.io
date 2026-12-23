@@ -19,4 +19,10 @@ weight: 4
     link="ct-hyb-segment"
     icon=""
   >}}
+  {{< hextra/feature-card
+    title="DCA"
+    subtitle="Dynamical Cluster Approximation"
+    link="dca"
+    icon=""
+  >}}
 {{< /hextra/feature-grid >}}

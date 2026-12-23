@@ -21,9 +21,9 @@ Release 3.1.0 also has a multivariate normal distribution, `<alps/random/multiva
 
 ### Introduction
 
-`Boost.Random` and the TR1 random number library provide a number of efficient pseudo random number generators. These pseudo random number generators follow an algorithmic prescription to generate numbers that look "sufficiently" random to be used in place of true random numbers. Since, however these "random numbers" are not truly random, one has to be careful when using them for high-precision Monte Carlo simulations. Experience has shown that the only reliable test for the quality of a random number generator for a given application is to redo the calculation with more than one type of random number generator.
+`Boost.Random` and the TR1 random number library provide a number of efficient pseudo random number generators. These pseudo random number generators follow an algorithmic prescription to generate numbers that look "sufficiently" random to be used in place of true random numbers. Since, however, these "random numbers" are not truly random, one has to be careful when using them for high-precision Monte Carlo simulations. Experience has shown that the only reliable test for the quality of a random number generator for a given application is to redo the calculation with more than one type of random number generator.
 
-In order to facilitate the switching of random number engines at runtime, we here provide polymorphic generator classes. Since the cost os a virtual operator(), requiring a virtual function call for every single number is prohibitive in high performance applications, the buffered_generator uses a virtual function [memfunref alps::buffered_generator::fill_buffer fill_buffer] to generate not just one but a sequence of numbers, and then return values from that buffer using an inlines <code>operator()</code> until the buffer is exhausted.
+In order to facilitate the switching of random number engines at runtime, we here provide polymorphic generator classes. Since the cost of a virtual `operator()`, requiring a virtual function call for every single number, is prohibitive in high performance applications, the buffered_generator uses a virtual function `fill_buffer` to generate not just one but a sequence of numbers, and then returns values from that buffer using an inline `operator()` until the buffer is exhausted.
 
 We provide an abstract class template buffered_generator<ResultType> and a concrete derived class template basic_buffered_generator<GeneratorType,ResultType> which uses a given generator to fill the buffer.
 
@@ -111,15 +111,15 @@ int main()
 - [Parallel Uniform Random Number Generator concept](#parallel-uniform-random-number-generator-concept)
 - [Named parameters interface](#named-parameters-interface)
 - [Parallel seeding functions](#parallel-seeding-functions)
-- [Parallel random number generators](#parallel-random-number-generators)
+- [Available parallel generators](#parallel-random-number-generators-1)
 
 ### Introduction to Parallel Random Number Generator
 
 Stochastic simulations on parallel machines face an additional problem over simulations on a single CPU: we not only need one random number stream but uncorrelated random number streams for each CPU. Since massively parallel machines with 65536 CPUs exist, this can be a formidable challenge.
 
-The [Scalable Parallel Pseuo Random Number Generators Library (SPRNG)](https://web.archive.org/web/20260213000904/http://sprng.org/) is a C-library that was designed to solve this challenge. As explained in detail in the [SPRNG paper](https://web.archive.org/web/20260213000904/http://sprng.org/Version1.0/paper/node7.html), there are several methods of creating independent parallel random number streams, using parametrization of the generator, or cycle division techniques.
+The [Scalable Parallel Pseudo Random Number Generators Library (SPRNG)](https://web.archive.org/web/20260213000904/http://sprng.org/) is a C-library that was designed to solve this challenge. As explained in detail in the [SPRNG paper](https://web.archive.org/web/20260213000904/http://sprng.org/Version1.0/paper/node7.html), there are several methods of creating independent parallel random number streams, using parametrization of the generator, or cycle division techniques.
 
-Since the method to create independent streams depends on the choice of generator, no generic seeding can be implemented, but the seeding mechanism is specific to the generator. However, a common interface is possible, and we follow the design of the SPRNG library by requiring the following two parameters next to a global seed
+Since the method to create independent streams depends on the choice of generator, no generic seeding can be implemented, but the seeding mechanism is specific to the generator. However, a common interface is possible, and we follow the design of the SPRNG library by requiring the following two parameters next to a global seed:
 
 - `stream_number`: the number of the current stream
 - `total_streams`: the total number of streams required
@@ -133,11 +133,12 @@ A parallel uniform random number generator is a refinement of the UniformRandomN
 In the following table,
 
 - `X` denotes a model of the concept ParallelUniformRandomNumberGenerator.
-- `v` is an object of typeX.
+- `v` is an object of type `X`.
 - `s` is an integral value.
-- `num` and `total` are unsigned integral values saitsfying `num < total`.
+- `num` and `total` are unsigned integral values satisfying `num < total`.
 - `first` and `last` are input iterators with a value type convertible to `unsigned int`. `first` is required to be non-const.
-Parallel uniform random number generators seeded with the same values of `num` and `total` must produce independent non-overlapping sequences of random numbers, if all other arguments besides v are equivalent, including where applicable, the values of the range `[first, last)`.
+
+Parallel uniform random number generators seeded with the same value of `total` but different values of `num` must produce independent non-overlapping sequences of random numbers, if all other arguments besides `v` are equivalent, including, where applicable, the values of the range `[first, last)`.
 
 **Table 3.1. ParallelUniformRandomNumberGenerator requirements**
 
@@ -175,15 +176,18 @@ Parallel uniform random number generators created with the same values of `total
 
 ### Parallel seeding functions
 
-The headers [`alps/random/parallel/seed.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/seed.hpp) and [`alps/random/parallel/mpi.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/mpi.hpp) provide default implementations of the parallel seeding functions required by the ParallelUniformRandomNumberGenerator concept, and additional convencience functions.
+The headers [`alps/random/parallel/seed.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/seed.hpp) and [`alps/random/parallel/mpi.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/mpi.hpp) provide default implementations of the parallel seeding functions required by the ParallelUniformRandomNumberGenerator concept, and additional convenience functions.
 
-### Parallel random number generators
+### Available parallel generators {#parallel-random-number-generators-1}
 
 The ALPS Random library includes a 64-bit linear congruential generator and the WELL generators in the headers [`alps/random/parallel/lcg64.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/lcg64.hpp) and [`alps/random/parallel/well.hpp`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/well.hpp).
 
-The 64-bit linear congruential generator template `alps::random::parallel::lcg64` comes with three predfined instantiations [`lcg64a`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/lcg64.hpp), [`lcg64b`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/lcg64.hpp), and [`lcg64c`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/lcg64.hpp), using three well-tested choices of multipliers. As for other linear congruential generators, the recursion relation x(n+1) := (a * x(n) + c) mod m is used. In this implementation, m=2^64 and the multiplier a, which is given as template parameter is different for the three generators . The prime additive constant c is chosen depending on the stream number, thus giving independent sequences for each stream.
+The 64-bit linear congruential generator template `alps::random::parallel::lcg64` comes with three predefined instantiations `lcg64a`, `lcg64b`, and `lcg64c`, using three well-tested choices of multipliers. As for other linear congruential generators, the recursion relation x(n+1) := (a * x(n) + c) mod m is used. In this implementation, m=2^64 and the multiplier a, which is given as a template parameter, is different for the three generators. The prime additive constant c is chosen depending on the stream number, thus giving independent sequences for each stream.
 
-The WELL generators provided by two instantiations [`well512a`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/well.hpp) and [`well1024a`](https://github.com/ALPSim/ALPS/blob/master/src/alps/random/include/alps/random/parallel/well.hpp) of the class template `alps::random::parallel::well` model a parallel uniform pseude random number generator, whose algorithm is described in [Improved Long-Period Generators Based on Linear Recurrences Modulo 2, F. Panneton, P. L'Ecuyer and M. Matsumoto, submitted to ACM TOMS](https://doi.org/10.1145/1132973.1132974). The parallel seeding is based on stochastic cycle division: \* The single seed method calls a pseudo-random number generator (default: `alps::lcg64a`), which provides the random seeds for `total_streams` WELL generators. \* In the iterator method the state vector of all `total_streams` WELL generators is filled from a buffer.
+The WELL generators provided by two instantiations `well512a` and `well1024a` of the class template `alps::random::parallel::well` model a parallel uniform pseudo random number generator, whose algorithm is described in [Improved Long-Period Generators Based on Linear Recurrences Modulo 2, F. Panneton, P. L'Ecuyer and M. Matsumoto, submitted to ACM TOMS](https://doi.org/10.1145/1132973.1132974). The parallel seeding is based on stochastic cycle division:
+
+- The single seed method calls a pseudo-random number generator (default: `alps::lcg64a`), which provides the random seeds for `total_streams` WELL generators.
+- In the iterator method the state vector of all `total_streams` WELL generators is filled from a buffer.
 
 ## Wrappers to the SPRNG parallel random number library
 
@@ -193,11 +197,11 @@ The WELL generators provided by two instantiations [`well512a`](https://github.c
 
 ### Introduction to Wrappers
 
-The [Scalable Parallel Pseuo Random Number Generators Library (SPRNG)](https://web.archive.org/web/20260213000904/http://sprng.org/) is the most widely used and portable C-library for parallel random number generators. This header provides Boost.Random and TR1-conforming wrappers to the generators in the SPRNG library.
+The [Scalable Parallel Pseudo Random Number Generators Library (SPRNG)](https://web.archive.org/web/20260213000904/http://sprng.org/) is the most widely used and portable C-library for parallel random number generators. This header provides Boost.Random and TR1-conforming wrappers to the generators in the SPRNG library.
 
 ### SPRNG wrappers
 
-In addition to the members required for a parallel random number generator the SPNRG wrappers provide the follwing, where X is the type of a SPRNG generators and v and object of that type:
+In addition to the members required for a parallel random number generator, the SPRNG wrappers provide the following, where X is the type of a SPRNG generator and v an object of that type:
 
 
 | **Expression** | **Notes** |

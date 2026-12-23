@@ -7,12 +7,12 @@ description: "ALPS 随机数生成器"
 weight: 3
 ---
 
-## The Random Library
+## 随机数库 {#the-random-library}
 
-- [Runtime-polymorphic buffered generator classes](random#runtime-polymorphic-buffered-generator-classes)
-- [Parallel random number generators](random#parallel-random-number-generators)
-- [Wrappers to the SPRNG parallel random number library](random#wrappers-to-the-sprng-parallel-random-number-library)
+- [运行时多态的缓冲生成器类](random#runtime-polymorphic-buffered-generator-classes)
+- [并行随机数生成器](random#parallel-random-number-generators)
+- [SPRNG 并行随机数库的封装](random#wrappers-to-the-sprng-parallel-random-number-library)
 
-## Reference
+## 参考手册 {#reference}
 
-The C++ interface is documented in the [headers](https://github.com/ALPSim/ALPS/tree/master/src/alps/random/include/alps/random).
+C++ 接口在[头文件](https://github.com/ALPSim/ALPS/tree/master/src/alps/random/include/alps/random)中说明。

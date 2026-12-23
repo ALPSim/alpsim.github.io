@@ -4,33 +4,34 @@ description: "ALPS Alea ライブラリ"
 weight: 6
 ---
 
-There is a range of functions that allow the calculation of statistical properties of Monte-Carlo data.
+モンテカルロデータの統計的性質を計算するための関数が多数用意されています。
 
-In general, when running a simulation, the results are recorded with an Observable-class and stored in a HDF5 file. These files can then later be read and statistical properties can be calculated. These results can also be written back into the file. There are several examples on how to do this in the examples/alea folder.
+一般に、シミュレーションの実行中、結果は Observable クラスで記録され、HDF5 ファイルに保存されます。これらのファイルを後で読み込んで統計的性質を計算でき、その結果をファイルに書き戻すこともできます。その方法の例が、ALPS リポジトリの [tutorials/examples/alea](https://github.com/ALPSim/ALPS/tree/master/tutorials/examples/alea) フォルダーにいくつかあります。
 
-Here is an overview of the functions available
+このライブラリは scheduler と parapack フレームワーク上のプログラムで使われています。mcbase 上のプログラムは代わりに新しいアキュムレータを使います。[アキュムレータと ALEA v2](../accumulators) を参照してください。
 
-| **Function Name** | **Argument(s)** | **Options** | **Return Type** |
+利用できる関数の概要は次のとおりです。
+
+| **関数名** | **引数** | **オプション** | **戻り値の型** |
 | :---------------- | :-------------- | :---------- | :-------------- |
-| `mean` | Timeseries | None | `AverageType` |
-| `variance` | Timeseries | None | `AverageType` | 
+| `mean` | Timeseries | なし | `AverageType` |
+| `variance` | Timeseries | なし | `AverageType` |
 | `error` | Timeseries | uncorrelated, binning | `AverageType` |
-| `autocorrelation` | Timeseries | _distance, _limit | `mctimeseries<AverageType>` | 
+| `autocorrelation` | Timeseries | _distance, _limit | `mctimeseries<AverageType>` |
 | `exponential_autocorrelation_time` | Scalar MCTimeseries | _from & _to, _max & _min | `std::pair<AverageType, AverageType>` |
-| `integrated_autocorrelation_time` | Scalar MCTimeseries, `std::pair<AverageType, AverageType>` | None | `AverageType` |
-| `running_mean` | Timeseries | None | `mctimeseries<AverageType>` |
-| `reverse_running_mean` | Timeseries | None | `mctimeseries<AverageType>` |
+| `integrated_autocorrelation_time` | Scalar MCTimeseries, `std::pair<AverageType, AverageType>` | なし | `AverageType` |
+| `running_mean` | Timeseries | なし | `mctimeseries<AverageType>` |
+| `reverse_running_mean` | Timeseries | なし | `mctimeseries<AverageType>` |
 
-where `AverageType` is typename `average_type<ValueType>::type`, `Timeseries` is one of `mcdata<ValueType>`, `mctimeseries<ValueType>` or `mctimeseries_view<ValueType>` and `Scalar MCTimeseries` is one of `mctimeseries<double>` or `mctimeseries_view<double>`
+ここで `AverageType` は typename `average_type<ValueType>::type`、`Timeseries` は `mcdata<ValueType>`、`mctimeseries<ValueType>`、`mctimeseries_view<ValueType>` のいずれか、`Scalar MCTimeseries` は `mctimeseries<double>` または `mctimeseries_view<double>` です。
 
-The objects `mctimeseries<ValueType>` and `mctimeseries_view<ValueType>` are essentially wrapped `boost::shared_ptr's` to the `timeseries`. while the constructor of the `mctimeseries` class copies the whole data, the constructor of the `mctimeseries_view` class only creates a reference. One can easily create views of timeseries by using the functions `cut_head` and `cut_tail`:
+`mctimeseries<ValueType>` と `mctimeseries_view<ValueType>` のオブジェクトは、本質的には `timeseries` を指す `boost::shared_ptr` をラップしたものです。`mctimeseries` クラスのコンストラクタはデータ全体をコピーしますが、`mctimeseries_view` クラスのコンストラクタは参照を作るだけです。時系列のビューは関数 `cut_head` と `cut_tail` で簡単に作れます。
 
-| **Function Name** | **Argument(s)** | **Options** | **Return Type** |
+| **関数名** | **引数** | **オプション** | **戻り値の型** |
 | :---------------- | :-------------- | :---------- | :-------------- |
 | `cut_head` | Timeseries | _distance, _limit | `mctimeseries_view<ValueType>` |
 | `cut_tail` | Timeseries | _distance, _limit | `mctimeseries_view<ValueType>` |
 
 
-## Mean
-Mean
-
+## 平均
+平均
