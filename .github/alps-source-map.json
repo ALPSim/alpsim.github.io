@@ -12,6 +12,22 @@
   ],
   "entries": [
     {
+      "name": "code map",
+      "sources": [
+        "src/alps/README.md",
+        "src/alps/CMakeLists.txt",
+        "src/apps/CMakeLists.txt",
+        "src/apps/*/CMakeLists.txt",
+        "src/apps/*/*/CMakeLists.txt",
+        "src/tools/README.md",
+        "src/tools/*/CMakeLists.txt",
+        "python/pyalps/CMakeLists.txt"
+      ],
+      "pages": [
+        "documentation/lib/overview/_index.md"
+      ]
+    },
+    {
       "name": "installation from wheels",
       "sources": [
         "python/pyalps/pyproject.toml",
@@ -385,6 +401,39 @@
       "pages": [
         "documentation/lib/alea/_index.md",
         "documentation/codedev/code04.md"
+      ]
+    },
+    {
+      "name": "Params library",
+      "sources": [
+        "src/alps/params/include/**",
+        "src/alps/params/adapters/**",
+        "src/alps/params/README.md"
+      ],
+      "pages": [
+        "documentation/lib/params/_index.md"
+      ]
+    },
+    {
+      "name": "Accumulators and ALEA v2",
+      "sources": [
+        "src/alps/accumulators/include/**",
+        "src/alps/accumulators/README.md",
+        "src/alps/aleav2/include/**",
+        "src/alps/aleav2/README.md"
+      ],
+      "pages": [
+        "documentation/lib/accumulators/_index.md"
+      ]
+    },
+    {
+      "name": "GF library",
+      "sources": [
+        "src/alps/gf/include/**",
+        "src/alps/gf/README.md"
+      ],
+      "pages": [
+        "documentation/lib/gf/_index.md"
       ]
     },
     {

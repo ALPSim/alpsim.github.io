@@ -1,11 +1,9 @@
-
 ---
 title: "ALPS/General ライブラリ"
 description: "ALPS General ライブラリ"
 weight: 2
 ---
 
-## [Introduction](intro)
+## [はじめに](intro)
 
 ## [alps/config.h](config)
-

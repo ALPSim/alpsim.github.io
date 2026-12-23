@@ -54,7 +54,7 @@ alps::hdf5::archive ar("data.h5", "w");
 ar << alps::make_pvp("/foo/bar", str);
 ```
 
-### read a string form hdf5
+### read a string from hdf5 {#read-a-string-form-hdf5}
 
 ```cpp
 alps::hdf5::archive ar("data.h5");
@@ -82,7 +82,7 @@ ar >> alps::make_pvp("/c/array", d, size);
 delete[] d;
 ```
 
-### write / read a class to / from hdf5 (if the path inside a class does not start with "/", it is taken as a relative path. e.g d will be saved to "/my/class/value")
+### write / read a class to / from hdf5 (if the path inside a class does not start with "/", it is taken as a relative path, e.g. `d` will be saved to "/my/class/value") {#write--read-a-class-to--from-hdf5-if-the-path-inside-a-class-does-not-start-with--it-is-taken-as-a-relative-path-eg-d-will-be-saved-to-myclassvalue}
 
 ```cpp
 class my_class {
@@ -108,7 +108,7 @@ int main() {
 }
 ```
         
-### write / read an custom type to / from hdf5
+### write / read a custom type to / from hdf5 {#write--read-an-custom-type-to--from-hdf5}
 
 ```cpp
 typedef enum { A = 13, B = 23 } enum_type;
@@ -154,7 +154,7 @@ int main() {
 }
 ```
 
-### write an attribute to hdf5 (an attributes can only be scalar type or string)
+### write an attribute to hdf5 (an attribute can only be of scalar type or a string) {#write-an-attribute-to-hdf5-an-attributes-can-only-be-scalar-type-or-string}
 
 ```cpp
 alps::hdf5::archive ar("data.h5", "w");

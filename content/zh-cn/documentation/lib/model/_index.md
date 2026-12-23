@@ -7,7 +7,5 @@ description: "ALPS Model 库"
 weight: 8
 ---
 
-## [Introduction](intro)
-
-The C++ interface of the model library is documented in its [headers](https://github.com/ALPSim/ALPS/tree/master/src/alps/model/include/alps/model). The model definitions themselves are described in [Models](../../intro/modeldef/).
+模型库的 C++ 接口在其[头文件](https://github.com/ALPSim/ALPS/tree/master/src/alps/model/include/alps/model)中说明。模型定义本身见[ALPS 模型定义](../../intro/modeldef/)。
 
