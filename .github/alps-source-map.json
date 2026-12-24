@@ -55,7 +55,7 @@
         "cmake/config/config.h.in"
       ],
       "pages": [
-        "documentation/codedev/usealps.md",
+        "documentation/alpsize/alpsize01.md",
         "documentation/lib/general/config.md"
       ]
     },
