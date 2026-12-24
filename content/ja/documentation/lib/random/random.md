@@ -5,22 +5,13 @@ description: "ALPS 乱数ライブラリ"
 weight: 1
 ---
 
-- [多変量正規分布](#multivariate-normal-distribution)
 - [実行時多態なバッファ付き生成器クラス](#runtime-polymorphic-buffered-generator-classes)
 - [並列乱数生成器](#parallel-random-number-generators)
 - [SPRNG 並列乱数ライブラリのラッパー](#wrappers-to-the-sprng-parallel-random-number-library)
 
-Random ライブラリは Boost Random ライブラリに対する拡張を提供します。特に、多変量正規分布と並列乱数生成器を提供します。
+Random ライブラリは Boost Random ライブラリに対する拡張を提供します。特に、並列乱数生成器を提供します。
 
-## 多変量正規分布 {#multivariate-normal-distribution}
-
-multivariate_normal_distribution クラステンプレートは、相関のある正規分布乱数を生成する多変量正規分布を実装します。
-
-多変量正規分布に従う乱数とは、与えられた平均値 M(i) と共分散行列 Cov(i,j) に従って分布する n 個の乱数の列です。
-
-シーケンス型を `result_type` として用いるのではなく、基底となる実数型を `result_type` のままにするという設計判断がなされました。そのため、n 個の多変量正規乱数をすべて得るには n 回の連続した呼び出しが必要です。これにより、`result_type` として特定のコンテナ型を選ぶ必要がなくなり、しかも例えば `std::generate` を用いて任意のコンテナを埋めることができます。
-
-この分布のコンストラクタは、共分散行列 Cov = C C<sup>T</sup> のコレスキー分解 C と、平均値のベクトル M を受け取ります。用いられるアルゴリズムは、まず平均 0・分散 1 の正規分布に従う n 個の乱数からなるベクトル v を生成し、次に式 M + C * v によって多変量乱数を計算します。
+リリース 3.1.0 には多変量正規分布 `<alps/random/multivariate_normal_distribution.hpp>` も含まれていますが、開発版では削除されました。
 
 ## 実行時多態なバッファ付き生成器クラス {#runtime-polymorphic-buffered-generator-classes}
 

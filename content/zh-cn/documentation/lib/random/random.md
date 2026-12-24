@@ -5,22 +5,13 @@ description: "ALPS 随机数库"
 weight: 1
 ---
 
-- [多元正态分布](#multivariate-normal-distribution)
 - [运行时多态的缓冲生成器类](#runtime-polymorphic-buffered-generator-classes)
 - [并行随机数生成器](#parallel-random-number-generators)
 - [SPRNG 并行随机数库的封装](#wrappers-to-the-sprng-parallel-random-number-library)
 
-Random 库为 Boost Random 库提供了扩展，特别是多元正态分布和并行随机数生成器。
+Random 库为 Boost Random 库提供了扩展，特别是并行随机数生成器。
 
-## 多元正态分布 {#multivariate-normal-distribution}
-
-multivariate_normal_distribution 类模板实现了一个多元正态分布，用于生成相互关联的正态分布随机数。
-
-多元正态分布随机数是由 n 个随机数组成的序列，其分布具有给定的均值 M(i) 和协方差矩阵 Cov(i,j)。
-
-设计上的决定是不使用序列类型作为 `result_type`，而是保留底层的实数类型作为 `result_type`。因此，需要连续调用 n 次才能得到全部 n 个多元正态随机数。这样就无需选择某个特定的容器类型作为 `result_type`，同时仍然可以用例如 `std::generate` 来填充任意容器。
-
-该分布的构造函数接受协方差矩阵 Cov = C C<sup>T</sup> 的 Cholesky 分解 C，以及均值向量 M。所用的算法首先生成一个由 n 个均值为 0、方差为 1 的正态分布随机数组成的向量 v，然后通过公式 M + C * v 计算多元随机数。
+3.1.0 版还包含多元正态分布 `<alps/random/multivariate_normal_distribution.hpp>`，但它已从开发版中移除。
 
 ## 运行时多态的缓冲生成器类 {#runtime-polymorphic-buffered-generator-classes}
 
