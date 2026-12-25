@@ -1,0 +1,94 @@
+---
+title: IETL-02 Lanczos
+math: true
+toc: true
+---
+
+## ハイゼンベルク鎖
+
+べき乗法は最後のベクトル以外をすべて捨てます。Lanczos 法は列 $v, Hv, H^2v,\dots$ 全体を利用します。これらのベクトルが張る空間（Krylov 空間）に $H$ を射影すると三重対角行列 $T$ になり、それを対角化します。行列が数百万行あっても、$T$ の最低および最高の固有値は多くの場合100ステップ以内に $H$ の固有値に収束します。格納するベクトルは数本だけです。
+
+周期境界条件のスピン 1/2 ハイゼンベルク鎖について、基底状態エネルギーとスピンギャップを計算します。
+
+$$
+H=\sum_{i=1}^{L}\mathbf S_i\cdot\mathbf S_{i+1}
+=\sum_{i=1}^{L}\left[S^z_iS^z_{i+1}+\tfrac12\left(S^+_iS^-_{i+1}+S^-_iS^+_{i+1}\right)\right].
+$$
+
+[ED-02](../../ed/ed02) では `sparsediag` で同じ計算をします。ここではプログラムを自分で書きます。
+
+## プログラム
+
+ハミルトニアンは <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/ietl/heisenberg.hpp" data-filename="heisenberg.hpp" target="_blank" rel="noopener">`heisenberg.hpp`</a>、メインプログラムは <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/ietl/heisenberg_levels.cpp" data-filename="heisenberg_levels.cpp" target="_blank" rel="noopener">`heisenberg_levels.cpp`</a> にあります。全 $S^z$ は保存するので、上向きスピンの数を固定したセクターで計算します。状態は各ビットがスピンを表す整数です。`states` はセクターの状態の一覧で、`index` は状態がその一覧の何番目にあるかを与えます。積の計算では、すべてのボンドをすべての状態に作用させます。
+
+```cpp
+void multiply(Vector const& x, Vector& y) const
+{
+    y.resize(x.size());
+    for (unsigned k = 0; k < states.size(); ++k) {
+        const unsigned s = states[k];
+        double sum = 0;
+        for (int i = 0; i < L; ++i) {
+            const unsigned bond = 1u << i | 1u << ((i + 1) % L);
+            const unsigned spins = s & bond;
+            if (spins == 0 || spins == bond)
+                sum += x[k] / 4;                              // parallel
+            else
+                sum += x[index[s ^ bond]] / 2 - x[k] / 4;     // antiparallel: flip both
+        }
+        y[k] = sum;
+    }
+}
+```
+
+[IETL-01](../ietl01) と同様に、関数 `ietl::mult` が `multiply` を呼びます。ソルバーはクラスで、行列とベクトル空間から構築します。`calculate_eigenvalues` は反復オブジェクトと生成器を受け取ります。
+
+```cpp
+Result lowest_level(int L, int n_up)
+{
+    HeisenbergChain h(L, n_up);
+    Space space(h.dimension());
+    ietl::lanczos<HeisenbergChain, Space> solver(h, space);
+    ietl::lanczos_iteration_nlowest<double> iter(1000, 1); // steps, levels
+    solver.calculate_eigenvalues(iter, Random());
+    if (iter.error_code() != 0)
+        throw std::runtime_error("the Lanczos algorithm did not converge");
+    return {solver.eigenvalues()[0], solver.errors()[0], h.dimension(), iter.iterations()};
+}
+```
+
+`ietl::lanczos_iteration_nlowest<double> iter(1000, 1)` は、最低準位が収束する（既定ではほぼ機械精度まで）か、1000ステップに達すると停止します。`eigenvalues()` と `errors()` は $T$ の**すべての**固有値とその誤差の見積もりを昇順で返しますが、収束しているのは要求した準位だけです。
+
+{{< callout type="warning" >}}
+生成器は値渡しされ、IETL は同じ初期ベクトルを再び作るためにそれをコピーします。上の `Random` や `<random>` のエンジンのように、コピーしても同じ数列を返すものを使ってください。グローバルな乱数生成器を参照する関数は使わないでください。
+{{< /callout >}}
+
+偶数の $L$ では基底状態は一重項で、上向きスピンが $L/2$ 個のセクターにあります。第一励起状態は三重項で、その $S^z=1$ の成分は上向きスピンが $L/2+1$ 個のセクターの最低状態です。ギャップはこの2つのエネルギーの差です。
+
+## 結果
+
+```
+#  L  dimension  steps  E0              error    E0/L       c        gap        L*gap
+   4          6      4  -2.000000000  1e-15  -0.500000  1.1060  1.000000  4.0000
+   6         20     13  -2.802775638  1e-16  -0.467129  1.0497  0.684742  4.1084
+   8         70     32  -3.651093409  1e-14  -0.456387  1.0302  0.522674  4.1814
+  10        252     41  -4.515446354  3e-14  -0.451545  1.0210  0.423239  4.2324
+  12        924     51  -5.387390917  8e-14  -0.448949  1.0158  0.355848  4.2702
+  14       3432     57  -6.263549534  1e-13  -0.447396  1.0126  0.307106  4.2995
+  16      12870     66  -7.142296361  2e-13  -0.446394  1.0105  0.270190  4.3230
+  18      48620     75  -8.022749087  1e-13  -0.445708  1.0089  0.241249  4.3425
+  20     184756     87  -8.904386530  2e-13  -0.445219  1.0078  0.217946  4.3589
+# exact for an infinite chain: E0/L = -0.443147, c = 1, gap = 0
+```
+
+$L=8$ から $L=20$ までに次元は2600倍になりますが、ステップ数は32から87に増えるだけです。
+
+- サイトあたりのエネルギーは、Hulthén (1938) による Bethe 仮説の結果 $\frac14-\ln2$ に近づきます。
+- この鎖は臨界的で、中心電荷は $c=1$、スピン速度は $v=\pi/2$ です。したがって IETL-01 のイジング模型の帯と同様に、長い鎖では $E_0/L=e_\infty-\pi cv/6L^2$ となります。`c` の列はこれによる推定値で、$L=20$ で $1.008$ です。
+- ギャップは $1/L$ で閉じ、無限に長い鎖はギャップレスです。$L\Delta$ は $\pi^2/2\approx4.93$ に近づくはずですが、この鎖に特徴的な $\propto1/\ln L$ の補正のため、非常にゆっくりとしか近づきません。
+
+## 練習問題
+
+1. $L=12$ の $S^z=0$ セクターの最低準位を10個計算してください。そのうち $S^z=1$ セクターにも現れるのはどれですか。そこから全スピンについて何がわかりますか。
+2. 次近接結合 $J_2$ を加えてください。$J_2=1/2$（Majumdar-Ghosh 点）では基底状態エネルギーは厳密に $-3L/8$ です。これを確かめてください。基底状態はいくつありますか。この問いには [IETL-03](../ietl03) が役立ちます。
+3. 実行時間を $L$ の関数として測ってください。そのうち `multiply` が占める割合はどれくらいですか。

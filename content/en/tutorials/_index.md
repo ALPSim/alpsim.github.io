@@ -38,6 +38,11 @@ After an introduction to the method, individual tutorials cover the CT-HYB and C
 Tutorials for defining custom lattice geometries and model Hamiltonians using the ALPS XML format.
 These tutorials bridge the gap between the built-in ALPS library and the full generality of the lattice and model schema, showing how to specify any periodic lattice with an arbitrary unit cell and run standard or custom Hamiltonians on it.
 
+## [Eigensolvers in C++ (IETL)](ietl)
+
+Tutorials for the eigensolver library of ALPS, for readers who write their own C++ programs.
+They introduce the power method, Lanczos, inverse iteration, Jacobi-Davidson and Arnoldi, with examples from classical and quantum statistical physics.
+
 ## [Jupyter Notebooks](jupyter)
 
 Interactive Jupyter notebook versions of selected ALPS tutorials, organized by method.
