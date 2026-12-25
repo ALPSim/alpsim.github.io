@@ -9,6 +9,18 @@ cascade:
 ---
 以下は、Jupyterノートブックで実装されたALPSシミュレーションのコレクションです。タイトルをクリックするか、Jupyterノートブックファイルをダウンロードしてお使いのコンピュータ上で実行することで、それぞれのシミュレーションについて学ぶことができます。
 
+## Inside ALPS
+
+ALPS の内部の仕組み：これらのノートブックでは、シミュレーションを ALPS のコードの層に沿ってたどります。呼び出す Python 関数から、プログラム、その土台となるフレームワーク、共有の格子・模型ライブラリまでを扱います。必要なのは `pip install pyalps` だけです。
+
+- [Inside ALPS 1：1 回の実行を ALPS の中で追う](inside/inside01) <a href="/codes/inside/ja/inside-01-follow-a-run.ipynb" download><span class="material-icons" style="vertical-align:bottom;padding-left: 1px; padding-right: 5px;">download</span></a>
+
+- [Inside ALPS 2：ひとつの模型、たくさんのプログラム](inside/inside02) <a href="/codes/inside/ja/inside-02-one-model-many-programs.ipynb" download><span class="material-icons" style="vertical-align:bottom;padding-left: 1px; padding-right: 5px;">download</span></a>
+
+- [Inside ALPS 3：どのフレームワークがプログラムを動かしているのか](inside/inside03) <a href="/codes/inside/ja/inside-03-frameworks.ipynb" download><span class="material-icons" style="vertical-align:bottom;padding-left: 1px; padding-right: 5px;">download</span></a>
+
+- [Inside ALPS 4：プログラムからプログラムへ](inside/inside04) <a href="/codes/inside/ja/inside-04-programs-feed-programs.ipynb" download><span class="material-icons" style="vertical-align:bottom;padding-left: 1px; padding-right: 5px;">download</span></a>
+
 ## 厳密対角化
 
 - [横磁場量子イジングモデル](ed/isingtransversefield) <a href="/codes/ed/isingTransverseField.ipynb" download><span class="material-icons" style="vertical-align:bottom;padding-left: 1px; padding-right: 5px;">download</span></a>
