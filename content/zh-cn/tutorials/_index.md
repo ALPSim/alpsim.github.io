@@ -32,6 +32,11 @@ cascade:
 DMFT 自洽循环及其量子杂质求解器的教程。
 在方法介绍之后，各教程分别讲解 CT-HYB 与 CT-INT 连续时间量子蒙特卡洛求解器、Hirsch-Fye 求解器、Mott 金属-绝缘体转变、轨道选择性 Mott 转变、有限温度外推、自定义格子几何，以及单格点 DMFT 中的反铁磁 Néel 转变。
 
+## [动力学团簇近似 (DCA)](dca)
+
+使用 DCA 自洽循环和 CT-AUX 团簇杂质求解器的 DMFT 团簇扩展教程。
+教程从 $2\times2$ 方格开始，重现 CT-AUX 原始论文中的团簇格林函数、展开阶数和符号问题。
+
 ## [Jupyter 笔记本](jupyter)
 
 按方法分类整理的 ALPS 教程交互式 Jupyter 笔记本版本。
