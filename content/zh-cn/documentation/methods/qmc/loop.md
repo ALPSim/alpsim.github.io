@@ -6,7 +6,11 @@ math: true
 weight: 3
 ---
 
-`loop` 用环（多团簇）算法在有限温度下模拟量子自旋系统。一个构型是虚时中的世界线构型，可以用连续虚时（路径积分表示）或算符串（随机级数展开，SSE）表示。每个蒙特卡洛步根据相互作用在世界线上放置图元，把构型划分成若干个环，然后以概率 1/2 独立地翻转每个环。大的环能全局地改变构型，因此即使在临界点附近自关联时间也很短；改进估计量则利用环的大小以较小的方差测量关联函数和磁化率。
+`loop` 用环（多团簇）算法在有限温度下模拟量子自旋系统。一个构型是虚时中的世界线构型，可以用连续虚时（路径积分表示）或算符串（随机级数展开，SSE）表示。
+
+在每个蒙特卡洛步中，`loop` 根据相互作用在世界线上放置图元，把构型划分成若干个环，然后独立决定是否翻转每个环。无纵场时，翻转概率为 $1/2$。有纵场时，翻转概率为 $(1 + \tanh(\beta w))/2$，其中 $\beta$ 是逆温度，$w$ 是代码中使用的带符号的团簇权重。
+
+大的环能全局地改变构型，因此即使在临界点附近自关联时间也很短；改进估计量则利用环的大小以较小的方差测量关联函数和磁化率。
 
 `loop` 可以处理[晶格库](../../../intro/latticehowtos/)中任意晶格上任意自旋 $S$ 的自旋模型，包括
 
@@ -139,7 +143,7 @@ loop parm.in.xml
 | Energy, Energy Density, Energy^2 | 总能量、每格点能量及其平方。 |
 | Specific Heat | 每格点比热。 |
 | Magnetization, Magnetization Density, ^2, ^4 | 均匀磁化 $M = \sum_i S^z_i$、每格点的值及其各阶矩。 |
-| Susceptibility | 每格点均匀磁化率 $\beta \langle M^2 \rangle / N$，由虚时平均的 $M$ 得到。 |
+| Susceptibility | 每格点均匀磁化率 $\beta \langle \bar{M}^2 \rangle / N$，其中 $\bar{M} = \beta^{-1} \int_0^\beta M(\tau) d\tau$ 是均匀磁化的虚时平均值。 |
 | Binder Ratio of Magnetization | $\langle M^2 \rangle^2 / \langle M^4 \rangle$。 |
 | Staggered Magnetization, ..., Staggered Susceptibility | 交错磁化的相应量。仅限二分晶格。 |
 | Generalized ... | 广义磁化的相应量（见下）。仅在使用改进估计量时。 |
@@ -149,7 +153,7 @@ loop parm.in.xml
 | Sign | 模型有负权重时的平均符号。 |
 | Number of Clusters | 每步环的平均数目。 |
 
-`Susceptibility` 不减去 $\langle M \rangle^2$。在纵场中 $\langle M \rangle \neq 0$，连通磁化率为 `Susceptibility` $- \beta N \langle m \rangle^2$，其中 $\langle m \rangle$ 为 `Magnetization Density`。
+`Susceptibility` 不减去 $\beta \langle \bar{M} \rangle^2 / N$。有纵场时，连通磁化率为 `Susceptibility` $- \beta N \langle m \rangle^2$，其中 $\langle m \rangle = \langle \bar{M} \rangle / N$ 为 `Magnetization Density`。
 
 广义观测量由环的大小测量，方差更小。"广义"磁化对应模型所偏好的序，"广义交错"磁化对应相反的序，因此对反铁磁体名称互换：
 

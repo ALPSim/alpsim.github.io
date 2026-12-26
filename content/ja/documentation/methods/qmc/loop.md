@@ -6,7 +6,11 @@ math: true
 weight: 3
 ---
 
-`loop` は、ループ（マルチクラスター）アルゴリズムにより有限温度の量子スピン系をシミュレートします。配位は虚時間上の世界線配位で、連続虚時間（経路積分表示）または演算子列（確率的級数展開、SSE）で表されます。各モンテカルロステップでは、相互作用に応じて世界線上にグラフ要素を置き、配位をループに分割したうえで、各ループを独立に確率 1/2 で反転します。大きなループは配位を大域的に変えるので、臨界点の近くでも自己相関時間は短く、改良推定量によってループの大きさから相関関数や感受率を小さな分散で測定できます。
+`loop` は、ループ（マルチクラスター）アルゴリズムにより有限温度の量子スピン系をシミュレートします。配位は虚時間上の世界線配位で、連続虚時間（経路積分表示）または演算子列（確率的級数展開、SSE）で表されます。
+
+各モンテカルロステップでは、相互作用に応じて世界線上にグラフ要素を置き、配位をループに分割します。各ループを反転するかどうかは独立に決めます。反転確率は、縦磁場がない場合は $1/2$、縦磁場がある場合は $(1 + \tanh(\beta w))/2$ です。ここで、$\beta$ は逆温度、$w$ はコード中の符号付きクラスター重みです。
+
+大きなループは配位を大域的に変えるので、臨界点の近くでも自己相関時間は短く、改良推定量によってループの大きさから相関関数や感受率を小さな分散で測定できます。
 
 `loop` は、[格子ライブラリ](../../../intro/latticehowtos/)の任意の格子上の任意のスピン $S$ をもつスピン模型を扱い、次の項を含められます。
 
@@ -139,7 +143,7 @@ loop parm.in.xml
 | Energy, Energy Density, Energy^2 | 全エネルギー、サイトあたりのエネルギー、その 2 乗。 |
 | Specific Heat | サイトあたりの比熱。 |
 | Magnetization, Magnetization Density, ^2, ^4 | 一様磁化 $M = \sum_i S^z_i$、サイトあたりの値、そのモーメント。 |
-| Susceptibility | サイトあたりの一様感受率 $\beta \langle M^2 \rangle / N$。虚時間平均した $M$ から求める。 |
+| Susceptibility | サイトあたりの一様感受率 $\beta \langle \bar{M}^2 \rangle / N$。ここで $\bar{M} = \beta^{-1} \int_0^\beta M(\tau) d\tau$ は磁化の虚時間平均。 |
 | Binder Ratio of Magnetization | $\langle M^2 \rangle^2 / \langle M^4 \rangle$。 |
 | Staggered Magnetization, ..., Staggered Susceptibility | 交替磁化について同様。2 部格子のみ。 |
 | Generalized ... | 一般化磁化について同様（下を参照）。改良推定量のときのみ。 |
@@ -149,7 +153,7 @@ loop parm.in.xml
 | Sign | 模型に負の重みがあるときの平均符号。 |
 | Number of Clusters | ステップあたりのループの平均数。 |
 
-`Susceptibility` は $\langle M \rangle^2$ を差し引きません。$\langle M \rangle \neq 0$ となる縦磁場の中では、連結感受率は `Susceptibility` $- \beta N \langle m \rangle^2$ です。ここで $\langle m \rangle$ は `Magnetization Density` です。
+`Susceptibility` は $\beta \langle \bar{M} \rangle^2 / N$ を差し引きません。縦磁場がある場合、連結感受率は `Susceptibility` $- \beta N \langle m \rangle^2$ です。ここで $\langle m \rangle = \langle \bar{M} \rangle / N$ は `Magnetization Density` です。
 
 一般化された観測量はループの大きさから測定され、分散が小さくなります。「一般化」磁化は模型が好む秩序に、「一般化交替」磁化はその反対の秩序に対応するので、反強磁性体では名前が入れ替わります。
 

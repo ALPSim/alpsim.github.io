@@ -6,7 +6,11 @@ math: true
 weight: 3
 ---
 
-`loop` simulates quantum spin systems at finite temperature with the loop (multi-cluster) algorithm. A configuration is a world-line configuration in imaginary time, either in continuous time (the path-integral representation) or as an operator string (the stochastic series expansion, SSE). Each Monte Carlo step places graph elements on the world lines according to the interactions, which divides the configuration into loops, and then flips every loop independently with probability 1/2. Large loops change the configuration globally, so autocorrelation times are short even near critical points, and improved estimators measure correlation functions and susceptibilities from the loop sizes with reduced variance.
+`loop` simulates quantum spin systems at finite temperature with the loop (multi-cluster) algorithm. A configuration is a world-line configuration in imaginary time, either in continuous time (the path-integral representation) or as an operator string (the stochastic series expansion, SSE).
+
+At each Monte Carlo step, `loop` places graph elements on the world lines according to the interactions, dividing the configuration into loops. It decides independently whether to flip each loop. The flip probability is $1/2$ without a longitudinal field and $(1 + \tanh(\beta w))/2$ with a longitudinal field. Here $\beta$ is the inverse temperature and $w$ is the signed cluster weight used in the code.
+
+Large loops change the configuration globally, so autocorrelation times are short even near critical points, and improved estimators measure correlation functions and susceptibilities from the loop sizes with reduced variance.
 
 `loop` handles spin models with arbitrary spin $S$ on any lattice of the [lattice library](../../../intro/latticehowtos/), with
 
@@ -139,7 +143,7 @@ Besides the lattice, the model and their parameters (see [common parameters](../
 | Energy, Energy Density, Energy^2 | Total energy, energy per site, and its square. |
 | Specific Heat | Specific heat per site. |
 | Magnetization, Magnetization Density, ^2, ^4 | Uniform magnetization $M = \sum_i S^z_i$, per site, and its moments. |
-| Susceptibility | Uniform susceptibility per site, $\beta \langle M^2 \rangle / N$, from the imaginary-time-averaged $M$. |
+| Susceptibility | Uniform susceptibility per site, $\beta \langle \bar{M}^2 \rangle / N$, where $\bar{M} = \beta^{-1} \int_0^\beta M(\tau) d\tau$ is the imaginary-time average of the magnetization. |
 | Binder Ratio of Magnetization | $\langle M^2 \rangle^2 / \langle M^4 \rangle$. |
 | Staggered Magnetization, ..., Staggered Susceptibility | The same for the staggered magnetization. Only on bipartite lattices. |
 | Generalized ... | The same for the generalized magnetization (see below). Only with the improved estimator. |
@@ -149,7 +153,7 @@ Besides the lattice, the model and their parameters (see [common parameters](../
 | Sign | Average sign, when the model has negative weights. |
 | Number of Clusters | Average number of loops per step. |
 
-`Susceptibility` does not subtract $\langle M \rangle^2$. In a longitudinal field, where $\langle M \rangle \neq 0$, the connected susceptibility is `Susceptibility` $- \beta N \langle m \rangle^2$, with $\langle m \rangle$ the `Magnetization Density`.
+`Susceptibility` does not subtract $\beta \langle \bar{M} \rangle^2 / N$. In a longitudinal field, the connected susceptibility is `Susceptibility` $- \beta N \langle m \rangle^2$, where $\langle m \rangle = \langle \bar{M} \rangle / N$ is the `Magnetization Density`.
 
 The generalized observables are measured from the loop sizes and have smaller variances. The "generalized" magnetization belongs to the order the model favors, and the "generalized staggered" one to the opposite order, so for antiferromagnets the names swap:
 
