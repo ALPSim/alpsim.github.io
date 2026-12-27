@@ -145,9 +145,9 @@ The same file holds the other three-dimensional clusters, from `Betts3D-8A` to t
 
 ### Method choice
 
-An 18-site cluster is far beyond the hybridization expansion, whose local Hilbert space would have $4^{18}\approx7\times10^{10}$ states. CT-AUX samples the interaction expansion instead, and its matrices have the size of the expansion order, $\langle n\rangle\approx\beta U N_c(1/2-\langle n_\uparrow n_\downarrow\rangle)$ at half filling ([DCA-01](../dca01)). Here the measured order grows from $128$ at $T=0.040\,W$ to $258$ at $T=0.020\,W$, and one iteration takes from about $3$ to $14$ seconds on 12 MPI ranks. Because the cluster is bipartite and the filling is one half, CT-AUX has no sign problem.
+An 18-site cluster is far beyond the hybridization expansion, whose local Hilbert space would have $4^{18}\approx7\times10^{10}$ states. CT-AUX samples the interaction expansion instead, and its matrices have the size of the expansion order, $\langle n\rangle\approx\beta U N_c(1/2-\langle n_\uparrow n_\downarrow\rangle)$ at half filling ([DCA-01](../dca01)). Here the measured order grows from $128$ at $T=0.040\,W$ to $258$ at $T=0.020\,W$, and one iteration takes from about $2$ to $7$ seconds on 12 MPI ranks. Because the cluster is bipartite and the filling is one half, CT-AUX has no sign problem.
 
-The cost lies in the number of iterations rather than in a single solver run. Far below $T_N$ the magnetization converges in about five iterations. Near $T_N$ the DCA loop slows down critically: the self-consistency map that takes the magnetization of one iteration to that of the next has a slope close to one at the fixed point, and the Monte Carlo noise of each iteration is fed back into the next one. `run.sh` therefore runs 40 iterations at every temperature, and the converged value is the mean over the last 10 iterations; their standard error measures the remaining fluctuations of the loop, which are larger than the statistical error of a single iteration.
+The cost lies in the number of iterations rather than in a single solver run. Far below $T_N$ the magnetization converges in about five iterations. Near $T_N$ the DCA loop slows down critically: the self-consistency map that takes the magnetization of one iteration to that of the next has a slope close to one at the fixed point, and the Monte Carlo noise of each iteration is fed back into the next one. `run.sh` therefore runs 40 iterations at every temperature, and the result is the mean over the last 20. These are not independent, because each iteration starts from the bath of the previous one. Their standard error would therefore be too small, and `analyze.py` instead takes the error from the means of four blocks of five consecutive iterations. Near $T_N$ the correlations last longer than a block, and even this error is probably too small.
 
 ### Running the simulation
 
@@ -205,7 +205,8 @@ for T in $TLIST; do
   while [ $it -lt "$NITER" ]; do
     (cd T$T && dca parm --dca.LATTICE_LIBRARY="$library" --BETA=$beta \
         --SEED=$((it + 1)) > dca.log 2>&1 \
-        && cp sim.h5 sim_$it.h5)
+        && cp sim.h5 sim_$it.h5) \
+        || { echo "run.sh: dca failed at T = $T W, iteration $it; see $PWD/T$T/dca.log" >&2; exit 1; }
     it=$((it + 1))
   done
   echo "T = $T W (beta t = $beta): $NITER iterations in $(( $(date +%s) - start )) s"
@@ -218,7 +219,7 @@ Each temperature runs in its own directory `T<T>`, because `dca` reads the bath 
 
 ### Output data and plots
 
-`ctaux` stores its measurements in `sim.h5` under `/simulation/results`; besides `Sign` and `order`, `Sz` holds $\langle n_{i\uparrow}-n_{i\downarrow}\rangle$ for every cluster site, accumulated multiplied by the sign. In the doubled unit cell the cluster sites alternate between the two sublattices, so $\epsilon_i=(-1)^i$. <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-02-afm3d/analyze.py" data-filename="analyze.py" target="_blank" rel="noopener">`analyze.py`</a>, which `run.sh` runs at the end, computes $m_s$ for every iteration and temperature, prints the convergence history and the converged values, and makes the figure below:
+`ctaux` stores its measurements in `sim.h5` under `/simulation/results`; besides `Sign` and `order`, `Sz` holds $\langle n_{i\uparrow}-n_{i\downarrow}\rangle$ for every cluster site, accumulated multiplied by the sign. In the doubled unit cell the cluster sites alternate between the two sublattices, so $\epsilon_i=(-1)^i$. <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-02-afm3d/analyze.py" data-filename="analyze.py" target="_blank" rel="noopener">`analyze.py`</a>, which `run.sh` runs at the end, computes $m_s$ for every iteration and temperature, prints the convergence history and the averages, and makes the figure below:
 
 ```python
 # SPDX-License-Identifier: MIT
@@ -227,14 +228,15 @@ Each temperature runs in its own directory `T<T>`, because `dca` reads the bath 
 Reads the output of run.sh in the current directory. For each temperature
 it computes the staggered magnetization m_s of every DCA iteration from the
 spin densities S_z = n_up - n_dn that ctaux measures on the cluster sites,
-prints the convergence history and the converged m_s(T), and writes the
-two panels to afm3d.png.
+prints the convergence history and m_s(T), averaged over up to half of the
+iterations, the last ones, and writes the two panels to afm3d.png.
 """
 import glob
 import numpy as np
 import h5py
 
-NLAST = 10  # iterations averaged for the converged value
+NBLOCKS = 4  # blocks of iterations for the error of m_s(T)
+NMIN = 16    # fewest iterations for an average: blocks of two
 
 
 def staggered(path):
@@ -251,24 +253,43 @@ def staggered(path):
     return m, e, order
 
 
+def average(m):
+    """Mean of m_s over the last iterations, its error, and their number.
+
+    The iterations are the second half of the run, cut to equal blocks.
+
+    Each iteration starts from the bath of the previous one, so consecutive
+    values are correlated. The error is therefore that of the means of NBLOCKS
+    blocks of consecutive iterations. It is still too small on average if the
+    correlations are longer than a block, as happens near T_N.
+    """
+    length = len(m) // 2 // NBLOCKS
+    blocks = m[-NBLOCKS * length:].reshape(NBLOCKS, length).mean(axis=1)
+    return blocks.mean(), blocks.std(ddof=1) / np.sqrt(NBLOCKS), blocks.size * length
+
+
 runs = {}
 for d in sorted(glob.glob('T0.*'), key=lambda d: float(d[1:])):
     files = sorted(glob.glob(d + '/sim_*.h5'), key=lambda p: int(p.split('_')[-1][:-3]))
-    runs[float(d[1:])] = np.array([staggered(p) for p in files])
+    if files:
+        runs[float(d[1:])] = np.array([staggered(p) for p in files])
 
 print('Staggered magnetization per DCA iteration, U = 0.67 W, Kent3D-18B')
 print('  it ' + ''.join(f'  T={T:.3f}W' for T in runs))
 for it in range(max(len(h) for h in runs.values())):
     print(f'  {it:2d} ' + ''.join(f'   {h[it, 0]:8.4f}' if it < len(h) else ' ' * 11 for h in runs.values()))
 
-print(f'\nConverged m_s (mean and spread of the last {NLAST} iterations)')
-print('  T/W     beta t   m_s              order')
+print(f'\nm_s, mean of the last iterations; error from {NBLOCKS} blocks, probably too small'
+      '\nnear T_N, where the iterations are correlated for longer than a block')
+print('  T/W     beta t   m_s                 last   order')
 Ts, ms, es = [], [], []
 for T, h in runs.items():
-    last = h[-NLAST:, 0]
-    m, e = last.mean(), last.std(ddof=1) / np.sqrt(NLAST)
+    if len(h) < NMIN:
+        print(f'  {T:.3f}   {1/(12*T):6.3f}   no average: {len(h)} iterations, {NMIN} needed')
+        continue
+    m, e, n = average(h[:, 0])
     Ts.append(T); ms.append(m); es.append(e)
-    print(f'  {T:.3f}   {1/(12*T):6.3f}   {m:.4f} +/- {e:.4f}   {h[-1, 2]:6.1f}')
+    print(f'  {T:.3f}   {1/(12*T):6.3f}   {m:.4f} +/- {e:.4f}   {n:4d}  {h[-1, 2]:6.1f}')
 
 import matplotlib
 matplotlib.use('Agg')
@@ -296,19 +317,13 @@ fig.savefig('afm3d.png', dpi=150)
 Its output for the runs above is:
 
 ```
-T = 0.020 W (beta t = 4.166667): 40 iterations in 552 s
-
-T = 0.025 W (beta t = 3.333333): 40 iterations in 290 s
-
-T = 0.030 W (beta t = 2.777778): 40 iterations in 158 s
-
-T = 0.033 W (beta t = 2.525253): 40 iterations in 133 s
-
-T = 0.035 W (beta t = 2.380952): 40 iterations in 129 s
-
-T = 0.037 W (beta t = 2.252252): 40 iterations in 173 s
-
-T = 0.040 W (beta t = 2.083333): 40 iterations in 156 s
+T = 0.020 W (beta t = 4.166667): 40 iterations in 295 s
+T = 0.025 W (beta t = 3.333333): 40 iterations in 218 s
+T = 0.030 W (beta t = 2.777778): 40 iterations in 165 s
+T = 0.033 W (beta t = 2.525253): 40 iterations in 143 s
+T = 0.035 W (beta t = 2.380952): 40 iterations in 123 s
+T = 0.037 W (beta t = 2.252252): 40 iterations in 111 s
+T = 0.040 W (beta t = 2.083333): 40 iterations in 95 s
 Staggered magnetization per DCA iteration, U = 0.67 W, Kent3D-18B
   it   T=0.020W  T=0.025W  T=0.030W  T=0.033W  T=0.035W  T=0.037W  T=0.040W
    0      0.1103     0.1045     0.0772     0.0701     0.0805     0.0739     0.0728
@@ -352,24 +367,25 @@ Staggered magnetization per DCA iteration, U = 0.67 W, Kent3D-18B
   38      0.3770     0.3567     0.2936     0.2085     0.1271     0.0076     0.0333
   39      0.3719     0.3592     0.3063     0.2115     0.1115     0.0108     0.0240
 
-Converged m_s (mean and spread of the last 10 iterations)
-  T/W     beta t   m_s              order
-  0.020    4.167   0.3773 +/- 0.0010    258.0
-  0.025    3.333   0.3582 +/- 0.0014    205.9
-  0.030    2.778   0.2959 +/- 0.0017    171.3
-  0.033    2.525   0.2259 +/- 0.0042    156.3
-  0.035    2.381   0.1186 +/- 0.0055    146.4
-  0.037    2.252   0.0191 +/- 0.0031    139.2
-  0.040    2.083   0.0151 +/- 0.0035    127.8
+m_s, mean of the last iterations; error from 4 blocks, probably too small
+near T_N, where the iterations are correlated for longer than a block
+  T/W     beta t   m_s                 last   order
+  0.020    4.167   0.3789 +/- 0.0013     20   258.0
+  0.025    3.333   0.3585 +/- 0.0017     20   205.9
+  0.030    2.778   0.2978 +/- 0.0018     20   171.3
+  0.033    2.525   0.2288 +/- 0.0050     20   156.3
+  0.035    2.381   0.0869 +/- 0.0189     20   146.4
+  0.037    2.252   0.0153 +/- 0.0038     20   139.2
+  0.040    2.083   0.0180 +/- 0.0055     20   127.8
 ```
 
 ![Staggered magnetization of the 18-site DCA cluster: convergence with DCA iteration at seven temperatures, and the converged m_s versus T/W](/figs/dca02_afm3d.png)
 
 The left panel shows how the staggered magnetization develops from the seed field, which gives $m_s\approx0.07$–$0.11$ in the first iteration:
 
-- **Deep in the ordered phase** ($T=0.020$ and $0.025\,W$) $m_s$ converges within five iterations, to $0.377$ and $0.358$. The magnetization stays well below its classical value $1/2$: quantum fluctuations and the charge fluctuations of a model at intermediate coupling (the double occupancy is $\langle n_\uparrow n_\downarrow\rangle\approx0.075$) reduce the local moment.
-- **Closer to $T_N$** ($T=0.030$ and $0.033\,W$) the loop needs $15$ to $20$ iterations, and $m_s$ then fluctuates by about $\pm0.01$ around $0.296$ and $0.226$.
-- **At $T=0.035\,W$** the magnetization first decays to $0.03$–$0.05$ and stays there for $25$ iterations, then grows to $0.11$–$0.14$. This is critical slowing down of the DCA loop: just below $T_N$ the nonzero fixed point is only weakly attractive. The value $0.119\pm0.006$ is not converged, and its error bar, from the last ten iterations only, underestimates the uncertainty.
+- **Deep in the ordered phase** ($T=0.020$ and $0.025\,W$) $m_s$ converges within five iterations, to $0.379$ and $0.358$. The magnetization stays well below its classical value $1/2$: quantum fluctuations and the charge fluctuations of a model at intermediate coupling (the double occupancy is $\langle n_\uparrow n_\downarrow\rangle\approx0.075$) reduce the local moment.
+- **Closer to $T_N$** ($T=0.030$ and $0.033\,W$) the loop needs $15$ to $20$ iterations, and $m_s$ then fluctuates by about $\pm0.01$ around $0.298$ and $0.229$.
+- **At $T=0.035\,W$** the magnetization first decays to $0.03$–$0.05$ and stays there for $25$ iterations, then grows to $0.11$–$0.14$. This is critical slowing down of the DCA loop: just below $T_N$ the nonzero fixed point is only weakly attractive. The value $0.087\pm0.019$ averages over this growth: it is not converged, and its error bar underestimates the uncertainty.
 - **Above $T_N$** ($T=0.037$ and $0.040\,W$) the magnetization decays and then fluctuates between $0$ and $0.05$. Because $m_s$ is defined with an absolute value, the noise of a paramagnet gives a small positive average, $0.015$–$0.02$ here; it is not order.
 
 The Néel temperature of the 18-site cluster at $U=0.67\,W$ therefore lies between $0.035$ and $0.037\,W$, or $T_N/t\approx0.43$. Below $T_N$ the magnetization rises steeply, as expected for a continuous transition, and saturates towards low temperature (right panel). The average sign is $1$ at every temperature.

@@ -145,9 +145,9 @@ DCA 团簇 `Kent3D-18B` 由超晶格矢量 $\mathbf a_1=(1,1,2)$、$\mathbf a_2=
 
 ### 方法选择
 
-18 格点团簇远超杂化展开的能力，其局域希尔伯特空间将有 $4^{18}\approx7\times10^{10}$ 个态。CT-AUX 改为对相互作用展开采样，其矩阵大小等于展开阶数，半满时 $\langle n\rangle\approx\beta U N_c(1/2-\langle n_\uparrow n_\downarrow\rangle)$（[DCA-01](../dca01)）。这里测得的阶数从 $T=0.040\,W$ 的 $128$ 增长到 $T=0.020\,W$ 的 $258$，在 12 个 MPI 进程上每次迭代约需 $3$ 至 $14$ 秒。由于团簇是二分的且为半满，CT-AUX 没有符号问题。
+18 格点团簇远超杂化展开的能力，其局域希尔伯特空间将有 $4^{18}\approx7\times10^{10}$ 个态。CT-AUX 改为对相互作用展开采样，其矩阵大小等于展开阶数，半满时 $\langle n\rangle\approx\beta U N_c(1/2-\langle n_\uparrow n_\downarrow\rangle)$（[DCA-01](../dca01)）。这里测得的阶数从 $T=0.040\,W$ 的 $128$ 增长到 $T=0.020\,W$ 的 $258$，在 12 个 MPI 进程上每次迭代约需 $2$ 至 $7$ 秒。由于团簇是二分的且为半满，CT-AUX 没有符号问题。
 
-计算量在于迭代次数，而不是单次求解器运行。远低于 $T_N$ 时，磁化强度约五次迭代即可收敛。在 $T_N$ 附近，DCA 循环出现临界慢化：把一次迭代的磁化映射到下一次迭代的自洽映射在不动点处斜率接近 1，而每次迭代的蒙特卡罗噪声会被反馈到下一次迭代中。因此 `run.sh` 在每个温度运行 40 次迭代，收敛值取最后 10 次迭代的平均；它们的标准误差衡量循环剩余的涨落，比单次迭代的统计误差更大。
+计算量在于迭代次数，而不是单次求解器运行。远低于 $T_N$ 时，磁化强度约五次迭代即可收敛。在 $T_N$ 附近，DCA 循环出现临界慢化：把一次迭代的磁化映射到下一次迭代的自洽映射在不动点处斜率接近 1，而每次迭代的蒙特卡罗噪声会被反馈到下一次迭代中。因此 `run.sh` 在每个温度运行 40 次迭代，结果取最后 20 次迭代的平均。这些迭代并不独立，因为每次迭代都从上一次迭代的浴出发，所以它们的标准误差会偏小；`analyze.py` 改为由四个数据块（每块五次相继迭代）的平均值来求误差。在 $T_N$ 附近，关联持续的迭代次数超过一个数据块，因此即使这个误差也很可能偏小。
 
 ### 运行模拟
 
@@ -205,7 +205,8 @@ for T in $TLIST; do
   while [ $it -lt "$NITER" ]; do
     (cd T$T && dca parm --dca.LATTICE_LIBRARY="$library" --BETA=$beta \
         --SEED=$((it + 1)) > dca.log 2>&1 \
-        && cp sim.h5 sim_$it.h5)
+        && cp sim.h5 sim_$it.h5) \
+        || { echo "run.sh: dca failed at T = $T W, iteration $it; see $PWD/T$T/dca.log" >&2; exit 1; }
     it=$((it + 1))
   done
   echo "T = $T W (beta t = $beta): $NITER iterations in $(( $(date +%s) - start )) s"
@@ -218,7 +219,7 @@ python3 "$here/analyze.py"
 
 ### 输出数据与图
 
-`ctaux` 把测量结果保存在 `sim.h5` 的 `/simulation/results` 下；除 `Sign` 和 `order` 外，`Sz` 保存每个团簇格点的 $\langle n_{i\uparrow}-n_{i\downarrow}\rangle$（累积时乘以了符号）。在加倍原胞中团簇格点在两个子格之间交替，因此 $\epsilon_i=(-1)^i$。`run.sh` 最后运行的 <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-02-afm3d/analyze.py" data-filename="analyze.py" target="_blank" rel="noopener">`analyze.py`</a> 计算每次迭代、每个温度的 $m_s$，打印收敛历史和收敛值，并生成下图：
+`ctaux` 把测量结果保存在 `sim.h5` 的 `/simulation/results` 下；除 `Sign` 和 `order` 外，`Sz` 保存每个团簇格点的 $\langle n_{i\uparrow}-n_{i\downarrow}\rangle$（累积时乘以了符号）。在加倍原胞中团簇格点在两个子格之间交替，因此 $\epsilon_i=(-1)^i$。`run.sh` 最后运行的 <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-02-afm3d/analyze.py" data-filename="analyze.py" target="_blank" rel="noopener">`analyze.py`</a> 计算每次迭代、每个温度的 $m_s$，打印收敛历史和平均值，并生成下图：
 
 ```python
 # SPDX-License-Identifier: MIT
@@ -227,14 +228,15 @@ python3 "$here/analyze.py"
 Reads the output of run.sh in the current directory. For each temperature
 it computes the staggered magnetization m_s of every DCA iteration from the
 spin densities S_z = n_up - n_dn that ctaux measures on the cluster sites,
-prints the convergence history and the converged m_s(T), and writes the
-two panels to afm3d.png.
+prints the convergence history and m_s(T), averaged over up to half of the
+iterations, the last ones, and writes the two panels to afm3d.png.
 """
 import glob
 import numpy as np
 import h5py
 
-NLAST = 10  # iterations averaged for the converged value
+NBLOCKS = 4  # blocks of iterations for the error of m_s(T)
+NMIN = 16    # fewest iterations for an average: blocks of two
 
 
 def staggered(path):
@@ -251,24 +253,43 @@ def staggered(path):
     return m, e, order
 
 
+def average(m):
+    """Mean of m_s over the last iterations, its error, and their number.
+
+    The iterations are the second half of the run, cut to equal blocks.
+
+    Each iteration starts from the bath of the previous one, so consecutive
+    values are correlated. The error is therefore that of the means of NBLOCKS
+    blocks of consecutive iterations. It is still too small on average if the
+    correlations are longer than a block, as happens near T_N.
+    """
+    length = len(m) // 2 // NBLOCKS
+    blocks = m[-NBLOCKS * length:].reshape(NBLOCKS, length).mean(axis=1)
+    return blocks.mean(), blocks.std(ddof=1) / np.sqrt(NBLOCKS), blocks.size * length
+
+
 runs = {}
 for d in sorted(glob.glob('T0.*'), key=lambda d: float(d[1:])):
     files = sorted(glob.glob(d + '/sim_*.h5'), key=lambda p: int(p.split('_')[-1][:-3]))
-    runs[float(d[1:])] = np.array([staggered(p) for p in files])
+    if files:
+        runs[float(d[1:])] = np.array([staggered(p) for p in files])
 
 print('Staggered magnetization per DCA iteration, U = 0.67 W, Kent3D-18B')
 print('  it ' + ''.join(f'  T={T:.3f}W' for T in runs))
 for it in range(max(len(h) for h in runs.values())):
     print(f'  {it:2d} ' + ''.join(f'   {h[it, 0]:8.4f}' if it < len(h) else ' ' * 11 for h in runs.values()))
 
-print(f'\nConverged m_s (mean and spread of the last {NLAST} iterations)')
-print('  T/W     beta t   m_s              order')
+print(f'\nm_s, mean of the last iterations; error from {NBLOCKS} blocks, probably too small'
+      '\nnear T_N, where the iterations are correlated for longer than a block')
+print('  T/W     beta t   m_s                 last   order')
 Ts, ms, es = [], [], []
 for T, h in runs.items():
-    last = h[-NLAST:, 0]
-    m, e = last.mean(), last.std(ddof=1) / np.sqrt(NLAST)
+    if len(h) < NMIN:
+        print(f'  {T:.3f}   {1/(12*T):6.3f}   no average: {len(h)} iterations, {NMIN} needed')
+        continue
+    m, e, n = average(h[:, 0])
     Ts.append(T); ms.append(m); es.append(e)
-    print(f'  {T:.3f}   {1/(12*T):6.3f}   {m:.4f} +/- {e:.4f}   {h[-1, 2]:6.1f}')
+    print(f'  {T:.3f}   {1/(12*T):6.3f}   {m:.4f} +/- {e:.4f}   {n:4d}  {h[-1, 2]:6.1f}')
 
 import matplotlib
 matplotlib.use('Agg')
@@ -296,19 +317,13 @@ fig.savefig('afm3d.png', dpi=150)
 对上述运行，其输出为：
 
 ```
-T = 0.020 W (beta t = 4.166667): 40 iterations in 552 s
-
-T = 0.025 W (beta t = 3.333333): 40 iterations in 290 s
-
-T = 0.030 W (beta t = 2.777778): 40 iterations in 158 s
-
-T = 0.033 W (beta t = 2.525253): 40 iterations in 133 s
-
-T = 0.035 W (beta t = 2.380952): 40 iterations in 129 s
-
-T = 0.037 W (beta t = 2.252252): 40 iterations in 173 s
-
-T = 0.040 W (beta t = 2.083333): 40 iterations in 156 s
+T = 0.020 W (beta t = 4.166667): 40 iterations in 295 s
+T = 0.025 W (beta t = 3.333333): 40 iterations in 218 s
+T = 0.030 W (beta t = 2.777778): 40 iterations in 165 s
+T = 0.033 W (beta t = 2.525253): 40 iterations in 143 s
+T = 0.035 W (beta t = 2.380952): 40 iterations in 123 s
+T = 0.037 W (beta t = 2.252252): 40 iterations in 111 s
+T = 0.040 W (beta t = 2.083333): 40 iterations in 95 s
 Staggered magnetization per DCA iteration, U = 0.67 W, Kent3D-18B
   it   T=0.020W  T=0.025W  T=0.030W  T=0.033W  T=0.035W  T=0.037W  T=0.040W
    0      0.1103     0.1045     0.0772     0.0701     0.0805     0.0739     0.0728
@@ -352,24 +367,25 @@ Staggered magnetization per DCA iteration, U = 0.67 W, Kent3D-18B
   38      0.3770     0.3567     0.2936     0.2085     0.1271     0.0076     0.0333
   39      0.3719     0.3592     0.3063     0.2115     0.1115     0.0108     0.0240
 
-Converged m_s (mean and spread of the last 10 iterations)
-  T/W     beta t   m_s              order
-  0.020    4.167   0.3773 +/- 0.0010    258.0
-  0.025    3.333   0.3582 +/- 0.0014    205.9
-  0.030    2.778   0.2959 +/- 0.0017    171.3
-  0.033    2.525   0.2259 +/- 0.0042    156.3
-  0.035    2.381   0.1186 +/- 0.0055    146.4
-  0.037    2.252   0.0191 +/- 0.0031    139.2
-  0.040    2.083   0.0151 +/- 0.0035    127.8
+m_s, mean of the last iterations; error from 4 blocks, probably too small
+near T_N, where the iterations are correlated for longer than a block
+  T/W     beta t   m_s                 last   order
+  0.020    4.167   0.3789 +/- 0.0013     20   258.0
+  0.025    3.333   0.3585 +/- 0.0017     20   205.9
+  0.030    2.778   0.2978 +/- 0.0018     20   171.3
+  0.033    2.525   0.2288 +/- 0.0050     20   156.3
+  0.035    2.381   0.0869 +/- 0.0189     20   146.4
+  0.037    2.252   0.0153 +/- 0.0038     20   139.2
+  0.040    2.083   0.0180 +/- 0.0055     20   127.8
 ```
 
 ![18 格点 DCA 团簇的交错磁化强度：七个温度下随 DCA 迭代的收敛，以及收敛后的 m_s 随 T/W 的变化](/figs/dca02_afm3d.png)
 
 左图显示交错磁化强度如何从种子场发展而来；种子场在第一次迭代给出 $m_s\approx0.07$–$0.11$：
 
-- **深入有序相**（$T=0.020$ 和 $0.025\,W$）时，$m_s$ 在五次迭代内收敛到 $0.377$ 和 $0.358$。磁化强度远低于经典值 $1/2$：量子涨落以及中等耦合模型中的电荷涨落（双占据 $\langle n_\uparrow n_\downarrow\rangle\approx0.075$）削弱了局域磁矩。
-- **更接近 $T_N$**（$T=0.030$ 和 $0.033\,W$）时，循环需要 $15$ 至 $20$ 次迭代，之后 $m_s$ 分别在 $0.296$ 和 $0.226$ 附近以约 $\pm0.01$ 涨落。
-- **在 $T=0.035\,W$**，磁化强度先衰减到 $0.03$–$0.05$ 并维持 $25$ 次迭代，然后增长到 $0.11$–$0.14$。这是 DCA 循环的临界慢化：刚低于 $T_N$ 时，非零不动点的吸引很弱。$0.119\pm0.006$ 这一数值尚未收敛，其误差棒仅来自最后十次迭代，低估了不确定性。
+- **深入有序相**（$T=0.020$ 和 $0.025\,W$）时，$m_s$ 在五次迭代内收敛到 $0.379$ 和 $0.358$。磁化强度远低于经典值 $1/2$：量子涨落以及中等耦合模型中的电荷涨落（双占据 $\langle n_\uparrow n_\downarrow\rangle\approx0.075$）削弱了局域磁矩。
+- **更接近 $T_N$**（$T=0.030$ 和 $0.033\,W$）时，循环需要 $15$ 至 $20$ 次迭代，之后 $m_s$ 分别在 $0.298$ 和 $0.229$ 附近以约 $\pm0.01$ 涨落。
+- **在 $T=0.035\,W$**，磁化强度先衰减到 $0.03$–$0.05$ 并维持 $25$ 次迭代，然后增长到 $0.11$–$0.14$。这是 DCA 循环的临界慢化：刚低于 $T_N$ 时，非零不动点的吸引很弱。$0.087\pm0.019$ 这一数值是对这一增长过程的平均：它尚未收敛，其误差棒低估了不确定性。
 - **高于 $T_N$**（$T=0.037$ 和 $0.040\,W$）时，磁化强度衰减后在 $0$ 与 $0.05$ 之间涨落。由于 $m_s$ 的定义中含有绝对值，顺磁体的噪声给出一个小的正平均值，这里为 $0.015$–$0.02$；这并不是序。
 
 因此，$U=0.67\,W$ 下 18 格点团簇的奈尔温度位于 $0.035$ 与 $0.037\,W$ 之间，即 $T_N/t\approx0.43$。低于 $T_N$ 时磁化强度陡峭上升，符合连续相变的预期，并在低温下趋于饱和（右图）。所有温度下平均符号均为 $1$。
