@@ -81,7 +81,7 @@ The ground state for even $L$ is a singlet, in the sector with $L/2$ up spins. T
 # exact for an infinite chain: E0/L = -0.443147, c = 1, gap = 0
 ```
 
-From $L=8$ to $L=20$ the number of steps grows from 32 to 87, while the dimension grows by a factor of 2600.
+From $L=8$ to $L=20$ the number of steps grows from 32 to 87, while the dimension grows by a factor of 2600. The numbers of steps can differ slightly on your computer.
 
 - The energy per site approaches the Bethe ansatz result of Hulthén (1938), $\frac14-\ln2$.
 - The chain is critical, with central charge $c=1$ and spin velocity $v=\pi/2$, so $E_0/L=e_\infty-\pi cv/6L^2$ for long chains, as for the Ising strip of IETL-01. The column `c` shows this estimate: $1.008$ for $L=20$.

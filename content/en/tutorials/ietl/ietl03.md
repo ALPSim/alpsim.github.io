@@ -43,7 +43,7 @@ for (unsigned steps : {20, 40, 80, 160, 320, 640}) {
 
 The ground state converges in 40 steps. After 80 steps there are two copies, after 640 steps fifteen: a new one arrives about every 40 steps, the time that it takes to converge from scratch. None of this harms the energies. The exact numbers of copies depend on rounding errors and can differ on your computer.
 
-The row for 320 steps shows a ghost being born. Its second level, $-5.387379604$, is not an eigenvalue of $H$: it is an eighth copy of the ground state on its way down. IETL recognizes it with the test of Cullum and Willoughby: delete the first row and column of $T$ and diagonalize again. An eigenvalue of $T$ that occurs once and does not change does not depend on the start vector, so it is spurious. IETL marks it with multiplicity 0 and leaves it out of `eigenvalues()`, which discards the ghosts by default.
+Sometimes the table catches a ghost being born, as in the row for 320 steps here. The second level, $-5.387379604$, is not an eigenvalue of $H$: it is an eighth copy of the ground state on its way down. Its value depends on rounding errors as well, and on your computer it can appear in another row or not at all. IETL recognizes it with the test of Cullum and Willoughby: delete the first row and column of $T$ and diagonalize again. An eigenvalue of $T$ that occurs once and does not change does not depend on the start vector, so it is spurious. IETL marks it with multiplicity 0 and leaves it out of `eigenvalues()`, which discards the ghosts by default.
 
 So use `eigenvalues()`, and do not read `multiplicities()` as degeneracies: they count copies.
 
@@ -88,7 +88,7 @@ We ask for five levels, then for ten. The columns are the Lanczos energies, and 
 
 Levels 3 and 4 are doubly degenerate. They are states with momenta $+k$ and $-k$, which have the same energy because the chain looks the same from both ends. Lanczos alone gives no hint of this.
 
-But look at the second, longer run. It finds the ground state twice, although it is unique, and level 3 four times. These are ghosts again: band Lanczos discards unconverged ghosts, but it cannot tell a copy of a converged level from another state. Two rules help:
+But look at the second, longer run. It finds the ground state twice, although it is unique, and level 3 four times (the numbers of steps and extra copies can differ on your computer). These are ghosts again: band Lanczos discards unconverged ghosts, but it cannot tell a copy of a converged level from another state. Two rules help:
 
 1. Ask for no more levels than you need. The extra copies come when the run goes on after a level has converged.
 2. Repeat the run with another number of levels or start vectors, and trust the smallest count: ghosts only add copies. Use at least as many start vectors as the degeneracy you expect, since a run with fewer can miss states.

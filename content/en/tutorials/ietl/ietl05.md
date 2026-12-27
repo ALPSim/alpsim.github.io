@@ -112,7 +112,7 @@ The computed levels lie slightly below the exact ones. This is not an error of t
  127  0.0938     280  0.000989
 ```
 
-Half the spacing gives a quarter of the error, as expected for the second-order difference formula. It also takes up to twice as many steps: the number of steps grows as the square root of the width of the spectrum, here $\approx4/a^2$, divided by the distance between the levels. Know which error dominates before you ask the solver for more digits.
+Half the spacing gives a quarter of the error, as expected for the second-order difference formula. It also takes up to twice as many steps: the number of steps grows as the square root of the width of the spectrum, here $\approx4/a^2$, divided by the distance between the levels. Know which error dominates before you ask the solver for more digits. The numbers of steps can differ slightly on your computer.
 
 For strong fields, the levels $l=0,1,2,\dots$ with $n=0$ come together at $E\approx B/2$: they form the lowest Landau level.
 

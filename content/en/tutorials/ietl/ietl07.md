@@ -58,7 +58,7 @@ jd.eigensystem(jd_iter, start, 2, preconditioner, ietl::ietl_gmres(5));
 
 `ietl::jd_iteration<double>(500)` allows 500 steps; further arguments set the size of the space and the tolerances. Unlike Lanczos, `jd` throws an exception if it does not converge.
 
-## The start vector matters
+## Start vector and search space
 
 `start` is not a random vector. It is the Mott state, with one boson on each site, plus $1\%$ of noise so that the excited states are present:
 
@@ -80,26 +80,28 @@ private:
 };
 ```
 
-{{< callout type="warning" >}}
-With a random start vector and this preconditioner, `jd` misses the ground state in most runs and returns excited levels instead, without an error. In ten runs for each $U$ of the table below it found the ground state at most three times.
-{{< /callout >}}
+A good start vector saves work if you only want the ground state: at $U=40$ with the preconditioner it takes 24 matrix-vector products, and about 38 from a random vector. For two levels it makes no difference.
 
-This is a property of the method. A correction that is computed accurately leads to the level closest to the current $\theta$, and a random vector has an energy in the middle of the spectrum. So start from an approximation to the state that you want, and compare with Lanczos for a small system, as the program does.
+A random start vector needs care for another reason. Its energy lies in the middle of the spectrum, and an accurate correction leads to the level closest to the current $\theta$, which is then an excited one. IETL therefore begins like Lanczos: it adds the residual $(H-\theta)u$ itself until the space has its smallest size, 10 vectors by default, and solves the correction equation only after that. With this default, `jd` found both levels from each of 40 random start vectors for every $U$ of the table below.
+
+{{< callout type="warning" >}}
+Keep the smallest size of the search space, the second argument of `jd_iteration`, near its default of 10. With 3 vectors, the preconditioner and $U=80$, `jd` missed the ground state in 23 of 40 runs with random start vectors and returned excited levels instead, without an error. Compare with Lanczos for a small system, as the program does.
+{{< /callout >}}
 
 ## Results
 
 ```
 # ground state and gap: matrix-vector products
 #  U/t  E0             gap         Lanczos  JD  JD+preconditioner
-    10  -2.362682844  6.002505      208   255   127
-    20  -1.195458225  15.509914      266   354   149
-    40  -0.599436191  35.284782      314   433   156
-    80  -0.299929647  75.178147      353   532   177
+    10  -2.362682844  6.002505      208   258   109
+    20  -1.195458225  15.509914      266   343   123
+    40  -0.599436191  35.284782      314   435   137
+    80  -0.299929647  75.178147      353   513   173
 ```
 
 The energies of the three methods agree, and for large $U$ they agree with $E_0\approx-4(L-1)t^2/U$ from second-order perturbation theory. The gap approaches $U$, reduced by the kinetic energy of the extra boson and the hole.
 
-The last three columns are the numbers of matrix-vector products, which dominate the cost of a large problem. With the preconditioner, Jacobi-Davidson needs half as many as Lanczos at $U=80$, and gives the eigenvectors as well. Without it, it needs more than Lanczos. It also has to store up to 20 basis vectors and their products with $H$, where Lanczos stores a few vectors. So for the lowest levels of a matrix without a good preconditioner, use Lanczos.
+The last three columns are the numbers of matrix-vector products, which dominate the cost of a large problem. With the preconditioner, Jacobi-Davidson needs about half as many as Lanczos, and gives the eigenvectors as well. Without it, it needs more than Lanczos. It also has to store up to 20 basis vectors and their products with $H$, where Lanczos stores a few vectors. So for the lowest levels of a matrix without a good preconditioner, use Lanczos. The numbers can differ slightly on your computer.
 
 ## Interior levels
 
@@ -126,6 +128,6 @@ Interior levels are harder than the edges. Solve the correction equation well (h
 
 ## Exercises
 
-1. Replace `start` by `gen` to see the failure of the random start vector. How does it depend on the number of GMRES steps?
+1. In the run with the preconditioner, replace `start` by `gen` and `jd_iter(500)` by `jd_iter(500, 3, 20)`, a smallest search space of 3 vectors. For which $U$ does `jd` miss the ground state? Try several seeds, `Random(2)` and so on. How does it depend on the number of GMRES steps?
 2. Scan $U$ from 2 to 20 for $L=5,6,7$. Does the gap close in the infinite system? The transition to the superfluid is at $U/t\approx3.3$.
 3. Find the upper edge of the first band with a target in the gap above it. Hint: use the levels of $-H$.
