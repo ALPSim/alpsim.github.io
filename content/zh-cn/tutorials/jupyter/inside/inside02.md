@@ -427,6 +427,8 @@ Finished with everything.
 done
 ```
 
+`loop` 的输出中有一行 `WARNING: model is classically frustrated`，但这条链并没有阻挫。`loop` 把每个自旋 1 表示为两个自旋 1/2，而 $D > 0$ 使同一格点上的这两个自旋反铁磁耦合，与键一起构成三角形。因此 `loop` 设置 `FORCE_SCATTER = 0.1`，以保证更新的遍历性；结果不受影响。
+
 ## 7. 比较
 
 ```python
@@ -486,7 +488,7 @@ exit status 2
 Offdiagonal site terms are not implemented in this SSE code.
 ```
 
-这条信息来自 `dirloop_sse`（第 2 层），在模型库（第 4 层）报告了一个该程序无法抽样的项之后发出。同样的参数在 `fulldiag`、`sparsediag` 以及 `loop` 中都能正常运行。
+这条信息来自 `dirloop_sse`（第 2 层），在模型库（第 4 层）报告了一个该程序无法抽样的项之后发出。同样的参数在 `fulldiag` 和 `sparsediag` 中都能正常运行。`loop` 也能运行，但存在符号问题：对这些参数，平均符号为 0.69，在 `T = 0.1` 时为 0.02，若再取 `Gamma = 1`，能量则为 `nan`。
 
 ## 9. 小结
 

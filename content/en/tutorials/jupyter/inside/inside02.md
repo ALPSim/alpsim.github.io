@@ -427,6 +427,8 @@ Finished with everything.
 done
 ```
 
+Among its messages, `loop` prints `WARNING: model is classically frustrated`, although this chain is not frustrated. `loop` represents each spin 1 by two spins 1/2, and $D > 0$ couples the two on the same site antiferromagnetically, which forms triangles with the bonds. So `loop` sets `FORCE_SCATTER = 0.1` to keep its updates ergodic; the results are not affected.
+
 ## 7. Compare
 
 ```python
@@ -486,7 +488,7 @@ exit status 2
 Offdiagonal site terms are not implemented in this SSE code.
 ```
 
-The message comes from `dirloop_sse` (layer 2), after the model library (layer 4) has reported a term the program cannot sample. The same parameters work in `fulldiag` or `sparsediag`, and in `loop`.
+The message comes from `dirloop_sse` (layer 2), after the model library (layer 4) has reported a term the program cannot sample. The same parameters work in `fulldiag` or `sparsediag`. `loop` runs too, but with a sign problem: for these parameters the average sign is 0.69, at `T = 0.1` it is 0.02, and with `Gamma = 1` as well the energy is `nan`.
 
 ## 9. Summary
 

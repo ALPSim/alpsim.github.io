@@ -427,6 +427,8 @@ Finished with everything.
 done
 ```
 
+`loop` はメッセージの中で `WARNING: model is classically frustrated` と表示しますが、この鎖はフラストレートしていません。`loop` は各スピン 1 を 2 つのスピン 1/2 で表し、$D > 0$ は同じサイトの 2 つを反強磁性的に結合するので、ボンドと合わせて三角形ができます。そのため `loop` は更新のエルゴード性を保つように `FORCE_SCATTER = 0.1` に設定します。結果には影響しません。
+
 ## 7. 比較
 
 ```python
@@ -486,7 +488,7 @@ exit status 2
 Offdiagonal site terms are not implemented in this SSE code.
 ```
 
-このメッセージは、模型ライブラリ（第 4 層）がプログラムでサンプリングできない項を報告した後に、`dirloop_sse`（第 2 層）が出したものです。同じパラメータは `fulldiag` や `sparsediag`、そして `loop` では問題なく動きます。
+このメッセージは、模型ライブラリ（第 4 層）がプログラムでサンプリングできない項を報告した後に、`dirloop_sse`（第 2 層）が出したものです。同じパラメータは `fulldiag` や `sparsediag` では問題なく動きます。`loop` も動きますが、負符号問題があります。このパラメータでは平均符号は 0.69、`T = 0.1` では 0.02 で、さらに `Gamma = 1` にするとエネルギーは `nan` になります。
 
 ## 9. まとめ
 

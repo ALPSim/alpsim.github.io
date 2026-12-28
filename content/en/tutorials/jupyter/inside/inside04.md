@@ -133,7 +133,7 @@ print(len(log), "lines of log")
 ```
 
 ```text
-691 lines of log
+801 lines of log
 ```
 
 ## 3. Read the log
@@ -152,23 +152,26 @@ for line in log:
 ```text
 starting iteration nr. 1
 dmft: MU is measured from half filling: the impurity solver gets the orbital energy MU + sum_j U(f,j)/2 for flavor f, so MU = 0 is half filling for every flavor. Orbital energies: 1.5 1.5
-    runs: ct-hyb-segment alps_external_solver_in_ZnVUco alps_external_solver_out_MnQU9h
+    runs: ct-hyb-segment alps_external_solver_in_QudWxb alps_external_solver_out_ZWfVRp
 starting iteration nr. 2
-    runs: ct-hyb-segment alps_external_solver_in_8YjxJW alps_external_solver_out_b6blCZ
-convergence loop: max diff in dressed Green (Matsubara freq): 0.0746745	(convergency criterion: 0.005)
+    runs: ct-hyb-segment alps_external_solver_in_9HTuCl alps_external_solver_out_HhiQHA
+convergence loop: max diff in dressed Green (Matsubara freq): 0.0740482	(convergency criterion: 0.005)
 starting iteration nr. 3
-    runs: ct-hyb-segment alps_external_solver_in_ZL7IKD alps_external_solver_out_wwBZke
-convergence loop: max diff in dressed Green (Matsubara freq): 0.041042	(convergency criterion: 0.005)
+    runs: ct-hyb-segment alps_external_solver_in_zIH9zq alps_external_solver_out_q301UW
+convergence loop: max diff in dressed Green (Matsubara freq): 0.0411204	(convergency criterion: 0.005)
 starting iteration nr. 4
-    runs: ct-hyb-segment alps_external_solver_in_VIfffY alps_external_solver_out_g4Gx67
-convergence loop: max diff in dressed Green (Matsubara freq): 0.0210165	(convergency criterion: 0.005)
+    runs: ct-hyb-segment alps_external_solver_in_pYobmx alps_external_solver_out_vDDKdo
+convergence loop: max diff in dressed Green (Matsubara freq): 0.0211146	(convergency criterion: 0.005)
 starting iteration nr. 5
-    runs: ct-hyb-segment alps_external_solver_in_fCLD0O alps_external_solver_out_k7bu7S
-convergence loop: max diff in dressed Green (Matsubara freq): 0.00990719	(convergency criterion: 0.005)
+    runs: ct-hyb-segment alps_external_solver_in_gK2zTj alps_external_solver_out_Q9hiOC
+convergence loop: max diff in dressed Green (Matsubara freq): 0.0101691	(convergency criterion: 0.005)
 starting iteration nr. 6
-    runs: ct-hyb-segment alps_external_solver_in_COUoyp alps_external_solver_out_s1XISd
-convergence loop: max diff in dressed Green (Matsubara freq): 0.00498927	(convergency criterion: 0.005)
-DMFT loop converged after 6 iterations: max diff 0.00498927 <= CONVERGED = 0.005.
+    runs: ct-hyb-segment alps_external_solver_in_GlBY3O alps_external_solver_out_1hYWjX
+convergence loop: max diff in dressed Green (Matsubara freq): 0.00518749	(convergency criterion: 0.005)
+starting iteration nr. 7
+    runs: ct-hyb-segment alps_external_solver_in_YgFRjo alps_external_solver_out_ZK8QoJ
+convergence loop: max diff in dressed Green (Matsubara freq): 0.00158714	(convergency criterion: 0.005)
+DMFT loop converged after 7 iterations: max diff 0.00158714 <= CONVERGED = 0.005.
 ```
 
 - `dmft: MU is measured from half filling …` — `dmft` translates its parameters for the solver. The solver gets orbital energies of $U/2 = 1.5$, which is half filling.
@@ -230,7 +233,7 @@ print([f for f in files if f.endswith("_1")])
 ```
 
 ```text
-iterations: 6
+iterations: 7
 ['Delta_itime.dat', 'G0omega_output', 'G_omega', 'G_tau', 'Im_delta_matsubara.dat', 'hubbard', 'hubbard.h5']
 ['G0_omega_1', 'G0_omegareal_1', 'G0_tau_1', 'G_omega_1', 'G_omegareal_1', 'G_tau_1', 'selfenergy_1']
 ```
@@ -318,8 +321,8 @@ for f in (0, 1):
 ```text
 top level: ['parameters', 'simulation', 'G_omega', 'F_omega', 'G_tau', 'S_omega']
 results:   ['order_1', 'gw_re_1', 'density_0', 'density_1', 'g_1', 'gw_re_0', 'order_histogram_1', 'gw_im_0', 'g_0', 'order_histogram_total'] …
-density of flavor 0: 0.4984 ± 0.0061
-density of flavor 1: 0.5014 ± 0.0061
+density of flavor 0: 0.5014 ± 0.0062
+density of flavor 1: 0.4984 ± 0.0062
 ```
 
 Both densities are $1/2$ within the error bars: the solver is at half filling. Compare its $G(\tau)$ with the one `dmft` got from its own solver run in the last iteration:
@@ -339,8 +342,8 @@ plt.show()
 ```
 
 ```text
-G(beta/2): by hand -0.0798 ± 0.0042   from dmft -0.0738
-points within 2 error bars: 95%
+G(beta/2): by hand -0.0766 ± 0.0042   from dmft -0.0735
+points within 2 error bars: 96%
 ```
 
 ![](/figs/inside/inside-04-programs-feed-programs-2.png)
@@ -378,21 +381,21 @@ print("maxent wrote:", sorted(f for f in os.listdir(".") if f.startswith("spectr
 ```text
 Using flat default model
 using kernel fermionic in domain time without ph symmetry
-# 0	9108.47
-# 1	5788.83
-# 2	3543.02
-# 3	2117.95
-# 4	1102.42
-# 5	524.898
-# 6	234.654
-# 7	99.3022
-# 8	39.2829
-# 9	14.5726
-# 10	5.11114
-# 11	1.70214
-# 12	0.533623
-# 13	0.158319
-minimal chi2: 0.983316
+# 0	9101.26
+# 1	5747.34
+# 2	3506.45
+# 3	2100.18
+# 4	1094.61
+# 5	521.512
+# 6	233.58
+# 7	98.7564
+# 8	39.0738
+# 9	14.4982
+# 10	5.0815
+# 11	1.69688
+# 12	0.531149
+# 13	0.158095
+minimal chi2: 0.9335
 based on the ALPS libraries version 3.1.0
   available from https://alps.comp-phys.org/
   copyright (c) 1994-2026 by the ALPS collaboration.
@@ -414,24 +417,24 @@ based on the ALPS libraries version 3.1.0
 * Full references: --citations                                                 *
 ********************************************************************************
 
-posterior probability of the default model: 2.64694e-72
+posterior probability of the default model: 3.37625e-70
 maxent wrote: ['spectrum.avspec.dat', 'spectrum.chi2.dat', 'spectrum.chispec.dat', 'spectrum.fits.dat', 'spectrum.maxspec.dat', 'spectrum.out.h5', 'spectrum.prob.dat', 'spectrum.spex.dat']
 [... 47 more lines ...]
-alpha it: 46	Q = 0.5chi^2-\alpha*entropy: 124.037	norm: 1.00147	
-alpha it: 47	Q = 0.5chi^2-\alpha*entropy: 123.998	norm: 1.00115	
-alpha it: 48	Q = 0.5chi^2-\alpha*entropy: 123.966	norm: 1.00087	
-alpha it: 49	Q = 0.5chi^2-\alpha*entropy: 123.94	norm: 1.00061	
-alpha it: 50	Q = 0.5chi^2-\alpha*entropy: 123.917	norm: 1.00038	
-alpha it: 51	Q = 0.5chi^2-\alpha*entropy: 123.898	norm: 1.00017	
-alpha it: 52	Q = 0.5chi^2-\alpha*entropy: 123.882	norm: 0.999976	
-alpha it: 53	Q = 0.5chi^2-\alpha*entropy: 123.869	norm: 0.999802	
-alpha it: 54	Q = 0.5chi^2-\alpha*entropy: 123.857	norm: 0.999644	
-alpha it: 55	Q = 0.5chi^2-\alpha*entropy: 123.847	norm: 0.999499	
-alpha it: 56	Q = 0.5chi^2-\alpha*entropy: 123.838	norm: 0.999368	
-alpha it: 57	Q = 0.5chi^2-\alpha*entropy: 123.83	norm: 0.999247	
-alpha it: 58	Q = 0.5chi^2-\alpha*entropy: 123.824	norm: 0.999136	
-alpha it: 59	Q = 0.5chi^2-\alpha*entropy: 123.817	norm: 0.999034	
-Ng: 9.22312
+alpha it: 46	Q = 0.5chi^2-\alpha*entropy: 118.782	norm: 1.00321	
+alpha it: 47	Q = 0.5chi^2-\alpha*entropy: 118.723	norm: 1.00296	
+alpha it: 48	Q = 0.5chi^2-\alpha*entropy: 118.671	norm: 1.00274	
+alpha it: 49	Q = 0.5chi^2-\alpha*entropy: 118.626	norm: 1.00255	
+alpha it: 50	Q = 0.5chi^2-\alpha*entropy: 118.587	norm: 1.00239	
+alpha it: 51	Q = 0.5chi^2-\alpha*entropy: 118.553	norm: 1.00226	
+alpha it: 52	Q = 0.5chi^2-\alpha*entropy: 118.523	norm: 1.00214	
+alpha it: 53	Q = 0.5chi^2-\alpha*entropy: 118.497	norm: 1.00205	
+alpha it: 54	Q = 0.5chi^2-\alpha*entropy: 118.475	norm: 1.00197	
+alpha it: 55	Q = 0.5chi^2-\alpha*entropy: 118.456	norm: 1.00191	
+alpha it: 56	Q = 0.5chi^2-\alpha*entropy: 118.44	norm: 1.00187	
+alpha it: 57	Q = 0.5chi^2-\alpha*entropy: 118.426	norm: 1.00183	
+alpha it: 58	Q = 0.5chi^2-\alpha*entropy: 118.414	norm: 1.00181	
+alpha it: 59	Q = 0.5chi^2-\alpha*entropy: 118.403	norm: 1.00179	
+Ng: 9.22631
 ```
 
 `maxent` prints the singular values of its kernel and its progress for each $\alpha$. It is a separate program too (`maxent spectrum.in.h5` from a terminal); `pyalps.maxent.AnalyticContinuation` runs the same code inside Python. `spectrum.avspec.dat` holds the spectrum averaged over the regularization parameter $\alpha$, with columns $\omega$, $A(\omega)$ and the default model.
@@ -445,7 +448,7 @@ plt.plot(w, A, label="DMFT + MaxEnt, U = 3")
 D = np.sqrt(2)
 w0 = np.linspace(-D, D, 400)
 plt.plot(w0, 2 / (np.pi * D**2) * np.sqrt(D**2 - w0**2), "k--", lw=1, label="U = 0 (semicircle)")
-plt.xlabel(r"$\omega$"); plt.ylabel(r"$A(\omega)$"); plt.legend(); plt.xlim(-5, 5)
+plt.xlabel(r"$\omega$"); plt.ylabel(r"$A(\omega)$"); plt.legend(loc="upper right", fontsize=8); plt.xlim(-5, 5)
 plt.show()
 
 print(f"total weight  ∫A dω = {A.sum() * dw:.3f}   (should be close to 1)")
@@ -454,7 +457,7 @@ print(f"total weight  ∫A dω = {A.sum() * dw:.3f}   (should be close to 1)")
 ![](/figs/inside/inside-04-programs-feed-programs-3.png)
 
 ```text
-total weight  ∫A dω = 1.015   (should be close to 1)
+total weight  ∫A dω = 1.016   (should be close to 1)
 ```
 
 Compared with the non-interacting semicircle, the interaction has moved weight away from $\omega = 0$ into two broad side peaks: at $U = 3 \approx 2.1\,D$ and this temperature the system is close to the Mott crossover. Finer structure, such as a narrow quasiparticle peak or sharp Hubbard bands, would need smaller error bars: MaxEnt shows only what the data support.
@@ -470,8 +473,8 @@ print(f"mean squared deviation in units of the error bars: {chi2:.2f}   (about 1
 ```
 
 ```text
-G(beta/2): data -0.0798 ± 0.0042   from the spectrum -0.0732
-mean squared deviation in units of the error bars: 1.02   (about 1 for a good fit)
+G(beta/2): data -0.0766 ± 0.0042   from the spectrum -0.0724
+mean squared deviation in units of the error bars: 0.98   (about 1 for a good fit)
 ```
 
 ## 7. Summary
@@ -494,5 +497,3 @@ mean squared deviation in units of the error bars: 1.02   (about 1 for a good fi
 - Each link can be run on its own. This is how you test a solver, continue a calculation, or replace one program in the chain.
 - Programs from different frameworks work together because they share the file formats of layer 4 (HDF5, ALPS parameters), not because they share code.
 - Analytic continuation needs error bars, so give `maxent` the solver's Monte Carlo output, and always check that the spectrum reproduces the data.
-
-This is the last of the notebooks that need only `pip install pyalps`. The next ones build ALPS from source to look at the C++ code itself.

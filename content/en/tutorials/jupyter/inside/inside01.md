@@ -26,21 +26,21 @@ Download the notebook: [inside-01-follow-a-run.ipynb](/codes/inside/inside-01-fo
 The ALPS source tree is built in layers. Each layer uses the one below it.
 
 ```text
- ┌───────────────────────────────────────────────────────────────────────────┐
+ ┌────────────────────────────────────────────────────────────────────────────┐
  │ 1  How you call ALPS     Python package pyalps, command-line tools         │
- ├───────────────────────────────────────────────────────────────────────────┤
+ ├────────────────────────────────────────────────────────────────────────────┤
  │ 2  Simulation programs   loop, dirloop_sse, worm, spinmc, fulldiag,        │
  │                          sparsediag, dmrg, dmft, ct-hyb-segment, maxent …  │
- ├───────────────────────────────────────────────────────────────────────────┤
+ ├────────────────────────────────────────────────────────────────────────────┤
  │ 3  Frameworks            scheduler · parapack · mcbase                     │
  │                          (read parameters, run tasks, checkpoint, collect  │
  │                          measurements)                                     │
- ├───────────────────────────────────────────────────────────────────────────┤
+ ├────────────────────────────────────────────────────────────────────────────┤
  │ 4  Core libraries        lattice · model · alea · random · params · hdf5 · │
  │                          xml · numerics …                                  │
- ├───────────────────────────────────────────────────────────────────────────┤
+ ├────────────────────────────────────────────────────────────────────────────┤
  │ 5  External packages     Boost · HDF5 · BLAS/LAPACK …                      │
- └───────────────────────────────────────────────────────────────────────────┘
+ └────────────────────────────────────────────────────────────────────────────┘
 ```
 
 - **Layer 1** is what you touch: Python functions and small command-line tools.
