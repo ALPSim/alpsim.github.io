@@ -3,9 +3,11 @@ title: 参与贡献 ALPS
 description: "如何向 ALPS 项目贡献代码、文档和教程"
 weight: 2
 toc: true
+aliases:
+  - /govern/onboard/
 ---
 
-ALPS 是一个开源项目，欢迎各个层次的贡献——从提交 bug 报告、修改教程，到贡献全新的仿真方法或库。本页介绍参与方式。完整的技术细节请参阅 ALPS 仓库中的 [CONTRIBUTING.md](https://github.com/ALPSim/ALPS/blob/master/CONTRIBUTING.md)（英文）。
+ALPS 是一个开源项目，欢迎各个层次的贡献——从提交 bug 报告、修改教程，到贡献全新的仿真方法或库。本页介绍参与方式。代码构建、Pull Request 流程、评审规则和代码风格请参阅 ALPS 仓库中的 [CONTRIBUTING.md](https://github.com/ALPSim/ALPS/blob/master/CONTRIBUTING.md)（英文）。
 
 ## 贡献方式
 
@@ -18,7 +20,7 @@ ALPS 是一个开源项目，欢迎各个层次的贡献——从提交 bug 报�
 
 无需从第一级开始——根据您的技能和兴趣，选择合适的切入点即可。
 
-初次参与项目的学生，可参阅[学生参与指南](../onboard)，其中详细描述了各级别的内容以及加入合作的预期。
+初次接触 ALPS（例如学生）？建议从第 1 级开始：安装 ALPS、完成一个教程，并反馈不清楚的地方。编写或改进教程（第 2 级）是自然的下一步；从第 2 级起的持续贡献可作为共同作者资格的考量（见[贡献认可](#贡献认可)）。
 
 ## 开始之前
 
@@ -27,25 +29,6 @@ ALPS 是一个开源项目，欢迎各个层次的贡献——从提交 bug 报�
 对于**新的仿真应用程序或库**（第 4 级），在开始大量工作之前，请先联系[治理委员会](../#alps-community-steering-committee)的成员。这有助于避免重复工作，并确保新代码符合 ALPS 的架构和维护模式。
 
 如果不确定从哪里开始，欢迎在 [Discord](https://discord.gg/JRNWnnva9g) 发送消息——社区成员很乐意为您指引方向。
-
-## 贡献流程
-
-完整流程记录在 [CONTRIBUTING.md](https://github.com/ALPSim/ALPS/blob/master/CONTRIBUTING.md) 中。简要步骤如下：
-
-1. **Fork** [ALPS 仓库](https://github.com/ALPSim/ALPS)并在本地克隆。
-2. 在做修改之前先**构建并运行测试**，确认在您的环境中一切正常。
-3. 为您的修改**创建分支**（按惯例使用 `fix/`、`feat/` 或 `docs/` 前缀）。
-4. **进行修改**，根据需要添加或更新测试。
-5. 向 `master` 分支**提交 Pull Request**。请在模板中说明测试方法，以及仿真代码的结果如何与已知参考值进行了验证。
-6. **响应 Review 意见**。核心维护者将审查您的 PR。不会改变计算结果的修改（文档、教程、CI 脚本、测试）需要 CI 通过并获得一个批准；其他修改需要 CI 通过并获得两个批准，其中至少一个来自核心维护者。如果 PR 六周内没有任何审阅活动，且 CI 通过、无人反对，核心维护者可以将其合并。
-
-## Pull Request 的评审标准
-
-- 在所有平台（Linux 和 macOS）上通过 CI。
-- 无新的编译器警告（C++ 代码需满足 `-Wall -Wextra`）。
-- 新增或修改的行为有测试覆盖。
-- 仿真结果已与已发表的参考文献或已知解析解进行核验。
-- 提交信息描述清晰，使用祈使句式。
 
 ## 贡献认可
 
