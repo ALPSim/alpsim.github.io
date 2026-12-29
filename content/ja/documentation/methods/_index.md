@@ -38,4 +38,10 @@ cascade:
     link="dmrg"
     icon=""
   >}}
+  {{< hextra/feature-card
+    title="MaxEnt"
+    subtitle="最大エントロピー法による解析接続"
+    link="maxent"
+    icon=""
+  >}}
 {{< /hextra/feature-grid >}}

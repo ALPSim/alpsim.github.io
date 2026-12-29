@@ -45,6 +45,7 @@ PythonパッケージとALPSのプログラム（`spinmc`、`dmrg`など）が�
 {{< cards >}}
   {{< card link="../../tutorials" title="チュートリアル" subtitle="手法ごとのステップバイステップのシリーズ" icon="academic-cap" >}}
   {{< card link="../../documentation" title="ドキュメント" subtitle="入力ファイル、格子、モデル、Pythonインターフェース" icon="book-open" >}}
+  {{< card link="../../documentation/codedev" title="独自のシミュレーションを書く" subtitle="ALPS ライブラリの上に自分のコードを構築" icon="code" >}}
   {{< card link="https://discord.com/invite/JRNWnnva9g" title="Discordで質問" subtitle="質問、問題、フィードバック" icon="discord" >}}
 {{< /cards >}}
 

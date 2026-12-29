@@ -13,4 +13,16 @@ weight: 4
     link="dmft"
     icon=""
   >}}
+  {{< hextra/feature-card
+    title="CT-HYB-SEGMENT"
+    subtitle="Continuous-Time Hybridization Expansion Solver (Segment Picture)"
+    link="ct-hyb-segment"
+    icon=""
+  >}}
+  {{< hextra/feature-card
+    title="DCA"
+    subtitle="Dynamical Cluster Approximation"
+    link="dca"
+    icon=""
+  >}}
 {{< /hextra/feature-grid >}}

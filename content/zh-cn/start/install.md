@@ -45,6 +45,7 @@ pip install pyalps
 {{< cards >}}
   {{< card link="../../tutorials" title="教程" subtitle="按方法分类的分步教程系列" icon="academic-cap" >}}
   {{< card link="../../documentation" title="文档" subtitle="输入文件、格点、模型和 Python 接口" icon="book-open" >}}
+  {{< card link="../../documentation/codedev" title="编写自己的模拟程序" subtitle="基于 ALPS 库构建您自己的代码" icon="code" >}}
   {{< card link="https://discord.com/invite/JRNWnnva9g" title="在 Discord 上提问" subtitle="问题、故障和反馈" icon="discord" >}}
 {{< /cards >}}
 
