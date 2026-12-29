@@ -18,13 +18,13 @@ Lanczos 法で得られるエネルギーは信頼できますが、準位の*�
 `ietl::fixed_lanczos_iteration` は、何が収束したかによらず一定のステップ数だけ実行します。`eigenvalues(false)` と `multiplicities(false)` は、ゴーストも含めた $T$ の相異なる固有値と、それぞれの出現回数を返します。
 
 ```cpp
-// Run a fixed number of steps and count the copies of the lowest levels in T.
+// 決まったステップ数だけ計算し、T に現れる最低準位のコピーを数える。
 std::printf("\n# steps   E0             copies   E1             copies   all levels  without ghosts\n");
 for (unsigned steps : {20, 40, 80, 160, 320, 640}) {
     ietl::lanczos<HeisenbergChain, Space> solver(h, space);
     ietl::fixed_lanczos_iteration<double> iter(steps);
     solver.calculate_eigenvalues(iter, gen);
-    const auto& levels = solver.eigenvalues(false); // false: keep the ghosts
+    const auto& levels = solver.eigenvalues(false); // false: ゴーストを残す
     const auto& copies = solver.multiplicities(false);
     std::printf("%7u  %.9f  %6d   %.9f  %6d   %10zu  %14zu\n", steps, levels[0], copies[0],
                 levels[1], copies[1], levels.size(), solver.eigenvalues(true).size());
@@ -52,18 +52,18 @@ for (unsigned steps : {20, 40, 80, 160, 320, 640}) {
 バンド Lanczos 法は $p$ 本のベクトルから同時に始め、各準位について最大 $p$ 個の状態を見つけます。反復オブジェクトのパラメータは多くなります。
 
 ```cpp
-// Copies of the lowest n distinct levels in the T matrix of band Lanczos
+// バンド Lanczos 法の行列 T に現れる、最も低い n 個の異なる準位のコピーの数
 std::vector<int> band_lanczos(HeisenbergChain const& h, unsigned n, unsigned& steps)
 {
     Space space(h.dimension());
-    ietl::bandlanczos<HeisenbergChain, Space> solver(h, space, 3); // three start vectors
+    ietl::bandlanczos<HeisenbergChain, Space> solver(h, space, 3); // 初期ベクトル3本
     ietl::bandlanczos_iteration_nlowest<double> iter(
-        1000,  // largest number of steps
-        1e-8,  // deflation: drop a start vector below this norm
-        1e-10, // convergence
-        1e-10, // two levels closer than this are copies
-        true,  // discard ghosts
-        n);    // number of distinct levels
+        1000,  // 最大ステップ数
+        1e-8,  // デフレーション：ノルムがこれより小さい初期ベクトルを捨てる
+        1e-10, // 収束判定
+        1e-10, // 差がこれより小さい2つの準位はコピーとみなす
+        true,  // ゴーストを取り除く
+        n);    // 異なる準位の数
     solver.calculate_eigenvalues(iter, Random());
     steps = iter.iterations();
     return solver.multiplicities();
@@ -88,7 +88,7 @@ std::vector<int> band_lanczos(HeisenbergChain const& h, unsigned n, unsigned& st
 
 準位3と4は二重に縮退しています。これらは運動量 $+k$ と $-k$ の状態で、鎖はどちらの端から見ても同じなので、エネルギーが等しくなります。Lanczos 法だけではこのことはまったくわかりません。
 
-しかし、ステップ数の多い2回目の計算を見てください。基底状態は一意なのに2回、準位3は4回見つかっています（ステップ数と余分なコピーの数は、お使いの計算機では異なることがあります）。これもゴーストです。バンド Lanczos 法は収束していないゴーストを取り除きますが、収束した準位のコピーと本当の別の状態とを区別できません。次の2つの指針が役立ちます。
+しかし、ステップ数の多い2回目の計算を見てください。準位0〜2は縮退がないのに2回ずつ、準位3は4回見つかっています（ステップ数と余分なコピーの数は、お使いの計算機では異なることがあります）。これもゴーストです。バンド Lanczos 法は収束していないゴーストを取り除きますが、収束した準位のコピーと本当の別の状態とを区別できません。次の2つの指針が役立ちます。
 
 1. 必要以上に多くの準位を要求しないでください。余分なコピーは、準位が収束した後も計算を続けると現れます。
 2. 準位の数や初期ベクトルの数を変えて計算を繰り返し、最も小さい数を採用してください。ゴーストはコピーを増やすだけだからです。初期ベクトルの数は、予想される縮退度以上にしてください。少ないと状態を見逃すことがあります。

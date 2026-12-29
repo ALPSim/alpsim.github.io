@@ -24,7 +24,7 @@ $$
 このような構造のない行列のために、IETL には反復線形ソルバーがあります。正定値行列には `ietl_cg`、それ以外には `ietl_gmres` と `ietl_bicgstabl` を使います。$\sigma$ がスペクトルより下にあれば $H-\sigma$ は正定値なので、共役勾配法で基底状態が得られます。
 
 ```cpp
-// The same with conjugate gradients, for sigma below the spectrum
+// 同じことを共役勾配法で行う。sigma がスペクトルより下にある場合に使う
 struct CgSolver {
     void operator()(AndersonChain const& h, double sigma, Vector const& v, Vector& y) const
     {
@@ -57,18 +57,18 @@ Rayleigh quotient        none  -1.4762387124  2e-16      4
 2つの方法は互いに補い合います。逆反復法を数ステップ行ってベクトルを $E$ の近くに移し、その後 Rayleigh 商反復法で速く収束させます。ベクトルを受け渡すには、その要素を順に返す生成器を使います。
 
 ```cpp
-// A generator that returns the elements of a vector: starts a solver from it
+// ベクトルの要素を順に返す生成器。解法をそのベクトルから始めるために使う
 struct StartFrom {
     Vector const& v;
     int i;
     double operator()() { return v[i++]; }
 };
 
-// An eigenstate close to the energy E: a few steps of inverse iteration to get into
-// its neighborhood, then Rayleigh quotient iteration to converge fast.
+// エネルギー E に近い固有状態。逆反復法を数ステップ行って E の近くに移り、
+// その後 Rayleigh 商反復法で速く収束させる。
 Vector state_near(AndersonChain const& h, double E, ietl::vectorspace<Vector> const& space)
 {
-    Random gen(0); // the chains use the seeds 1, 2, ...
+    Random gen(0); // 鎖にはシード 1, 2, ... を使う
     ietl::basic_iteration<double> few(5);
     const Vector v = ietl::inverse(h, gen, TridiagonalSolver(), few, E, space).second;
 

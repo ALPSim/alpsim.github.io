@@ -27,7 +27,7 @@ $$
 プログラムは <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/ietl/bose_hubbard.cpp" data-filename="bose_hubbard.cpp" target="_blank" rel="noopener">`bose_hubbard.cpp`</a> で、両端が開いた7サイトに7個のボソンがある系（1716状態）を扱います。前処理には対角部分の逆行列を使います。IETL は行列と同じく `ietl::mult` を通してこれを作用させます。
 
 ```cpp
-// Approximate inverse of H - theta: that of its diagonal
+// H - theta の近似逆行列：対角部分の逆行列
 struct DiagonalPreconditioner {
     DiagonalPreconditioner(BoseHubbard const& h, double theta) : inverse(h.dimension())
     {
@@ -37,7 +37,7 @@ struct DiagonalPreconditioner {
     Vector inverse;
 };
 
-// The products that the IETL solvers call. Declare them before including them.
+// IETL の解法が呼び出す積。解法をインクルードする前に宣言する。
 namespace ietl {
 inline void mult(BoseHubbard const& h, Vector const& x, Vector& y) { h.multiply(x, y); }
 inline void mult(DiagonalPreconditioner const& k, Vector const& x, Vector& y)
@@ -63,8 +63,8 @@ jd.eigensystem(jd_iter, start, 2, preconditioner, ietl::ietl_gmres(5));
 `start` はランダムなベクトルではありません。各サイトに1個ずつボソンがある Mott 状態に、励起状態も含まれるように $1\%$ のノイズを加えたものです。
 
 ```cpp
-// Start vector: one boson on each site, plus a little of all other states. IETL
-// asks a generator for the elements one after the other.
+// 初期ベクトル：各サイトにボソンが1個ずつの状態に、他のすべての状態を少しずつ加える。
+// IETL は生成器から要素を1つずつ受け取る。
 class MottState {
 public:
     explicit MottState(BoseHubbard const& h) : site(0), k(0)
@@ -110,7 +110,7 @@ $U\gg t$ では、スペクトルは $U,2U,\dots$ 付近のバンドからなり
 ```cpp
 for (double target : {U / 2, 3 * U / 2}) {
     ietl::jd<BoseHubbard, Space> jd(h, space);
-    ietl::jd_iteration<double> iter(1000, 20, 40); // steps, smallest and largest search space
+    ietl::jd_iteration<double> iter(1000, 20, 40); // ステップ数、探索空間の最小と最大の大きさ
     ietl::ietl_gmres gmres(30);
     jd.eigensystem_harmonic(iter, gen, 3, target, gmres);
 ```

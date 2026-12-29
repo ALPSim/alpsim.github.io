@@ -21,14 +21,14 @@ $M$ の固有値 0 は定常状態に属し、他の固有値の実部はすべ�
 Arnoldi 法は、Lanczos 法に対応する非エルミート行列のための方法です。$M$ を Krylov 空間に射影しますが、射影した行列は三重対角にならないため、すべてのベクトルを保存し、新しいベクトルを他のすべてに対して直交化する必要があります。<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/ietl/tasep.cpp" data-filename="tasep.cpp" target="_blank" rel="noopener">`tasep.cpp`</a> では次のようにします。
 
 ```cpp
-// The two eigenvalues with the largest real part: 0 (steady state) and the slowest decay
+// 実部が最も大きい2つの固有値：0（定常状態）と最も遅い減衰
 std::vector<std::complex<double>> slowest_modes(int L, double p, double q, unsigned& steps)
 {
     ExclusionProcess m(L, L / 2, p, q);
     Space space(m.dimension());
     Random gen;
     ietl::simple_arnoldi<ExclusionProcess, Space, Random> solver(m, space, gen);
-    ietl::arnoldi_iteration<double> iter(400, 2, 1e-8, 1e-8); // steps, levels, tolerances
+    ietl::arnoldi_iteration<double> iter(400, 2, 1e-8, 1e-8); // ステップ数、準位の数、許容誤差
     solver.calculate_eigenvalues(iter);
     if (iter.error_code() != 0)
         throw std::runtime_error("the Arnoldi algorithm did not converge");

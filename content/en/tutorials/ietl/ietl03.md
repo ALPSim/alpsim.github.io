@@ -88,7 +88,7 @@ We ask for five levels, then for ten. The columns are the Lanczos energies, and 
 
 Levels 3 and 4 are doubly degenerate. They are states with momenta $+k$ and $-k$, which have the same energy because the chain looks the same from both ends. Lanczos alone gives no hint of this.
 
-But look at the second, longer run. It finds the ground state twice, although it is unique, and level 3 four times (the numbers of steps and extra copies can differ on your computer). These are ghosts again: band Lanczos discards unconverged ghosts, but it cannot tell a copy of a converged level from another state. Two rules help:
+But look at the second, longer run. It finds levels 0 to 2 twice, although they are unique, and level 3 four times (the numbers of steps and extra copies can differ on your computer). These are ghosts again: band Lanczos discards unconverged ghosts, but it cannot tell a copy of a converged level from another state. Two rules help:
 
 1. Ask for no more levels than you need. The extra copies come when the run goes on after a level has converged.
 2. Repeat the run with another number of levels or start vectors, and trust the smallest count: ghosts only add copies. Use at least as many start vectors as the degeneracy you expect, since a run with fewer can miss states.

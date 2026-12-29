@@ -34,7 +34,7 @@ void multiply(Vector const& x, Vector& y) const
     y.resize(x.size());
     for (unsigned s = 0; s < x.size(); ++s)
         y[s] = sqrt_d[s] * x[s];
-    // F is a product of 2x2 matrices, one for each spin
+    // F 是一系列 2x2 矩阵的乘积，每个自旋对应一个
     const double same = std::exp(K), flipped = std::exp(-K);
     for (int i = 0; i < L; ++i)
         for (unsigned s = 0; s < x.size(); ++s)
@@ -51,7 +51,7 @@ void multiply(Vector const& x, Vector& y) const
 函数 `ietl::mult` 将该类与库连接起来。它必须出现在求解器头文件**之前**，并在 `ietl/interface/eigen.h` 之后，后者使 IETL 能够对 Eigen 向量进行运算：
 
 ```cpp
-// The product that the IETL solvers call. Declare it before including them.
+// IETL 求解器调用的乘积。要在包含求解器之前声明。
 namespace ietl {
 inline void mult(TransferMatrix const& t, Vector const& x, Vector& y) { t.multiply(x, y); }
 }
@@ -66,10 +66,10 @@ inline void mult(TransferMatrix const& t, Vector const& x, Vector& y) { t.multip
 **3. 生成器**，用于产生初始向量，可以是任何返回数值的函数对象。所有教程都使用 <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/ietl/random.hpp" data-filename="random.hpp" target="_blank" rel="noopener">`random.hpp`</a> 中的生成器：
 
 ```cpp
-// Numbers in [0,1). IETL passes the generator by value and copies it to create
-// the same start vector again: a copy of a std::mt19937 continues with the same
-// numbers. Dividing by 2^32 gives the same numbers on every platform, which
-// std::uniform_real_distribution does not promise.
+// [0,1) 内的随机数。IETL 按值传递生成器，并通过复制它来再次产生相同的
+// 初始向量：std::mt19937 的副本会继续给出相同的随机数。除以 2^32
+// 在所有平台上得到相同的数，而 std::uniform_real_distribution
+// 不保证这一点。
 class Random {
 public:
     explicit Random(unsigned seed = 1) : engine(seed) {}
@@ -88,7 +88,7 @@ Result largest_eigenvalue(int L, double K)
     TransferMatrix t(L, K);
     ietl::vectorspace<Vector> space(1u << L);
     Random gen;
-    ietl::basic_iteration<double> iter(100000, 1e-10); // steps, relative tolerance
+    ietl::basic_iteration<double> iter(100000, 1e-10); // 步数、相对容差
     const auto result = ietl::power(t, gen, iter, space);
     if (iter.error_code() != 0)
         throw std::runtime_error("the power method did not converge");

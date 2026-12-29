@@ -41,7 +41,7 @@ const Vector& psi = vectors[0];
 $S^z$ について対角な測定量は、重み $\psi_k^2$ による平均です。基底についてのループ1回で、すべての距離の相関が得られます。
 
 ```cpp
-// C(r) = <S^z_i S^z_(i+r)>, averaged over i
+// C(r) = <S^z_i S^z_(i+r)>、i について平均
 std::vector<double> c(L);
 for (unsigned k = 0; k < h.dimension(); ++k)
     for (int r = 0; r < L; ++r) {

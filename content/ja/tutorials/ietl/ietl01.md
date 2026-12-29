@@ -34,7 +34,7 @@ void multiply(Vector const& x, Vector& y) const
     y.resize(x.size());
     for (unsigned s = 0; s < x.size(); ++s)
         y[s] = sqrt_d[s] * x[s];
-    // F is a product of 2x2 matrices, one for each spin
+    // F は各スピンに対する 2x2 行列の積
     const double same = std::exp(K), flipped = std::exp(-K);
     for (int i = 0; i < L; ++i)
         for (unsigned s = 0; s < x.size(); ++s)
@@ -51,7 +51,7 @@ void multiply(Vector const& x, Vector& y) const
 関数 `ietl::mult` がこのクラスをライブラリにつなぎます。この関数は、Eigen ベクトルの演算を IETL に与える `ietl/interface/eigen.h` の後、ソルバーのヘッダーの**前**に置く必要があります。
 
 ```cpp
-// The product that the IETL solvers call. Declare it before including them.
+// IETL の解法が呼び出す積。解法をインクルードする前に宣言する。
 namespace ietl {
 inline void mult(TransferMatrix const& t, Vector const& x, Vector& y) { t.multiply(x, y); }
 }
@@ -66,10 +66,10 @@ inline void mult(TransferMatrix const& t, Vector const& x, Vector& y) { t.multip
 **3. 生成器。** 初期ベクトルを作るためのもので、数を返す関数オブジェクトなら何でもかまいません。すべてのチュートリアルで <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/ietl/random.hpp" data-filename="random.hpp" target="_blank" rel="noopener">`random.hpp`</a> の生成器を使います。
 
 ```cpp
-// Numbers in [0,1). IETL passes the generator by value and copies it to create
-// the same start vector again: a copy of a std::mt19937 continues with the same
-// numbers. Dividing by 2^32 gives the same numbers on every platform, which
-// std::uniform_real_distribution does not promise.
+// [0,1) の乱数。IETL は生成器を値で渡し、同じ初期ベクトルをもう一度作るために
+// コピーする。std::mt19937 のコピーは同じ乱数列を続ける。2^32 で割れば
+// どの環境でも同じ数になるが、std::uniform_real_distribution では
+// その保証がない。
 class Random {
 public:
     explicit Random(unsigned seed = 1) : engine(seed) {}
@@ -88,7 +88,7 @@ Result largest_eigenvalue(int L, double K)
     TransferMatrix t(L, K);
     ietl::vectorspace<Vector> space(1u << L);
     Random gen;
-    ietl::basic_iteration<double> iter(100000, 1e-10); // steps, relative tolerance
+    ietl::basic_iteration<double> iter(100000, 1e-10); // ステップ数、相対許容誤差
     const auto result = ietl::power(t, gen, iter, space);
     if (iter.error_code() != 0)
         throw std::runtime_error("the power method did not converge");

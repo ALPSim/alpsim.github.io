@@ -26,7 +26,7 @@ $$
 
 ```cpp
 using Scalar = std::complex<double>;
-using Vector = Eigen::VectorXcd; // elements of type Scalar
+using Vector = Eigen::VectorXcd; // 元素类型为 Scalar
 ```
 
 乘积，其中一次跃迁的两个方向具有共轭的相位，
@@ -36,8 +36,8 @@ void multiply(Vector const& x, Vector& y) const
 {
     y.resize(x.size());
     const double t = 1 / (2 * a * a);
-    for (int j = 0; j < N; ++j)     // y direction
-        for (int i = 0; i < N; ++i) { // x direction
+    for (int j = 0; j < N; ++j)     // y 方向
+        for (int i = 0; i < N; ++i) { // x 方向
             const int k = i + N * j;
             Scalar sum = (4 * t + (r2[i] + r2[j]) / 2) * x[k];
             if (i + 1 < N) sum -= t * phase[j] * x[k + 1];
@@ -52,7 +52,7 @@ void multiply(Vector const& x, Vector& y) const
 以及返回复数的生成器。本征值和容差仍为实数。
 
 ```cpp
-// random numbers for complex vectors
+// 用于复向量的随机数
 struct ComplexGenerator {
     Random gen;
     Scalar operator()()
@@ -68,7 +68,7 @@ std::vector<double> lowest_levels(int N, double B, unsigned n, unsigned& steps)
     Space space(N * N);
     ietl::lanczos<QuantumDot, Space> solver(h, space);
     const double tolerance = 1e-12;
-    const unsigned check_each = 20; // the test costs more than a step: not after every one
+    const unsigned check_each = 20; // 收敛检验比一步迭代更费时，因此不在每一步之后都做
     ietl::lanczos_nlowest_better<double> iter(5000, n, tolerance, tolerance, check_each);
     solver.calculate_eigenvalues(iter, ComplexGenerator());
     if (iter.error_code() != 0)

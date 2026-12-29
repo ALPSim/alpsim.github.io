@@ -41,7 +41,7 @@ const Vector& psi = vectors[0];
 在 $S^z$ 表象中对角的测量量是以 $\psi_k^2$ 为权重的平均值。对基矢循环一次即可得到所有距离的关联：
 
 ```cpp
-// C(r) = <S^z_i S^z_(i+r)>, averaged over i
+// C(r) = <S^z_i S^z_(i+r)>，对 i 取平均
 std::vector<double> c(L);
 for (unsigned k = 0; k < h.dimension(); ++k)
     for (int r = 0; r < L; ++r) {

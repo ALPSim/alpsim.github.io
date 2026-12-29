@@ -18,13 +18,13 @@ Lanczos 给出的能量是可靠的，但能级的*数目*需要小心，问题�
 `ietl::fixed_lanczos_iteration` 运行固定的步数，不管哪些能级已经收敛。`eigenvalues(false)` 和 `multiplicities(false)` 返回 $T$ 的互不相同的本征值（包括所有鬼能级）以及每个本征值出现的次数：
 
 ```cpp
-// Run a fixed number of steps and count the copies of the lowest levels in T.
+// 运行固定的步数，统计最低的几个能级在 T 中的副本数。
 std::printf("\n# steps   E0             copies   E1             copies   all levels  without ghosts\n");
 for (unsigned steps : {20, 40, 80, 160, 320, 640}) {
     ietl::lanczos<HeisenbergChain, Space> solver(h, space);
     ietl::fixed_lanczos_iteration<double> iter(steps);
     solver.calculate_eigenvalues(iter, gen);
-    const auto& levels = solver.eigenvalues(false); // false: keep the ghosts
+    const auto& levels = solver.eigenvalues(false); // false：保留鬼能级
     const auto& copies = solver.multiplicities(false);
     std::printf("%7u  %.9f  %6d   %.9f  %6d   %10zu  %14zu\n", steps, levels[0], copies[0],
                 levels[1], copies[1], levels.size(), solver.eigenvalues(true).size());
@@ -52,18 +52,18 @@ for (unsigned steps : {20, 40, 80, 160, 320, 640}) {
 带状 Lanczos 算法同时从 $p$ 个向量出发，对每个能级最多找到 $p$ 个态。它的迭代对象有更多参数：
 
 ```cpp
-// Copies of the lowest n distinct levels in the T matrix of band Lanczos
+// 带状 Lanczos 的 T 矩阵中最低的 n 个不同能级的副本数
 std::vector<int> band_lanczos(HeisenbergChain const& h, unsigned n, unsigned& steps)
 {
     Space space(h.dimension());
-    ietl::bandlanczos<HeisenbergChain, Space> solver(h, space, 3); // three start vectors
+    ietl::bandlanczos<HeisenbergChain, Space> solver(h, space, 3); // 三个初始向量
     ietl::bandlanczos_iteration_nlowest<double> iter(
-        1000,  // largest number of steps
-        1e-8,  // deflation: drop a start vector below this norm
-        1e-10, // convergence
-        1e-10, // two levels closer than this are copies
-        true,  // discard ghosts
-        n);    // number of distinct levels
+        1000,  // 最大步数
+        1e-8,  // 收缩：舍弃范数低于此值的初始向量
+        1e-10, // 收敛判据
+        1e-10, // 间距小于此值的两个能级视为副本
+        true,  // 剔除鬼能级
+        n);    // 不同能级的个数
     solver.calculate_eigenvalues(iter, Random());
     steps = iter.iterations();
     return solver.multiplicities();
@@ -88,7 +88,7 @@ std::vector<int> band_lanczos(HeisenbergChain const& h, unsigned n, unsigned& st
 
 能级 3 和 4 是二重简并的。它们是动量为 $+k$ 和 $-k$ 的态，由于从两端看这条链完全相同，它们的能量相等。单靠 Lanczos 看不出这一点。
 
-但请看步数更多的第二次运行。基态是唯一的，却被找到了两次，能级 3 则被找到了四次（步数和多余副本的数目在您的计算机上可能有所不同）。这又是鬼能级：带状 Lanczos 会剔除未收敛的鬼能级，但无法区分已收敛能级的副本和真正的另一个态。有两条经验可以帮助判断：
+但请看步数更多的第二次运行。能级 0 到 2 都不简并，却各被找到了两次，能级 3 则被找到了四次（步数和多余副本的数目在您的计算机上可能有所不同）。这又是鬼能级：带状 Lanczos 会剔除未收敛的鬼能级，但无法区分已收敛能级的副本和真正的另一个态。有两条经验可以帮助判断：
 
 1. 不要要求超出需要的能级数。能级收敛之后继续运行，就会出现多余的副本。
 2. 用不同的能级数或初始向量数重复运行，并以最小的副本数为准：鬼能级只会增加副本。初始向量数至少应等于预期的简并度，否则可能漏掉某些态。

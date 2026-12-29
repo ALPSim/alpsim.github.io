@@ -24,7 +24,7 @@ $$
 对于没有这种结构的矩阵，IETL 提供迭代线性求解器：`ietl_cg` 用于正定矩阵，`ietl_gmres` 和 `ietl_bicgstabl` 用于其他矩阵。如果 $\sigma$ 低于谱的下界，$H-\sigma$ 就是正定的，因此共轭梯度法可以给出基态：
 
 ```cpp
-// The same with conjugate gradients, for sigma below the spectrum
+// 用共轭梯度法做同样的事，适用于 sigma 低于谱的下界的情形
 struct CgSolver {
     void operator()(AndersonChain const& h, double sigma, Vector const& v, Vector& y) const
     {
@@ -57,18 +57,18 @@ Rayleigh quotient        none  -1.4762387124  2e-16      4
 这两种方法互为补充。先用几步反迭代将向量移到 $E$ 附近，然后 Rayleigh 迭代快速收敛。为了传递向量，我们使用一个依次返回其各分量的生成器：
 
 ```cpp
-// A generator that returns the elements of a vector: starts a solver from it
+// 依次返回一个向量各元素的生成器：使求解器从该向量出发
 struct StartFrom {
     Vector const& v;
     int i;
     double operator()() { return v[i++]; }
 };
 
-// An eigenstate close to the energy E: a few steps of inverse iteration to get into
-// its neighborhood, then Rayleigh quotient iteration to converge fast.
+// 能量 E 附近的一个本征态：先做几步反迭代进入 E 的附近，
+// 再用 Rayleigh 商迭代快速收敛。
 Vector state_near(AndersonChain const& h, double E, ietl::vectorspace<Vector> const& space)
 {
-    Random gen(0); // the chains use the seeds 1, 2, ...
+    Random gen(0); // 各条链使用种子 1, 2, ...
     ietl::basic_iteration<double> few(5);
     const Vector v = ietl::inverse(h, gen, TridiagonalSolver(), few, E, space).second;
 

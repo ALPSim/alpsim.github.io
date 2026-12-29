@@ -32,9 +32,9 @@ void multiply(Vector const& x, Vector& y) const
             const unsigned bond = 1u << i | 1u << ((i + 1) % L);
             const unsigned spins = s & bond;
             if (spins == 0 || spins == bond)
-                sum += x[k] / 4;                              // parallel
+                sum += x[k] / 4;                              // 平行
             else
-                sum += x[index[s ^ bond]] / 2 - x[k] / 4;     // antiparallel: flip both
+                sum += x[index[s ^ bond]] / 2 - x[k] / 4;     // 反平行：両方を反転
         }
         y[k] = sum;
     }
@@ -49,7 +49,7 @@ Result lowest_level(int L, int n_up)
     HeisenbergChain h(L, n_up);
     Space space(h.dimension());
     ietl::lanczos<HeisenbergChain, Space> solver(h, space);
-    ietl::lanczos_iteration_nlowest<double> iter(1000, 1); // steps, levels
+    ietl::lanczos_iteration_nlowest<double> iter(1000, 1); // ステップ数、準位の数
     solver.calculate_eigenvalues(iter, Random());
     if (iter.error_code() != 0)
         throw std::runtime_error("the Lanczos algorithm did not converge");

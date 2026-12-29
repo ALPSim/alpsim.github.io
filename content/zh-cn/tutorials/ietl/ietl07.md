@@ -27,7 +27,7 @@ $$
 程序为 <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/ietl/bose_hubbard.cpp" data-filename="bose_hubbard.cpp" target="_blank" rel="noopener">`bose_hubbard.cpp`</a>，计算两端开放的七个格点上的七个玻色子（1716 个状态）。我们取对角部分的逆作为预条件子。与矩阵一样，IETL 通过 `ietl::mult` 来应用它：
 
 ```cpp
-// Approximate inverse of H - theta: that of its diagonal
+// H - theta 的近似逆：取其对角部分的逆
 struct DiagonalPreconditioner {
     DiagonalPreconditioner(BoseHubbard const& h, double theta) : inverse(h.dimension())
     {
@@ -37,7 +37,7 @@ struct DiagonalPreconditioner {
     Vector inverse;
 };
 
-// The products that the IETL solvers call. Declare them before including them.
+// IETL 求解器调用的乘积。要在包含求解器之前声明。
 namespace ietl {
 inline void mult(BoseHubbard const& h, Vector const& x, Vector& y) { h.multiply(x, y); }
 inline void mult(DiagonalPreconditioner const& k, Vector const& x, Vector& y)
@@ -63,8 +63,8 @@ jd.eigensystem(jd_iter, start, 2, preconditioner, ietl::ietl_gmres(5));
 `start` 不是随机向量。它是每个格点一个玻色子的 Mott 态，加上 $1\%$ 的噪声，使激发态也包含在内：
 
 ```cpp
-// Start vector: one boson on each site, plus a little of all other states. IETL
-// asks a generator for the elements one after the other.
+// 初始向量：每个格点一个玻色子的态，再加上少量的所有其他态。
+// IETL 向生成器逐个索取元素。
 class MottState {
 public:
     explicit MottState(BoseHubbard const& h) : site(0), k(0)
@@ -110,7 +110,7 @@ private:
 ```cpp
 for (double target : {U / 2, 3 * U / 2}) {
     ietl::jd<BoseHubbard, Space> jd(h, space);
-    ietl::jd_iteration<double> iter(1000, 20, 40); // steps, smallest and largest search space
+    ietl::jd_iteration<double> iter(1000, 20, 40); // 步数、搜索空间的最小和最大维数
     ietl::ietl_gmres gmres(30);
     jd.eigensystem_harmonic(iter, gen, 3, target, gmres);
 ```

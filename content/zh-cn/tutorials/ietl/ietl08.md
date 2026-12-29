@@ -21,14 +21,14 @@ $M$ 的本征值 0 对应稳态；其余本征值的实部均为负。实部次�
 Arnoldi 算法是 Lanczos 算法在非厄米矩阵情形下的对应。它将 $M$ 投影到 Krylov 空间上，但投影后的矩阵不再是三对角的，因此必须保存所有向量，并将每个新向量与所有其他向量正交化。在 <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/ietl/tasep.cpp" data-filename="tasep.cpp" target="_blank" rel="noopener">`tasep.cpp`</a> 中：
 
 ```cpp
-// The two eigenvalues with the largest real part: 0 (steady state) and the slowest decay
+// 实部最大的两个本征值：0（稳态）和最慢的衰减
 std::vector<std::complex<double>> slowest_modes(int L, double p, double q, unsigned& steps)
 {
     ExclusionProcess m(L, L / 2, p, q);
     Space space(m.dimension());
     Random gen;
     ietl::simple_arnoldi<ExclusionProcess, Space, Random> solver(m, space, gen);
-    ietl::arnoldi_iteration<double> iter(400, 2, 1e-8, 1e-8); // steps, levels, tolerances
+    ietl::arnoldi_iteration<double> iter(400, 2, 1e-8, 1e-8); // 步数、能级数、容差
     solver.calculate_eigenvalues(iter);
     if (iter.error_code() != 0)
         throw std::runtime_error("the Arnoldi algorithm did not converge");
