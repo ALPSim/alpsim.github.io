@@ -217,7 +217,7 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 
 | 行号   | 处理内容 |
 | :------ | :--------- |
-| 5–16     | 变量声明与初始化 |
+| 6–16    | 变量声明与初始化 |
 | 17–32   | 数组元素初始化 |
 | 33–55   | 主循环 |
 | 34–42   | 计算 |

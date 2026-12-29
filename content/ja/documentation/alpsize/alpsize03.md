@@ -217,7 +217,7 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 
 | 行番号   | 処理 |
 | :------ | :--------- |
-| 5–16     | 変数の宣言と初期化 |
+| 6–16    | 変数の宣言と初期化 |
 | 17–32   | 配列要素の初期化 |
 | 33–55   | メインループ |
 | 34–42   | 計算 |

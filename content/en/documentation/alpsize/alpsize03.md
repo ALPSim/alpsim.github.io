@@ -217,7 +217,7 @@ The structure of the original code is:
 
 | Lines   | Processing |
 | :------ | :--------- |
-| 5–16     | Variable declaration and initialization |
+| 6–16    | Variable declaration and initialization |
 | 17–32   | Array element initialization |
 | 33–55   | Main loop |
 | 34–42   | Calculation |
