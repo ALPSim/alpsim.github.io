@@ -9,6 +9,18 @@ cascade:
 ---
 以下是使用 Jupyter 笔记本实现的 ALPS 模拟集合。您可以点击标题了解相应的模拟内容，也可以下载并在本地计算机上运行这些 Jupyter 笔记本文件。
 
+## Inside ALPS
+
+ALPS 的内部工作方式：这些笔记本沿着 ALPS 代码的各个层次跟踪模拟过程，从您调用的 Python 函数，到程序、程序所基于的框架，以及共享的晶格库和模型库。只需要 `pip install pyalps`。
+
+- [Inside ALPS 1：跟随一次运行走遍 ALPS](inside/inside01) <a href="/codes/inside/zh-cn/inside-01-follow-a-run.ipynb" download><span class="material-icons" style="vertical-align:bottom;padding-left: 1px; padding-right: 5px;">download</span></a>
+
+- [Inside ALPS 2：一个模型，多个程序](inside/inside02) <a href="/codes/inside/zh-cn/inside-02-one-model-many-programs.ipynb" download><span class="material-icons" style="vertical-align:bottom;padding-left: 1px; padding-right: 5px;">download</span></a>
+
+- [Inside ALPS 3：你的程序由哪个框架运行？](inside/inside03) <a href="/codes/inside/zh-cn/inside-03-frameworks.ipynb" download><span class="material-icons" style="vertical-align:bottom;padding-left: 1px; padding-right: 5px;">download</span></a>
+
+- [Inside ALPS 4：程序为程序提供输入](inside/inside04) <a href="/codes/inside/zh-cn/inside-04-programs-feed-programs.ipynb" download><span class="material-icons" style="vertical-align:bottom;padding-left: 1px; padding-right: 5px;">download</span></a>
+
 ## 精确对角化
 
 - [横场量子伊辛模型](ed/isingtransversefield) <a href="/codes/ed/isingTransverseField.ipynb" download><span class="material-icons" style="vertical-align:bottom;padding-left: 1px; padding-right: 5px;">download</span></a>
