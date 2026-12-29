@@ -217,13 +217,13 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 
 | 行番号   | 処理 |
 | :------ | :--------- |
-| 5–9     | 変数の宣言と初期化 |
-| 10–25   | 配列要素の初期化 |
-| 26–49   | メインループ |
-| 27–36   | 計算 |
-| 38      | 熱化チェック |
-| 39–48   | 結果の保存 |
-| 50–60   | 結果の出力 |
+| 5–16     | 変数の宣言と初期化 |
+| 17–32   | 配列要素の初期化 |
+| 33–55   | メインループ |
+| 34–42   | 計算 |
+| 44      | 熱化チェック |
+| 45–54   | 結果の保存 |
+| 56–66   | 結果の出力 |
 
 ### Fortran コードの移植
 
@@ -236,26 +236,43 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 - 移植前：
 
   ```fortran
-   5         IMPLICIT REAL*8(A-H,O-Z)
-   6         DIMENSION IS(20,20),IP(20),IM(20),P(-4:4),A(4)
-   7   C PARAMETERS
-   8         DATA TEMP/2.5/, L/10/, MCS/1000/, INT/1000/
-   9         DATA IX/1234567/, V0/.465661288D-9/
+   6         IMPLICIT REAL*8(A-H,O-Z)
+   7         DIMENSION IS(20,20),IP(20),IM(20),P(-4:4),A(4)
+   8         INTEGER*2 XSEED(3)
+   9         INTERFACE
+  10         REAL*8 FUNCTION ERAND48(X) BIND(C, NAME='erand48')
+  11         INTEGER*2 X(3)
+  12         END FUNCTION
+  13         END INTERFACE
+  14   C PARAMETERS
+  15         DATA TEMP/2.5/, L/10/, MCS/1000/, INT/1000/
+  16         DATA XSEED/13070, 1234, 0/
   ```
 
 - 移植後：
 
   ```fortran
   module ising_mod
+    use, intrinsic :: iso_c_binding, only: c_short, c_double
     implicit none
-    real, parameter :: V0 = .465661288D-9
 
+    ! Random numbers in [0,1) from the C library. The 48 bits of XSEED are the
+    ! state of the generator: each thread has its own, and checkpoints keep it.
+    interface
+       function erand48(xsubi) bind(C, name="erand48")
+         import :: c_short, c_double
+         integer(c_short), intent(inout) :: xsubi(3)
+         real(c_double) :: erand48
+       end function erand48
+    end interface
+
+    integer(c_short) :: XSEED(3)
     integer, allocatable, dimension(:) :: IP, IM
     integer, allocatable, dimension(:,:) :: IS
     real*8, allocatable, dimension(:) :: P
-    integer :: K, MCS, INT, L, IX
+    integer :: K, MCS, INT, L
     real :: TEMP
-    !$omp threadprivate (K, MCS, INT, TEMP, IP, IM, P, IS, IX, L)
+    !$omp threadprivate (K, MCS, INT, TEMP, IP, IM, P, IS, XSEED, L)
   end module ising_mod
   ```
 
@@ -268,22 +285,22 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 - 移植前：
 
   ```fortran
-  10   C TABLES
-  11         DO 10 I=-4,4
-  12         W=EXP(FLOAT(I)/TEMP)
-  13    10   P(I)=W/(W+1/W)
-  14         DO 11 I=1,L
-  15         IP(I)=I+1
-  16    11   IM(I)=I-1
-  17         IP(L)=1
-  18         IM(1)=L
-  19   C INITIAL CONFIGURATION
-  20         DO 20 I=1,L
-  21         DO 20 J=1,L
-  22    20   IS(I,J)=1
-  23   C ACCUMULATION DATA RESET
-  24         DO 21 I=1,4
-  25    21   A(I)=0.0
+  17   C TABLES
+  18         DO 10 I=-4,4
+  19         W=EXP(FLOAT(I)/TEMP)
+  20    10   P(I)=W/(W+1/W)
+  21         DO 11 I=1,L
+  22         IP(I)=I+1
+  23    11   IM(I)=I-1
+  24         IP(L)=1
+  25         IM(1)=L
+  26   C INITIAL CONFIGURATION
+  27         DO 20 I=1,L
+  28         DO 20 J=1,L
+  29    20   IS(I,J)=1
+  30   C ACCUMULATION DATA RESET
+  31         DO 21 I=1,4
+  32    21   A(I)=0.0
   ```
 
 - 移植後（`alps_init`）：
@@ -296,12 +313,15 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
     integer :: caller(2)
     integer :: id, i, j
     integer :: omp_get_thread_num
-    real*8 :: W
+    integer :: BITS(3)
+    real*8 :: W, SEED
 
     call alps_get_parameter(TEMP, "TEMPERATURE", ALPS_REAL, caller)
     call alps_get_parameter(L, "L", ALPS_INT, caller)
     call alps_get_parameter(MCS, "MCS", ALPS_INT, caller)
     call alps_get_parameter(INT, "INT", ALPS_INT, caller)
+    ! ALPS gives each run its own seed below 2**32, too large for an integer
+    call alps_get_parameter(SEED, "WORKER_SEED", ALPS_DOUBLE_PRECISION, caller)
 
     id = omp_get_thread_num()
     write(*, *) "----- alps_init(", id, ") -----"
@@ -309,6 +329,7 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
     write(*, *) "   MCS = ", MCS
     write(*, *) "   INT = ", INT
     write(*, *) "   L = ", L
+    write(*, *) "   SEED = ", SEED
 
     allocate( IP(L) )
     allocate( IM(L) )
@@ -316,7 +337,13 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
     allocate( IS(L, L) )
 
     K = 0
-    IX = 1234567
+
+    ! the state that srand48(SEED) sets: three numbers of 16 bits, stored as signed
+    BITS(1) = 13070
+    BITS(2) = mod(SEED, 65536.D0)
+    BITS(3) = SEED / 65536.D0
+    where (BITS > 32767) BITS = BITS - 65536
+    XSEED = BITS
 
     do i = -4, 4
        W = exp(float(i)/TEMP)
@@ -341,7 +368,7 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
   end subroutine alps_init
   ```
 
-`alps_get_parameter` の呼び出しがハードコードされた `DATA` 文を置き換え、配列の設定は元のままです。`write` 文は診断用に OpenMP のスレッド番号とパラメータを出力します。
+`alps_get_parameter` の呼び出しがハードコードされた `DATA` 文を置き換え、配列の設定は元のままです。`write` 文は診断用に OpenMP のスレッド番号とパラメータを出力します。`WORKER_SEED` は ALPS が各実行に与えるシードです。パラメータファイルの `SEED` によって決まり、`SEED` がなければプログラムを起動するたびに変わります。
 
 - 移植後（`alps_init_observables`）：
 
@@ -367,30 +394,29 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 - 移植前：
 
   ```fortran
-  26   C SIMULATION
-  27         DO 30 K=1,MCS+INT
-  28         KIJ=0
-  29         DO 31 I=1,L
-  30         DO 31 J=1,L
-  31         M=IS(IP(I),J)+IS(I,IP(J))+IS(IM(I),J)+IS(I,IM(J))
-  32         KIJ=KIJ+1
-  33         IS(I,J)=-1
-  34         IX=IAND(IX*5*11,2147483647)
-  35         IF(P(M).GT.V0*IX) IS(I,J)=1
-  36    31   CONTINUE
-  37   C DATA
-  38         IF(K.LE.INT) GOTO 30
-  39         EN=0
-  40         MG=0
-  41         DO 40 I=1,L
-  42         DO 40 J=1,L
-  43         EN=EN+IS(I,J)*(IS(IP(I),J)+IS(I,IP(J)))
-  44    40   MG=MG+IS(I,J)
-  45         A(1)=A(1)+EN
-  46         A(2)=A(2)+EN**2
-  47         A(3)=A(3)+MG
-  48         A(4)=A(4)+MG**2
-  49    30   CONTINUE
+  33   C SIMULATION
+  34         DO 30 K=1,MCS+INT
+  35         KIJ=0
+  36         DO 31 I=1,L
+  37         DO 31 J=1,L
+  38         M=IS(IP(I),J)+IS(I,IP(J))+IS(IM(I),J)+IS(I,IM(J))
+  39         KIJ=KIJ+1
+  40         IS(I,J)=-1
+  41         IF(P(M).GT.ERAND48(XSEED)) IS(I,J)=1
+  42    31   CONTINUE
+  43   C DATA
+  44         IF(K.LE.INT) GOTO 30
+  45         EN=0
+  46         MG=0
+  47         DO 40 I=1,L
+  48         DO 40 J=1,L
+  49         EN=EN+IS(I,J)*(IS(IP(I),J)+IS(I,IP(J)))
+  50    40   MG=MG+IS(I,J)
+  51         A(1)=A(1)+EN
+  52         A(2)=A(2)+EN**2
+  53         A(3)=A(3)+MG
+  54         A(4)=A(4)+MG**2
+  55    30   CONTINUE
   ```
 
 - 移植後（`alps_run`）：
@@ -410,11 +436,11 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
           M = IS(IP(i), j) + IS(i, IP(j)) + IS(IM(i), j) + IS(i, IM(j))
           IS(i, j) = -1
 
-          IX = IAND(IX * 5 * 11, 2147483647)
-          if(P(M).gt.V0*IX) IS(i, j) = 1
+          if(P(M).gt.erand48(XSEED)) IS(i, j) = 1
        end do
     end do
 
+    ! EN is the sum of s_i * s_j over the bonds: minus the energy for J = 1
     EN = 0.0D0
     MG = 0.0D0
     do i = 1, L
@@ -433,6 +459,8 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
   ```
 
 内側のループは元のコードと同じです。外側の `DO 30 K=1,MCS+INT` ループはなくなり、代わりに `K = K + 1` が呼び出し回数を数えます。`alps_accumulate_observable` が結果を記録し、`A(1)`–`A(4)` への合計を置き換えます。
+
+乱数は C ライブラリの `erand48` で生成します。`drand48` と違い、内部状態をプログラム側の変数 `XSEED` に保持するため、スレッドごとに独立した乱数列を使うことができ、`alps_save` で状態を保存できます。`Energy` はボンドについての $s_i s_j$ の和、つまり $J = 1$ のときのエネルギーの符号を反転したものです。
 
 - 移植後（`alps_progress`）：
 
@@ -458,7 +486,7 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 - 移植前：
 
   ```fortran
-  38         IF(K.LE.INT) GOTO 30
+  44         IF(K.LE.INT) GOTO 30
   ```
 
 - 移植後（`alps_is_thermalized`）：
@@ -488,17 +516,17 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 - 移植前：
 
   ```fortran
-  50   C STATISTICS
-  51         DO 50 I=1,4
-  52    50   A(I)=A(I)/MCS
-  53         C=(A(2)-A(1)**2)/L**2/TEMP**2
-  54         X=(A(4)-A(3)**2)/L**2/TEMP
-  55         ENG=A(1)/L**2
-  56         AMG=A(3)/L**2
-  57         WRITE(6,100) TEMP,L,ENG,C,AMG,X
-  58    100  FORMAT(' TEMP=',F10.5,' SIZE=',I5,
-  59        * /' ENG =',F10.5,' C   =',F10.5,
-  60        * /' MAG =',F10.5,' X   =',F10.5)
+  56   C STATISTICS
+  57         DO 50 I=1,4
+  58    50   A(I)=A(I)/MCS
+  59         C=(A(2)-A(1)**2)/L**2/TEMP**2
+  60         X=(A(4)-A(3)**2)/L**2/TEMP
+  61         ENG=A(1)/L**2
+  62         AMG=A(3)/L**2
+  63         WRITE(6,100) TEMP,L,ENG,C,AMG,X
+  64    100  FORMAT(' TEMP=',F10.5,' SIZE=',I5,
+  65        * /' ENG =',F10.5,' C   =',F10.5,
+  66        * /' MAG =',F10.5,' X   =',F10.5)
   ```
 
 - 移植後：コードは不要です。スケジューラが `Energy` と `Magnetization` の可観測量を ALPS の結果ファイルに書き出します（[移植したプログラムを実行する](#移植したプログラムを実行する)を参照）。
@@ -542,9 +570,11 @@ subroutine alps_save(caller)
   implicit none
   include "alps/fortran/alps_fortran.h"
   integer caller(2)
+  integer :: BITS(3)
 
   call alps_dump(K, 1, ALPS_INT, caller)
-  call alps_dump(IX, 1, ALPS_INT, caller)
+  BITS = XSEED
+  call alps_dump(BITS, 3, ALPS_INT, caller)
 
   call alps_dump(IS, L * L, ALPS_INT, caller)
 
@@ -558,9 +588,11 @@ subroutine alps_load(caller)
   implicit none
   include "alps/fortran/alps_fortran.h"
   integer :: caller(2)
+  integer :: BITS(3)
 
   call alps_restore(K, 1, ALPS_INT, caller)
-  call alps_restore(IX, 1, ALPS_INT, caller)
+  call alps_restore(BITS, 3, ALPS_INT, caller)
+  XSEED = BITS
 
   call alps_restore(IS, L * L, ALPS_INT, caller)
 
@@ -568,7 +600,7 @@ subroutine alps_load(caller)
 end subroutine alps_load
 ```
 
-再開に必要な変数（`K`、`IX`、`IS`）だけを保存し、同じ順序で復元します。リスタート時には ALPS が `alps_load` より前に `alps_init` を呼び出すため、配列はすでに確保されています。
+再開に必要な変数（`K`、`XSEED`、`IS`）だけを保存し、同じ順序で復元します。リスタート時には ALPS が `alps_load` より前に `alps_init` を呼び出すため、配列はすでに確保されています。
 
 #### マルチスレッド対応
 
@@ -607,6 +639,7 @@ ALGORITHM = "ising"
     MCS =         1000
     INT =         1000
     L =           10
+    SEED =    462229897.00000000
 ```
 
 すべてのタスクが完了すると、誤差付きの `Energy` と `Magnetization` の可観測量が結果ファイル `ising_params.task*.out.h5` に書き出されます。
