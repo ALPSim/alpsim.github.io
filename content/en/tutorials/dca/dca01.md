@@ -12,7 +12,7 @@ The continuous-time auxiliary-field algorithm (CT-AUX) of [Gull, Werner, Parcoll
 
 1. the real-space cluster Green's functions of Fig. 2 (upper panel),
 2. the expansion order as a function of inverse temperature (Fig. 3) and of the parameter $K$ (inset of Fig. 1), with the exact relation between them, eq. (22),
-3. the average sign of the frustrated plaquette as a function of $U$ (Fig. 5).
+3. the average sign of the frustrated plaquette at half filling as a function of $U$ (Fig. 5).
 
 All three parts together run in under three minutes on one core.
 
@@ -87,8 +87,8 @@ The physical parameters and the run lengths of the three parts are:
 | `tprime` | diagonal hopping $t'$ | $0$ | $0$ | $0.9$ |
 | `U` | on-site interaction | $4$ | $2$ ($U/t=8$) | $3,4,5,6,7$ |
 | `BETA` | inverse temperature | $2.5$ | $4,8,16,24,32,40$ ($\beta t = 1\ldots10$) | $10$ |
-| `MU` | chemical potential ($0$ is half filling at $t'=0$) | adjusted | $-0.3757$ | $0$ |
-| `sc.ADJUST_MU`, `sc.TARGET_DENSITY` | adjust `MU` to reach the density per site | `true`, $0.9$ | — | — |
+| `MU` | chemical potential ($0$ is half filling at $t'=0$) | adjusted | $-0.3757$ | adjusted |
+| `sc.ADJUST_MU`, `sc.TARGET_DENSITY` | adjust `MU` to reach the density per site | `true`, $0.9$ | — | `true`, $1$ |
 | `N`, `NMATSUBARA` | imaginary times and Matsubara frequencies | $100$ | $200$ | $200$ |
 | `sc.MAX_IT` | DCA iterations | $8$ | $3$ | $3$ |
 | `ctaux.SWEEPS` | measurement sweeps per iteration | $100000$ | $10000$ | $20000$ |
@@ -147,13 +147,14 @@ MAX_TIME = 120
 SEED = 1
 ```
 
-<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig5" data-filename="parm_fig5" target="_blank" rel="noopener">`parm_fig5`</a>, the frustrated plaquette with $t'/t=0.9$ at $\beta t=10$ (Fig. 5). `U` is given on the command line:
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig5" data-filename="parm_fig5" target="_blank" rel="noopener">`parm_fig5`</a>, the frustrated plaquette with $t'/t=0.9$ at $\beta t=10$ and half filling (Fig. 5). `U` and the starting value of `MU` are given on the command line:
 
 ```
 t = 1
 tprime = 0.9
 BETA = 10
-MU = 0
+sc.ADJUST_MU = true
+sc.TARGET_DENSITY = 1
 N = 200
 NMATSUBARA = 200
 dca.LATTICE = Betts2D-4A
@@ -229,7 +230,7 @@ The same file holds the larger Betts clusters (`Betts2D-8A`, `Betts2D-16A`, ...)
 
 For a four-site cluster with two spins the hybridization expansion has to trace over a $4^4=256$-dimensional local Hilbert space, and its cost grows exponentially with the cluster size. CT-AUX instead samples the interaction expansion directly in continuous time. The size of its matrices is the expansion order $\langle n\rangle$, which eq. (22) puts at $\beta U N_c(1/2-\langle n_\uparrow n_\downarrow\rangle)$ at half filling and $K=1$, so the cost of a sweep grows as $(\beta U N_c)^3$: polynomially in the cluster size and the inverse temperature.
 
-The expansion orders in this tutorial are $15$ (Part 1), up to $145$ (Part 2) and up to $116$ (Part 3). On one core of a recent laptop Part 1 takes about 30 seconds, Part 2 about 45 seconds and Part 3 about 90 seconds. The DCA loop needs only a few iterations at these high temperatures. Parts 2 and 3 measure the expansion order and the sign, which depend only weakly on the details of the bath, so three iterations from the noninteracting starting point suffice: after six iterations the order at $\beta t=10$ is $144.2\pm1.0$, the same as after three.
+The expansion orders in this tutorial are $15$ (Part 1), up to $145$ (Part 2) and up to $118$ (Part 3). On one core of a recent laptop Part 1 takes about 30 seconds, Part 2 about 45 seconds and Part 3 about 90 seconds. The DCA loop needs only a few iterations at these high temperatures. The expansion order measured in Part 2 depends only weakly on the details of the bath, so three iterations from the noninteracting starting point suffice: after six iterations the order at $\beta t=10$ is $144.2\pm1.0$, the same as after three. Three iterations are also enough in Part 3, because `run.sh` starts `MU` close to its final value for each $U$. From `MU = 0`, the density at $U/t=3$ is still $0.955$ after three iterations.
 
 ### Running the simulation
 
@@ -285,10 +286,14 @@ for K in 1 5 10 20 40; do
       --dca.G0_OMEGA_INPUT=../beta16/G0_converged.h5 > dca.log)
 done
 
-# Part 3 (Fig. 5): the frustrated plaquette, t'/t = 0.9, for five values of U.
-for U in 3 4 5 6 7; do
+# Part 3 (Fig. 5): the frustrated plaquette, t'/t = 0.9, at half filling, for
+# five values of U. The paper does not state the filling; density 1 reproduces
+# its signs, MU = 0 gives higher ones. Three iterations are enough because MU
+# starts close to its final value (U:MU).
+for run in 3:0.80 4:0.72 5:0.62 6:0.50 7:0.35; do
+  U=${run%:*}
   mkdir -p fig5/U$U
-  (cd fig5/U$U && dca "$here/parm_fig5" "$lib" --U=$U > dca.log)
+  (cd fig5/U$U && dca "$here/parm_fig5" "$lib" --U=$U --MU=${run#*:} > dca.log)
 done
 
 python3 "$here/analyze.py"
@@ -310,7 +315,8 @@ Reads the output of run.sh in the current directory, prints the real-space
 cluster Green's functions (Fig. 2, upper panel, of Gull, Werner, Parcollet
 and Troyer, EPL 82, 57003 (2008)), the expansion order against beta and K
 with eq. (22) (Fig. 3 and the inset of Fig. 1), and the average sign of the
-frustrated plaquette (Fig. 5), and writes the three panels to ctaux_dca.png.
+frustrated plaquette at half filling (Fig. 5), and writes the three panels
+to ctaux_dca.png.
 """
 import numpy as np
 import h5py
@@ -361,7 +367,7 @@ for K in [1, 5, 10, 20, 40]:
     print(f'  {K:3d}   {o:7.2f} +/- {e:4.2f}   {eq22(p, K, 16, U):7.2f}')
 
 # --- Part 3: average sign of the frustrated plaquette (Fig. 5)
-print("\nPart 3: average sign, t'/t = 0.9, beta t = 10")
+print("\nPart 3: average sign at half filling, t'/t = 0.9, beta t = 10")
 print('  U/t   sign             <n> CT-AUX   density')
 for Uv in [3, 4, 5, 6, 7]:
     p = f'fig5/U{Uv}'
@@ -406,7 +412,7 @@ Us = [3, 4, 5, 6, 7]
 signs = [result(f'fig5/U{u}', 'Sign') for u in Us]
 a.errorbar(Us, [s for s, e in signs], [e for s, e in signs], color=blue, lw=2, marker='o', ms=6)
 a.set_ylim(0, 1.05); a.set_xlabel(r'$U/t$'); a.set_ylabel(r'$\langle$sign$\rangle$')
-a.set_title(r"frustrated plaquette, $t'/t=0.9$, $\beta t=10$", fontsize=10)
+a.set_title(r"frustrated plaquette, $n=1$, $t'/t=0.9$, $\beta t=10$", fontsize=10)
 for a in ax:
     a.grid(color='#e5e5e5', lw=0.8); a.set_axisbelow(True)
     for s in ['top', 'right']: a.spines[s].set_visible(False)
@@ -444,13 +450,13 @@ Part 2: expansion order versus beta, U = 2, t = 0.25, MU = -0.3757
    20     75.90 +/- 0.69     76.42
    40     96.97 +/- 0.72     96.86
 
-Part 3: average sign, t'/t = 0.9, beta t = 10
+Part 3: average sign at half filling, t'/t = 0.9, beta t = 10
   U/t   sign             <n> CT-AUX   density
-  3     0.998 +/- 0.001      35.3     0.786
-  4     0.977 +/- 0.005      51.0     0.828
-  5     0.858 +/- 0.011      70.2     0.877
-  6     0.567 +/- 0.019      91.7     0.926
-  7     0.248 +/- 0.023     116.0     0.971
+  3     0.994 +/- 0.002      39.4     1.003
+  4     0.932 +/- 0.008      55.3     1.007
+  5     0.774 +/- 0.015      74.8     1.009
+  6     0.491 +/- 0.019      94.9     1.007
+  7     0.223 +/- 0.025     117.9     1.010
 ```
 
 ![CT-AUX results for the 2x2 DCA cluster: real-space Green's functions, expansion order versus beta t and K, and the average sign of the frustrated plaquette versus U/t](/figs/dca01_ctaux.png)
@@ -459,7 +465,7 @@ Compare with the paper:
 
 - **Fig. 2 (left panel).** The on-site Green's function starts at $G(0)=-(1-n/2)=-0.549$ and ends at $G(\beta)=-n/2=-0.451$. The nearest-neighbor function is antisymmetric, $\pm0.209$ at the two ends, and the next-nearest-neighbor function has a broad maximum near $0.10$. All three curves lie on top of those in the upper panel of Fig. 2 of the paper.
 - **Fig. 3 (middle panel).** The expansion order grows linearly with $\beta$ and reaches $145$ at $\beta t=10$, as in the paper. Since a sweep costs $\mathcal O(n^3)$, the cost of a sweep grows as $\beta^3$. The crosses are eq. (22), evaluated with the measured densities and double occupancies; they agree with the measured order within error bars, at every temperature and, in the inset, for every $K$ (inset of Fig. 1), where the order grows linearly with $K$. Without frustration the sign stays at $0.97$ or above. These short runs have only 200 measurements per temperature, and within their error bars this agrees with the $\langle\mathrm{sign}\rangle\gtrsim0.99$ the paper reports.
-- **Fig. 5 (right panel).** With $t'/t=0.9$ on both diagonals the plaquette is strongly frustrated, and the sign falls from $1.0$ at $U/t=3$ to $0.25$ at $U/t=7$. The paper finds the same behavior, with signs of about $0.8$, $0.5$ and $0.2$ at $U/t=5,6,7$, and almost the same sign for CT-AUX and the weak-coupling algorithm. Two differences can explain why the values differ somewhat. The paper calls $t'/t=0.9$ the "almost triangular" case, which suggests a hopping along one diagonal only, whereas `dca` puts $t'$ on both diagonals (the $-4t'\cos k_x\cos k_y$ in $\varepsilon_{\mathbf k}$). And the paper does not state the chemical potential; here $\mu=0$, and the density grows from $0.79$ to $0.97$ with $U$.
+- **Fig. 5 (right panel).** With $t'/t=0.9$ on both diagonals the plaquette is strongly frustrated, and at half filling the sign falls from $0.994$ at $U/t=3$ to $0.223$ at $U/t=7$. The CT-AUX curve of the paper has signs of $1.00$, $0.95$, $0.79$, $0.50$ and $0.19$ at $U/t=3,4,5,6,7$, and almost the same ones for the weak-coupling algorithm. The caption of the figure does not give the filling, but the sign depends on it: at $\mu=0$, where the density grows from $0.79$ to $0.97$ with $U$, the signs at $U/t=4$ to $7$ are higher than in the paper, for example about $0.86$ instead of $0.79$ at $U/t=5$.
 
 Because these are Monte Carlo simulations, other seeds and machines give results that differ within the error bars.
 
@@ -468,7 +474,7 @@ Because these are Monte Carlo simulations, other seeds and machines give results
 CT-AUX solves the $2\times2$ DCA cluster in continuous imaginary time and reproduces the cluster Green's functions of the paper. Its expansion order is fixed exactly by $K$, the double occupancy and the density through eq. (22), and grows linearly with $\beta$. Its sign problem on the frustrated plaquette grows with $U$, as in the weak-coupling expansion.
 
 1. The lower panel of Fig. 2 shows the eight-site cluster `Betts2D-8A` at $\beta=20$, $t=0.25$, $U=2$, $\mu=-0.3757$, where the paper finds an average matrix size of $136$. Run `parm_fig3` with `--dca.LATTICE=Betts2D-8A --dca.SITES=8 --BETA=20` and a smaller `ctaux.SWEEPS`, and compare the expansion order. How does the run time compare with the four-site cluster at the same $\beta$?
-2. Run Part 3 with `sc.ADJUST_MU = true` and `sc.TARGET_DENSITY = 1`. Does the sign at half filling differ from the one at $\mu=0$? How does it change with $\beta$ at fixed $U/t=5$?
+2. Run Part 3 with `--sc.ADJUST_MU=false --MU=0`. Which density do you find for each $U$, and how does the sign differ from the one at half filling? How does the sign at half filling change with $\beta$ at fixed $U/t=5$?
 3. The paper notes that a larger $K$ makes auxiliary spins easier to flip but increases the matrix size. Measure the sign and the error bar of the double occupancy at fixed run time for $K=1$ and $K=20$ in the frustrated plaquette at $U/t=6$. Which value of $K$ is more efficient?
 4. Fig. 4 of the paper compares the CT-AUX self-energy of single-site DMFT on the Bethe lattice at $\beta=32$, $U=3$ with exact diagonalization. `dca` has no Bethe lattice, but [DMFT-06](../../dmft/dmft06) computes the same benchmark with CT-HYB and CT-INT. With the one-site cluster `Betts2D-1A`, `dca` and `ctaux` perform single-site DMFT on the square lattice instead. Compute $\mathrm{Im}\,\Sigma(i\omega_n)$ there from `selfenergy_<n>` and compare its low-frequency behavior with that of the Bethe lattice.
 5. Run Part 1 with `dca.AFM_SELFCONSISTENCY = true` and a seed field `dca.H_INIT = 0.1` at half filling and lower temperature. At which $\beta t$ does the $2\times2$ cluster order antiferromagnetically, and how does that compare with the single-site Néel temperature of [DMFT-09](../../dmft/dmft09)?

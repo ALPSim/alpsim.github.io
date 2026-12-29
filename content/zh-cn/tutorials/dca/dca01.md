@@ -12,7 +12,7 @@ toc: true
 
 1. 图 2（上图）中的实空间团簇格林函数，
 2. 展开阶数随逆温度的变化（图 3）和随参数 $K$ 的变化（图 1 插图），以及二者之间的精确关系式 (22)，
-3. 受挫方格的平均符号随 $U$ 的变化（图 5）。
+3. 半满时受挫方格的平均符号随 $U$ 的变化（图 5）。
 
 三个部分在单核上总共不到三分钟即可完成。
 
@@ -87,8 +87,8 @@ $$
 | `tprime` | 对角跃迁 $t'$ | $0$ | $0$ | $0.9$ |
 | `U` | 在位相互作用 | $4$ | $2$（$U/t=8$） | $3,4,5,6,7$ |
 | `BETA` | 逆温度 | $2.5$ | $4,8,16,24,32,40$（$\beta t = 1\ldots10$） | $10$ |
-| `MU` | 化学势（$t'=0$ 时 $0$ 为半满） | 自动调节 | $-0.3757$ | $0$ |
-| `sc.ADJUST_MU`, `sc.TARGET_DENSITY` | 调节 `MU` 以达到每格点的目标密度 | `true`, $0.9$ | — | — |
+| `MU` | 化学势（$t'=0$ 时 $0$ 为半满） | 自动调节 | $-0.3757$ | 自动调节 |
+| `sc.ADJUST_MU`, `sc.TARGET_DENSITY` | 调节 `MU` 以达到每格点的目标密度 | `true`, $0.9$ | — | `true`, $1$ |
 | `N`, `NMATSUBARA` | 虚时点数和松原频率数 | $100$ | $200$ | $200$ |
 | `sc.MAX_IT` | DCA 迭代次数 | $8$ | $3$ | $3$ |
 | `ctaux.SWEEPS` | 每次迭代的测量扫描数 | $100000$ | $10000$ | $20000$ |
@@ -147,13 +147,14 @@ MAX_TIME = 120
 SEED = 1
 ```
 
-<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig5" data-filename="parm_fig5" target="_blank" rel="noopener">`parm_fig5`</a>：$t'/t=0.9$、$\beta t=10$ 的受挫方格（图 5）。`U` 在命令行中给出：
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig5" data-filename="parm_fig5" target="_blank" rel="noopener">`parm_fig5`</a>：$t'/t=0.9$、$\beta t=10$、半满的受挫方格（图 5）。`U` 和 `MU` 的初始值在命令行中给出：
 
 ```
 t = 1
 tprime = 0.9
 BETA = 10
-MU = 0
+sc.ADJUST_MU = true
+sc.TARGET_DENSITY = 1
 N = 200
 NMATSUBARA = 200
 dca.LATTICE = Betts2D-4A
@@ -229,7 +230,7 @@ SEED = 1
 
 对于两种自旋的四格点团簇，杂化展开需要对 $4^4=256$ 维的局域希尔伯特空间求迹，其计算量随团簇大小指数增长。CT-AUX 则直接在连续时间中对相互作用展开进行抽样。其矩阵大小即展开阶数 $\langle n\rangle$，在半满且 $K=1$ 时由式 (22) 给出为 $\beta U N_c(1/2-\langle n_\uparrow n_\downarrow\rangle)$，因此一次扫描的计算量按 $(\beta U N_c)^3$ 增长：随团簇大小和逆温度多项式增长。
 
-本教程中的展开阶数为 $15$（第 1 部分）、最高 $145$（第 2 部分）和最高 $116$（第 3 部分）。在一台较新的笔记本电脑的单核上，第 1 部分约需 30 秒，第 2 部分约 45 秒，第 3 部分约 90 秒。在这样的高温下，DCA 循环只需少数几次迭代。第 2、3 部分测量的是展开阶数和符号，它们对浴的细节依赖很弱，因此从无相互作用初始值出发迭代三次即可：迭代六次后 $\beta t=10$ 处的展开阶数为 $144.2\pm1.0$，与迭代三次的结果相同。
+本教程中的展开阶数为 $15$（第 1 部分）、最高 $145$（第 2 部分）和最高 $118$（第 3 部分）。在一台较新的笔记本电脑的单核上，第 1 部分约需 30 秒，第 2 部分约 45 秒，第 3 部分约 90 秒。在这样的高温下，DCA 循环只需少数几次迭代。第 2 部分测量的展开阶数对浴的细节依赖很弱，因此从无相互作用初始值出发迭代三次即可：迭代六次后 $\beta t=10$ 处的展开阶数为 $144.2\pm1.0$，与迭代三次的结果相同。第 3 部分同样只需迭代三次，因为 `run.sh` 对每个 $U$ 都让 `MU` 从接近最终值的数值开始。如果从 `MU = 0` 开始，$U/t=3$ 时迭代三次后密度仍只有 $0.955$。
 
 ### 运行模拟
 
@@ -285,10 +286,14 @@ for K in 1 5 10 20 40; do
       --dca.G0_OMEGA_INPUT=../beta16/G0_converged.h5 > dca.log)
 done
 
-# Part 3 (Fig. 5): the frustrated plaquette, t'/t = 0.9, for five values of U.
-for U in 3 4 5 6 7; do
+# Part 3 (Fig. 5): the frustrated plaquette, t'/t = 0.9, at half filling, for
+# five values of U. The paper does not state the filling; density 1 reproduces
+# its signs, MU = 0 gives higher ones. Three iterations are enough because MU
+# starts close to its final value (U:MU).
+for run in 3:0.80 4:0.72 5:0.62 6:0.50 7:0.35; do
+  U=${run%:*}
   mkdir -p fig5/U$U
-  (cd fig5/U$U && dca "$here/parm_fig5" "$lib" --U=$U > dca.log)
+  (cd fig5/U$U && dca "$here/parm_fig5" "$lib" --U=$U --MU=${run#*:} > dca.log)
 done
 
 python3 "$here/analyze.py"
@@ -310,7 +315,8 @@ Reads the output of run.sh in the current directory, prints the real-space
 cluster Green's functions (Fig. 2, upper panel, of Gull, Werner, Parcollet
 and Troyer, EPL 82, 57003 (2008)), the expansion order against beta and K
 with eq. (22) (Fig. 3 and the inset of Fig. 1), and the average sign of the
-frustrated plaquette (Fig. 5), and writes the three panels to ctaux_dca.png.
+frustrated plaquette at half filling (Fig. 5), and writes the three panels
+to ctaux_dca.png.
 """
 import numpy as np
 import h5py
@@ -361,7 +367,7 @@ for K in [1, 5, 10, 20, 40]:
     print(f'  {K:3d}   {o:7.2f} +/- {e:4.2f}   {eq22(p, K, 16, U):7.2f}')
 
 # --- Part 3: average sign of the frustrated plaquette (Fig. 5)
-print("\nPart 3: average sign, t'/t = 0.9, beta t = 10")
+print("\nPart 3: average sign at half filling, t'/t = 0.9, beta t = 10")
 print('  U/t   sign             <n> CT-AUX   density')
 for Uv in [3, 4, 5, 6, 7]:
     p = f'fig5/U{Uv}'
@@ -406,7 +412,7 @@ Us = [3, 4, 5, 6, 7]
 signs = [result(f'fig5/U{u}', 'Sign') for u in Us]
 a.errorbar(Us, [s for s, e in signs], [e for s, e in signs], color=blue, lw=2, marker='o', ms=6)
 a.set_ylim(0, 1.05); a.set_xlabel(r'$U/t$'); a.set_ylabel(r'$\langle$sign$\rangle$')
-a.set_title(r"frustrated plaquette, $t'/t=0.9$, $\beta t=10$", fontsize=10)
+a.set_title(r"frustrated plaquette, $n=1$, $t'/t=0.9$, $\beta t=10$", fontsize=10)
 for a in ax:
     a.grid(color='#e5e5e5', lw=0.8); a.set_axisbelow(True)
     for s in ['top', 'right']: a.spines[s].set_visible(False)
@@ -444,13 +450,13 @@ Part 2: expansion order versus beta, U = 2, t = 0.25, MU = -0.3757
    20     75.90 +/- 0.69     76.42
    40     96.97 +/- 0.72     96.86
 
-Part 3: average sign, t'/t = 0.9, beta t = 10
+Part 3: average sign at half filling, t'/t = 0.9, beta t = 10
   U/t   sign             <n> CT-AUX   density
-  3     0.998 +/- 0.001      35.3     0.786
-  4     0.977 +/- 0.005      51.0     0.828
-  5     0.858 +/- 0.011      70.2     0.877
-  6     0.567 +/- 0.019      91.7     0.926
-  7     0.248 +/- 0.023     116.0     0.971
+  3     0.994 +/- 0.002      39.4     1.003
+  4     0.932 +/- 0.008      55.3     1.007
+  5     0.774 +/- 0.015      74.8     1.009
+  6     0.491 +/- 0.019      94.9     1.007
+  7     0.223 +/- 0.025     117.9     1.010
 ```
 
 ![2x2 DCA 团簇的 CT-AUX 结果：实空间格林函数、展开阶数随 beta t 和 K 的变化，以及受挫方格的平均符号随 U/t 的变化](/figs/dca01_ctaux.png)
@@ -459,7 +465,7 @@ Part 3: average sign, t'/t = 0.9, beta t = 10
 
 - **图 2（左图）。** 在位格林函数从 $G(0)=-(1-n/2)=-0.549$ 开始，到 $G(\beta)=-n/2=-0.451$ 结束。最近邻格林函数是反对称的，两端分别为 $\pm0.209$；次近邻格林函数在 $0.10$ 附近有一个宽的极大值。三条曲线都与论文图 2 上图中的曲线重合。
 - **图 3（中图）。** 展开阶数随 $\beta$ 线性增长，在 $\beta t=10$ 处达到 $145$，与论文一致。由于一次扫描的计算量为 $\mathcal O(n^3)$，它随 $\beta^3$ 增长。叉号是用测得的密度和双占据计算的式 (22)；在每个温度下，以及在插图中对每个 $K$（图 1 插图），它们都与测得的展开阶数在误差范围内一致，而展开阶数随 $K$ 线性增长。在无受挫时符号保持在 $0.97$ 或以上。这些短时间运行在每个温度只有 200 次测量，在其误差范围内与论文报告的 $\langle\mathrm{sign}\rangle\gtrsim0.99$ 一致。
-- **图 5（右图）。** 当两条对角线上都有 $t'/t=0.9$ 时，方格受到强烈的阻挫，符号从 $U/t=3$ 时的 $1.0$ 降到 $U/t=7$ 时的 $0.25$。论文得到相同的行为：在 $U/t=5,6,7$ 处符号约为 $0.8$、$0.5$ 和 $0.2$，并且 CT-AUX 与弱耦合算法的符号几乎相同。数值略有差别可能有两个原因。论文称 $t'/t=0.9$ 为“几乎是三角格子”的情形，这表明其跃迁只沿一条对角线，而 `dca` 在两条对角线上都加了 $t'$（即 $\varepsilon_{\mathbf k}$ 中的 $-4t'\cos k_x\cos k_y$）。此外，论文没有给出化学势；这里取 $\mu=0$，密度随 $U$ 从 $0.79$ 增加到 $0.97$。
+- **图 5（右图）。** 当两条对角线上都有 $t'/t=0.9$ 时，方格受到强烈的阻挫，半满时符号从 $U/t=3$ 时的 $0.994$ 降到 $U/t=7$ 时的 $0.223$。论文的 CT-AUX 曲线在 $U/t=3,4,5,6,7$ 处的符号为 $1.00$、$0.95$、$0.79$、$0.50$ 和 $0.19$，弱耦合算法的符号几乎相同。该图的图注没有给出填充数，但符号与填充有关：$\mu=0$ 时，密度随 $U$ 从 $0.79$ 增加到 $0.97$，$U/t=4$ 到 $7$ 处的符号高于论文的值，例如 $U/t=5$ 时约为 $0.86$，而不是 $0.79$。
 
 由于这些是蒙特卡洛模拟，换用其他种子或机器得到的结果会在误差范围内有所不同。
 
@@ -468,7 +474,7 @@ Part 3: average sign, t'/t = 0.9, beta t = 10
 CT-AUX 在连续虚时中求解 $2\times2$ DCA 团簇，并重现了论文中的团簇格林函数。它的展开阶数通过式 (22) 由 $K$、双占据和密度精确确定，并随 $\beta$ 线性增长。它在受挫方格上的符号问题随 $U$ 增强，与弱耦合展开的情况相同。
 
 1. 图 2 下图给出八格点团簇 `Betts2D-8A` 在 $\beta=20$、$t=0.25$、$U=2$、$\mu=-0.3757$ 下的结果，论文中其平均矩阵大小为 $136$。用 `--dca.LATTICE=Betts2D-8A --dca.SITES=8 --BETA=20` 和较小的 `ctaux.SWEEPS` 运行 `parm_fig3`，比较展开阶数。在相同 $\beta$ 下，运行时间与四格点团簇相比如何？
-2. 用 `sc.ADJUST_MU = true` 和 `sc.TARGET_DENSITY = 1` 运行第 3 部分。半满时的符号与 $\mu=0$ 时是否不同？在固定 $U/t=5$ 时，它如何随 $\beta$ 变化？
+2. 用 `--sc.ADJUST_MU=false --MU=0` 运行第 3 部分。每个 $U$ 对应的密度是多少？符号与半满时有何不同？在固定 $U/t=5$ 时，半满时的符号如何随 $\beta$ 变化？
 3. 论文指出，较大的 $K$ 使辅助自旋更容易翻转，但会增大矩阵。在 $U/t=6$ 的受挫方格中，在固定运行时间下分别对 $K=1$ 和 $K=20$ 测量符号以及双占据的误差。哪个 $K$ 值效率更高？
 4. 论文图 4 将贝特格子上 $\beta=32$、$U=3$ 的单格点 DMFT 的 CT-AUX 自能与精确对角化进行比较。`dca` 不支持贝特格子，但 [DMFT-06](../../dmft/dmft06) 用 CT-HYB 和 CT-INT 计算了同一基准。利用单格点团簇 `Betts2D-1A`，`dca` 和 `ctaux` 可以在正方格子上进行单格点 DMFT。由 `selfenergy_<n>` 计算该情形下的 $\mathrm{Im}\,\Sigma(i\omega_n)$，并将其低频行为与贝特格子的结果比较。
 5. 在半满和更低温度下，用 `dca.AFM_SELFCONSISTENCY = true` 和种子场 `dca.H_INIT = 0.1` 运行第 1 部分。$2\times2$ 团簇在哪个 $\beta t$ 下出现反铁磁序？这与 [DMFT-09](../../dmft/dmft09) 中单格点 DMFT 的 Néel 温度相比如何？

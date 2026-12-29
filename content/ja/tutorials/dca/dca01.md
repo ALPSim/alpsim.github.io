@@ -12,7 +12,7 @@ toc: true
 
 1. 図 2（上段）の実空間クラスターグリーン関数
 2. 逆温度に対する展開次数（図 3）とパラメータ $K$ に対する展開次数（図 1 挿入図）、およびそれらを結ぶ厳密な関係式 (22)
-3. フラストレートしたプラケットの平均符号の $U$ 依存性（図 5）
+3. 半充填でのフラストレートしたプラケットの平均符号の $U$ 依存性（図 5）
 
 3 つのパートすべてを合わせても、1 コアで 3 分以内に実行できます。
 
@@ -87,8 +87,8 @@ $$
 | `tprime` | 対角ホッピング $t'$ | $0$ | $0$ | $0.9$ |
 | `U` | オンサイト相互作用 | $4$ | $2$（$U/t=8$） | $3,4,5,6,7$ |
 | `BETA` | 逆温度 | $2.5$ | $4,8,16,24,32,40$（$\beta t = 1\ldots10$） | $10$ |
-| `MU` | 化学ポテンシャル（$t'=0$ で $0$ が半充填） | 自動調整 | $-0.3757$ | $0$ |
-| `sc.ADJUST_MU`, `sc.TARGET_DENSITY` | サイトあたりの目標密度になるよう `MU` を調整 | `true`, $0.9$ | — | — |
+| `MU` | 化学ポテンシャル（$t'=0$ で $0$ が半充填） | 自動調整 | $-0.3757$ | 自動調整 |
+| `sc.ADJUST_MU`, `sc.TARGET_DENSITY` | サイトあたりの目標密度になるよう `MU` を調整 | `true`, $0.9$ | — | `true`, $1$ |
 | `N`, `NMATSUBARA` | 虚時間点の数と松原振動数の数 | $100$ | $200$ | $200$ |
 | `sc.MAX_IT` | DCA の反復回数 | $8$ | $3$ | $3$ |
 | `ctaux.SWEEPS` | 反復ごとの測定スイープ数 | $100000$ | $10000$ | $20000$ |
@@ -147,13 +147,14 @@ MAX_TIME = 120
 SEED = 1
 ```
 
-<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig5" data-filename="parm_fig5" target="_blank" rel="noopener">`parm_fig5`</a>：$t'/t=0.9$、$\beta t=10$ のフラストレートしたプラケット（図 5）。`U` はコマンドラインで与えます。
+<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dca-01-ctaux/parm_fig5" data-filename="parm_fig5" target="_blank" rel="noopener">`parm_fig5`</a>：$t'/t=0.9$、$\beta t=10$、半充填のフラストレートしたプラケット（図 5）。`U` と `MU` の初期値はコマンドラインで与えます。
 
 ```
 t = 1
 tprime = 0.9
 BETA = 10
-MU = 0
+sc.ADJUST_MU = true
+sc.TARGET_DENSITY = 1
 N = 200
 NMATSUBARA = 200
 dca.LATTICE = Betts2D-4A
@@ -229,7 +230,7 @@ SEED = 1
 
 2 種類のスピンをもつ 4 サイトクラスターでは、混成展開は $4^4=256$ 次元の局所ヒルベルト空間についてトレースをとる必要があり、その計算量はクラスターサイズとともに指数関数的に増えます。CT-AUX は相互作用展開を連続時間のまま直接サンプリングします。行列の大きさは展開次数 $\langle n\rangle$ であり、半充填かつ $K=1$ では式 (22) から $\beta U N_c(1/2-\langle n_\uparrow n_\downarrow\rangle)$ となるので、1 スイープの計算量は $(\beta U N_c)^3$ で増えます。つまりクラスターサイズと逆温度に対して多項式的です。
 
-このチュートリアルの展開次数は $15$（パート 1）、最大 $145$（パート 2）、最大 $116$（パート 3）です。最近のノートパソコンの 1 コアで、パート 1 は約 30 秒、パート 2 は約 45 秒、パート 3 は約 90 秒かかります。これほど高温では DCA ループは数回の反復で済みます。パート 2 と 3 で測定する展開次数と符号は浴の詳細にほとんど依存しないため、非相互作用の初期値から 3 回反復すれば十分です。6 回反復した後の $\beta t=10$ での展開次数は $144.2\pm1.0$ で、3 回反復の結果と同じです。
+このチュートリアルの展開次数は $15$（パート 1）、最大 $145$（パート 2）、最大 $118$（パート 3）です。最近のノートパソコンの 1 コアで、パート 1 は約 30 秒、パート 2 は約 45 秒、パート 3 は約 90 秒かかります。これほど高温では DCA ループは数回の反復で済みます。パート 2 で測定する展開次数は浴の詳細にほとんど依存しないため、非相互作用の初期値から 3 回反復すれば十分です。6 回反復した後の $\beta t=10$ での展開次数は $144.2\pm1.0$ で、3 回反復の結果と同じです。パート 3 でも 3 回の反復で十分なのは、`run.sh` が各 $U$ について `MU` を最終値に近い値から始めるためです。`MU = 0` から始めると、$U/t=3$ の密度は 3 回反復した後もまだ $0.955$ です。
 
 ### シミュレーションの実行
 
@@ -285,10 +286,14 @@ for K in 1 5 10 20 40; do
       --dca.G0_OMEGA_INPUT=../beta16/G0_converged.h5 > dca.log)
 done
 
-# Part 3 (Fig. 5): the frustrated plaquette, t'/t = 0.9, for five values of U.
-for U in 3 4 5 6 7; do
+# Part 3 (Fig. 5): the frustrated plaquette, t'/t = 0.9, at half filling, for
+# five values of U. The paper does not state the filling; density 1 reproduces
+# its signs, MU = 0 gives higher ones. Three iterations are enough because MU
+# starts close to its final value (U:MU).
+for run in 3:0.80 4:0.72 5:0.62 6:0.50 7:0.35; do
+  U=${run%:*}
   mkdir -p fig5/U$U
-  (cd fig5/U$U && dca "$here/parm_fig5" "$lib" --U=$U > dca.log)
+  (cd fig5/U$U && dca "$here/parm_fig5" "$lib" --U=$U --MU=${run#*:} > dca.log)
 done
 
 python3 "$here/analyze.py"
@@ -310,7 +315,8 @@ Reads the output of run.sh in the current directory, prints the real-space
 cluster Green's functions (Fig. 2, upper panel, of Gull, Werner, Parcollet
 and Troyer, EPL 82, 57003 (2008)), the expansion order against beta and K
 with eq. (22) (Fig. 3 and the inset of Fig. 1), and the average sign of the
-frustrated plaquette (Fig. 5), and writes the three panels to ctaux_dca.png.
+frustrated plaquette at half filling (Fig. 5), and writes the three panels
+to ctaux_dca.png.
 """
 import numpy as np
 import h5py
@@ -361,7 +367,7 @@ for K in [1, 5, 10, 20, 40]:
     print(f'  {K:3d}   {o:7.2f} +/- {e:4.2f}   {eq22(p, K, 16, U):7.2f}')
 
 # --- Part 3: average sign of the frustrated plaquette (Fig. 5)
-print("\nPart 3: average sign, t'/t = 0.9, beta t = 10")
+print("\nPart 3: average sign at half filling, t'/t = 0.9, beta t = 10")
 print('  U/t   sign             <n> CT-AUX   density')
 for Uv in [3, 4, 5, 6, 7]:
     p = f'fig5/U{Uv}'
@@ -406,7 +412,7 @@ Us = [3, 4, 5, 6, 7]
 signs = [result(f'fig5/U{u}', 'Sign') for u in Us]
 a.errorbar(Us, [s for s, e in signs], [e for s, e in signs], color=blue, lw=2, marker='o', ms=6)
 a.set_ylim(0, 1.05); a.set_xlabel(r'$U/t$'); a.set_ylabel(r'$\langle$sign$\rangle$')
-a.set_title(r"frustrated plaquette, $t'/t=0.9$, $\beta t=10$", fontsize=10)
+a.set_title(r"frustrated plaquette, $n=1$, $t'/t=0.9$, $\beta t=10$", fontsize=10)
 for a in ax:
     a.grid(color='#e5e5e5', lw=0.8); a.set_axisbelow(True)
     for s in ['top', 'right']: a.spines[s].set_visible(False)
@@ -444,13 +450,13 @@ Part 2: expansion order versus beta, U = 2, t = 0.25, MU = -0.3757
    20     75.90 +/- 0.69     76.42
    40     96.97 +/- 0.72     96.86
 
-Part 3: average sign, t'/t = 0.9, beta t = 10
+Part 3: average sign at half filling, t'/t = 0.9, beta t = 10
   U/t   sign             <n> CT-AUX   density
-  3     0.998 +/- 0.001      35.3     0.786
-  4     0.977 +/- 0.005      51.0     0.828
-  5     0.858 +/- 0.011      70.2     0.877
-  6     0.567 +/- 0.019      91.7     0.926
-  7     0.248 +/- 0.023     116.0     0.971
+  3     0.994 +/- 0.002      39.4     1.003
+  4     0.932 +/- 0.008      55.3     1.007
+  5     0.774 +/- 0.015      74.8     1.009
+  6     0.491 +/- 0.019      94.9     1.007
+  7     0.223 +/- 0.025     117.9     1.010
 ```
 
 ![2x2 DCA クラスターの CT-AUX の結果：実空間グリーン関数、beta t と K に対する展開次数、フラストレートしたプラケットの平均符号の U/t 依存性](/figs/dca01_ctaux.png)
@@ -459,7 +465,7 @@ Part 3: average sign, t'/t = 0.9, beta t = 10
 
 - **図 2（左パネル）。** オンサイトのグリーン関数は $G(0)=-(1-n/2)=-0.549$ から始まり $G(\beta)=-n/2=-0.451$ で終わります。最近接のグリーン関数は反対称で両端で $\pm0.209$、次近接のグリーン関数は $0.10$ 付近に幅広い極大をもちます。3 本の曲線はいずれも論文の図 2 上段の曲線と重なります。
 - **図 3（中央パネル）。** 展開次数は $\beta$ に比例して増え、論文と同じく $\beta t=10$ で $145$ に達します。1 スイープの計算量は $\mathcal O(n^3)$ なので、$\beta^3$ で増えます。× 印は測定した密度と二重占有から評価した式 (22) で、すべての温度で、また挿入図ではすべての $K$（図 1 挿入図）について、測定した展開次数と誤差の範囲内で一致し、展開次数は $K$ に比例して増えます。フラストレーションがない場合、符号は $0.97$ 以上に保たれます。これらの短い実行では温度あたり 200 回しか測定しておらず、その誤差の範囲内で論文の $\langle\mathrm{sign}\rangle\gtrsim0.99$ と一致します。
-- **図 5（右パネル）。** 両方の対角線に $t'/t=0.9$ があるとプラケットは強くフラストレートし、符号は $U/t=3$ の $1.0$ から $U/t=7$ の $0.25$ まで下がります。論文も同じ振る舞いを示しており、$U/t=5,6,7$ で符号は約 $0.8$、$0.5$、$0.2$ で、CT-AUX と弱結合アルゴリズムの符号はほとんど同じです。値がやや異なる理由として 2 つの違いが考えられます。論文は $t'/t=0.9$ を「ほぼ三角格子」の場合と呼んでおり、ホッピングが 1 本の対角線方向のみであることを示唆しますが、`dca` は $t'$ を両方の対角線に置きます（$\varepsilon_{\mathbf k}$ の $-4t'\cos k_x\cos k_y$）。また、論文には化学ポテンシャルが記されていません。ここでは $\mu=0$ とし、密度は $U$ とともに $0.79$ から $0.97$ に増えます。
+- **図 5（右パネル）。** 両方の対角線に $t'/t=0.9$ があるとプラケットは強くフラストレートし、半充填での符号は $U/t=3$ の $0.994$ から $U/t=7$ の $0.223$ まで下がります。論文の CT-AUX の曲線では、$U/t=3,4,5,6,7$ で符号は $1.00$、$0.95$、$0.79$、$0.50$、$0.19$ で、弱結合アルゴリズムの符号もほとんど同じです。図の説明文には電子の充填が記されていませんが、符号は充填に依存します。$\mu=0$ では密度が $U$ とともに $0.79$ から $0.97$ に増え、$U/t=4$ から $7$ での符号は論文の値より大きくなります。たとえば $U/t=5$ では $0.79$ ではなく約 $0.86$ です。
 
 これらはモンテカルロシミュレーションなので、別の乱数の種や計算機では誤差の範囲内で異なる結果が得られます。
 
@@ -468,7 +474,7 @@ Part 3: average sign, t'/t = 0.9, beta t = 10
 CT-AUX は連続虚時間で $2\times2$ DCA クラスターを解き、論文のクラスターグリーン関数を再現します。展開次数は式 (22) を通じて $K$、二重占有、密度から厳密に決まり、$\beta$ に比例して増えます。フラストレートしたプラケットでの負符号問題は、弱結合展開と同様に $U$ とともに深刻になります。
 
 1. 図 2 下段は 8 サイトクラスター `Betts2D-8A`（$\beta=20$、$t=0.25$、$U=2$、$\mu=-0.3757$）の結果で、論文では平均行列サイズが $136$ です。`--dca.LATTICE=Betts2D-8A --dca.SITES=8 --BETA=20` と小さめの `ctaux.SWEEPS` で `parm_fig3` を実行し、展開次数を比較してください。同じ $\beta$ の 4 サイトクラスターと比べて実行時間はどうなるでしょうか。
-2. `sc.ADJUST_MU = true` と `sc.TARGET_DENSITY = 1` でパート 3 を実行してください。半充填での符号は $\mu=0$ の場合と異なるでしょうか。$U/t=5$ に固定したとき、符号は $\beta$ とともにどう変わるでしょうか。
+2. `--sc.ADJUST_MU=false --MU=0` を付けてパート 3 を実行してください。各 $U$ で密度はいくらになり、符号は半充填の場合とどう異なるでしょうか。$U/t=5$ に固定したとき、半充填での符号は $\beta$ とともにどう変わるでしょうか。
 3. 論文によれば、$K$ を大きくすると補助スピンが反転しやすくなる一方で行列が大きくなります。$U/t=6$ のフラストレートしたプラケットで、実行時間を固定して $K=1$ と $K=20$ の符号と二重占有の誤差を測定してください。どちらの $K$ がより効率的でしょうか。
 4. 論文の図 4 は、ベーテ格子上の単一サイト DMFT（$\beta=32$、$U=3$）について CT-AUX の自己エネルギーを厳密対角化と比較しています。`dca` にはベーテ格子がありませんが、[DMFT-06](../../dmft/dmft06) では同じベンチマークを CT-HYB と CT-INT で計算しています。1 サイトクラスター `Betts2D-1A` を使えば、`dca` と `ctaux` で正方格子上の単一サイト DMFT を行えます。その場合の $\mathrm{Im}\,\Sigma(i\omega_n)$ を `selfenergy_<n>` から求め、低振動数での振る舞いをベーテ格子の結果と比較してください。
 5. 半充填・より低温で、`dca.AFM_SELFCONSISTENCY = true` と種の磁場 `dca.H_INIT = 0.1` を用いてパート 1 を実行してください。$2\times2$ クラスターはどの $\beta t$ で反強磁性秩序を示すでしょうか。それは [DMFT-09](../../dmft/dmft09) の単一サイト DMFT のネール温度と比べてどうでしょうか。
