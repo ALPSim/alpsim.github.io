@@ -47,7 +47,7 @@ dirloop_sse parm_tilt.in.xml
 
 ## 非均匀晶格
 
-如果一个晶格的 `<LATTICEGRAPH>` 中包含 `<INHOMOGENEOUS>` 元素，它就是非均匀晶格。晶格库 `lattices.xml` 中已经有四个这样的晶格：
+如果一个晶格的 `<LATTICEGRAPH>` 中包含 `<INHOMOGENEOUS>` 元素，它就是非均匀晶格。晶格库 `lattices.xml` 中已经有五个这样的晶格：
 
 | `LATTICE` | 参数 | 非均匀的部分 |
 | :-------- | :--- | :----------- |
@@ -55,8 +55,9 @@ dirloop_sse parm_tilt.in.xml
 | `inhomogeneous square lattice` | `L`、`W`（默认 `L`） | 格点 |
 | `inhomogeneous simple cubic lattice` | `L`、`W`（默认 `L`）、`H`（默认 `W`） | 格点 |
 | `inhomogeneous anisotropic square lattice` | `L`、`W`（默认 `L`） | 格点 |
+| `inhomogeneous anisotropic simple cubic lattice` | `L`、`W`（默认 `L`）、`H`（默认 `W`） | 格点 |
 
-这四个晶格都是开边界，并且只有格点项随位置变化。
+这五个晶格都是开边界，并且只有格点项随位置变化。
 
 要让自己定义的晶格成为非均匀晶格，在 `<UNITCELL>` 之后加上该元素：
 
@@ -122,7 +123,7 @@ J="1 + 0.2*x"
 两种常见的错误：
 
 - 在没有 `<INHOMOGENEOUS>` 的晶格上，坐标没有定义，程序会停止并输出 `Cannot evaluate expression ...`，后面跟着使用了坐标的那个表达式。
-- 在非均匀晶格上，`x`、`y`、`z` 是保留名字。把其中某一个定义为参数，程序会停止并输出 `x, y or z is predefined as parameter and used as coordinate`。
+- 在非均匀晶格上，`x`、`y`、`z` 是保留名字。把其中某一个定义为参数，程序会停止并输出 `x, y or z is predefined as parameter and used as coordinate`。如果模型为其中某一个设置了默认值，也会如此。
 
 ## 函数和运算符
 
@@ -164,7 +165,7 @@ mu="delta*(2*random() - 1)"
 
 ## 哪些程序支持
 
-随位置变化的耦合适用于精确对角化程序（`sparsediag`、`fulldiag`）、`dmrg`，以及量子蒙特卡罗程序（`dirloop_sse`、`loop`、`worm`）。[光晶格中的玻色子](../../../methods/qmc/bhol)页面用 `dirloop_sse` 模拟了三维势阱中的玻色子。
+随位置变化的耦合适用于精确对角化程序（`sparsediag`、`fulldiag`）、`dmrg`，以及量子蒙特卡罗程序（`dirloop_sse`、`loop`、`worm`）。`qwl` 支持随位置变化的键耦合，但不支持格点项。[光晶格中的玻色子](../../../methods/qmc/bhol)页面用 `dirloop_sse` 模拟了三维势阱中的玻色子。
 
 ### `worm` 需要晶格，而不是图
 
