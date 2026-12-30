@@ -11,7 +11,7 @@ toc: true
 单格点动力学平均场理论（DMFT，[DMFT-09](../../dmft/dmft09)）能够描述有序相，但它忽略了序参量的空间涨落，因而显著高估 $T_N$。动力学团簇近似（DCA）在团簇尺度内恢复这些涨落，随着团簇增大，$T_N$ 向精确值下降（[Kent, Jarrell, Maier and Pruschke (2005)](https://doi.org/10.1103/PhysRevB.72.060411)，[Fuchs *et al.* (2011)](https://doi.org/10.1103/PhysRevB.83.235113)）。本教程使用反铁磁模式下的 `dca` 和 CT-AUX 求解器 `ctaux`（[DCA-01](../dca01)），在 $U=0.67\,W$ 下计算 18 格点团簇的交错磁化强度随温度的变化。整个温度扫描在笔记本电脑上使用 12 个 MPI 进程，不到半小时即可完成。
 
 {{< callout type="info" >}}
-`dca` 和 `ctaux` 正在整合进 ALPS。本教程需要以 MPI（`ALPS_ENABLE_MPI`）编译的 `ctaux`：每次 DCA 迭代都在多个 MPI 进程上运行求解器。`dca --help` 和 `ctaux --help` 列出所有参数。
+`dca` 已包含在 ALPS 3.1.0 中。`ctaux` 目前只包含在开发版中。本教程需要以 MPI（`ALPS_ENABLE_MPI`）编译的 `ctaux`：每次 DCA 迭代都在多个 MPI 进程上运行求解器。`dca --help` 和 `ctaux --help` 列出所有参数。
 {{< /callout >}}
 
 ### 模型

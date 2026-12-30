@@ -483,6 +483,15 @@
       ]
     },
     {
+      "name": "tutorial dca-02",
+      "sources": [
+        "tutorials/dca-02-afm3d/**"
+      ],
+      "pages": [
+        "tutorials/dca/dca02.md"
+      ]
+    },
+    {
       "name": "tutorial dmft-02",
       "sources": [
         "tutorials/dmft-02-hybridization/**"

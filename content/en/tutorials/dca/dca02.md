@@ -11,7 +11,7 @@ At half filling the Hubbard model on the simple cubic lattice orders antiferroma
 Single-site dynamical mean-field theory (DMFT, [DMFT-09](../../dmft/dmft09)) describes the ordered phase, but it neglects the spatial fluctuations of the order parameter and overestimates $T_N$ considerably. The dynamical cluster approximation (DCA) restores them up to the cluster size, and $T_N$ decreases towards the exact value as the cluster grows ([Kent, Jarrell, Maier and Pruschke (2005)](https://doi.org/10.1103/PhysRevB.72.060411), [Fuchs *et al.* (2011)](https://doi.org/10.1103/PhysRevB.83.235113)). In this tutorial we use `dca` in its antiferromagnetic mode together with the CT-AUX solver `ctaux` ([DCA-01](../dca01)) to compute the staggered magnetization of an 18-site cluster as a function of temperature, at $U=0.67\,W$. The whole temperature scan runs in under half an hour on a laptop, with 12 MPI ranks.
 
 {{< callout type="info" >}}
-`dca` and `ctaux` are being integrated into ALPS. This tutorial needs `ctaux` built with MPI (`ALPS_ENABLE_MPI`): every DCA iteration runs the solver on several MPI ranks. `dca --help` and `ctaux --help` list all parameters.
+`dca` is part of ALPS 3.1.0. `ctaux` is so far only in the development version. This tutorial needs `ctaux` built with MPI (`ALPS_ENABLE_MPI`): every DCA iteration runs the solver on several MPI ranks. `dca --help` and `ctaux --help` list all parameters.
 {{< /callout >}}
 
 ### Model
