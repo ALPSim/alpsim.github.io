@@ -32,6 +32,11 @@ cascade:
 DMFT 自洽循环及其量子杂质求解器的教程。
 在方法介绍之后，各教程分别讲解 CT-HYB 与 CT-INT 连续时间量子蒙特卡洛求解器、Hirsch-Fye 求解器、Mott 金属-绝缘体转变、轨道选择性 Mott 转变、有限温度外推、自定义格子几何，以及单格点 DMFT 中的反铁磁 Néel 转变。
 
+## [C++ 本征值求解器 (IETL)](ietl)
+
+面向自行编写 C++ 程序的读者的 ALPS 本征值求解器库教程。
+通过经典与量子统计物理中的例子，介绍幂法、Lanczos、反迭代、Jacobi-Davidson 和 Arnoldi 方法。
+
 ## [Jupyter 笔记本](jupyter)
 
 按方法分类整理的 ALPS 教程交互式 Jupyter 笔记本版本。

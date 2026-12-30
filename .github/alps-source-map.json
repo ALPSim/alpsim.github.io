@@ -842,6 +842,24 @@
         "tutorials/jupyter/inside/inside03.md",
         "tutorials/jupyter/inside/inside04.md"
       ]
+    },
+    {
+      "name": "tutorials ietl",
+      "sources": [
+        "tutorials/ietl/**",
+        "src/alps/ietl/include/ietl/**"
+      ],
+      "pages": [
+        "tutorials/ietl/_index.md",
+        "tutorials/ietl/ietl01.md",
+        "tutorials/ietl/ietl02.md",
+        "tutorials/ietl/ietl03.md",
+        "tutorials/ietl/ietl04.md",
+        "tutorials/ietl/ietl05.md",
+        "tutorials/ietl/ietl06.md",
+        "tutorials/ietl/ietl07.md",
+        "tutorials/ietl/ietl08.md"
+      ]
     }
   ],
   "unmapped": {
