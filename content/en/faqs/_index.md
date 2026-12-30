@@ -31,10 +31,10 @@ If you have found a bug, please file an issue in our GitHub repository. When doi
 
 ### How can I install ALPS?
 
-Full installation instructions are available on our installation page. We support [binary](../install/binary/), [Spack](../install/spack/), and [source](../install/source/) installation.
+Run `pip install pyalps`. The Installation page lists the supported systems and covers building from source and Spack.
 
 <div class="btn-grid">
-{{< cta-button text="Installation" link="../install/" icon="download" >}}
+{{< cta-button text="Installation" link="../start/install/" icon="download" >}}
 </div>
 
 
@@ -42,9 +42,13 @@ Full installation instructions are available on our installation page. We suppor
 
 Contributions to ALPS are welcome at many levels — from taking on the maintenance of an existing code or contributing your own, to helping fix open issues and bugs. The first step is to reach out to our [Community Steering Committee](../govern#alps-community-steering-committee), who will be happy to discuss how your work can best fit into the project.
 
-Undergraduate students interested in getting involved with ALPS are encouraged to read our [Onboarding Statement for Students](../govern/onboard/).
+Students interested in getting involved are welcome too: the [Contributing](../govern/contribute/) page suggests where to start.
 
 <div class="btn-grid">
 {{< cta-button text="Governance" link="../govern/" icon="account_balance" >}}
 {{< cta-button text="Issues" link="https://github.com/ALPSim/ALPS/issues" icon="bug_report" >}}
 </div>
+
+### Can an AI assistant help me with ALPS?
+
+Yes, if it reads the ALPS documentation first. [AI Assistants](../start/ai/) shows how to give ChatGPT, Claude or another assistant one page or the whole site.

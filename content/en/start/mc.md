@@ -2,12 +2,12 @@
 linkTitle: Classical Monte Carlo
 title: Classical Monte Carlo Simulations
 description: "Phase transition in the 2D Ising model"
-weight: 2
+weight: 11
 math: true
 ---
 
 {{< callout type="info" >}}
-This tutorial assumes that pyalps is already installed. If you have not set it up yet, see the [Getting Started](../) guide.
+This example needs `pyalps`. If you have not installed it yet, see [Installation](../install/).
 {{< /callout >}}
 
 The 2D Ising model is one of the most important models in statistical mechanics. It describes spins on a square lattice that can point either up or down, with ferromagnetic coupling $J > 0$ between nearest neighbors (using `spinmc`'s default classical sign convention, where positive $J$ favors parallel spins). Onsager showed in 1944 that it has an exact solution with a phase transition at $T_c = 2J / \ln(1 + \sqrt{2}) \approx 2.269\, J/k_B$: below $T_c$ the spins order spontaneously, above $T_c$ thermal fluctuations destroy that order.
@@ -16,7 +16,7 @@ This tutorial simulates that phase transition using ALPS. It is a good first exa
 
 ## Import packages
 
-`pyalps` provides the simulation framework and analysis tools. `matplotlib` and `pyalps.plot` are used for visualization (`matplotlib` is a separate install: `pip install matplotlib`).
+`pyalps` provides the simulation framework and analysis tools. `matplotlib` and `pyalps.plot` are used for visualization.
 
 ```python
 import pyalps
@@ -92,7 +92,7 @@ pyalps.plot.plot(magnetization_abs)
 plt.xlabel('Temperature $T$')
 plt.ylabel('Magnetization $|m|$')
 plt.title('2D Ising model')
-plt.show()
+plt.show()  # without a display (SSH, HPC): plt.savefig('ising.png') instead
 ```
 
 The magnetization drops from nearly 1 at low temperature to 0 above $T_c \approx 2.269$. For small systems the transition is rounded by finite-size effects; it sharpens and shifts toward the exact $T_c$ as $L$ increases:

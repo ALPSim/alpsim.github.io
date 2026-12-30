@@ -2,12 +2,12 @@
 title: 密度矩阵重整化群
 linkTitle: 密度矩阵重整化群
 description: "使用 DMRG 求解 32 格点 S=1/2 海森堡链的基态并研究收敛性。"
-weight: 4
+weight: 13
 math: true
 ---
 
 {{< callout type="info" >}}
-本教程假设 pyalps 已完成安装。如果尚未安装，请参阅[入门指南](../)。
+本示例需要 `pyalps`。如果尚未安装，请参阅[安装](../install/)。
 {{< /callout >}}
 
 ## 什么是密度矩阵重整化群？
@@ -126,7 +126,7 @@ plt.yscale('log')
 plt.ylabel('Truncation error')
 plt.xlabel('Iteration')
 
-plt.show()
+plt.show()  # 无显示器（SSH、HPC）时：在每个图之后改用 plt.savefig('name.png')
 ```
 
 ## 结果

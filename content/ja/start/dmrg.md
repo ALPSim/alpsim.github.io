@@ -2,12 +2,12 @@
 title: 密度行列繰り込み群
 linkTitle: 密度行列繰り込み群
 description: "DMRG を用いた 32 サイト S=1/2 ハイゼンベルク鎖の基底状態探索と収束解析。"
-weight: 4
+weight: 13
 math: true
 ---
 
 {{< callout type="info" >}}
-このチュートリアルは pyalps がすでにインストールされていることを前提としています。まだセットアップしていない場合は、[入門ガイド](../)を参照してください。
+この例には`pyalps`が必要です。まだの場合は[インストール](../install/)を参照してください。
 {{< /callout >}}
 
 ## 密度行列繰り込み群とは？
@@ -126,7 +126,7 @@ plt.yscale('log')
 plt.ylabel('Truncation error')
 plt.xlabel('Iteration')
 
-plt.show()
+plt.show()  # ディスプレイがない場合（SSH、HPC）：各図の後に plt.savefig('name.png') を使う
 ```
 
 ## 結果

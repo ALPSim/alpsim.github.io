@@ -3,11 +3,11 @@ title: Contributing to ALPS
 description: "How to contribute code, documentation, and tutorials to the ALPS project"
 weight: 2
 toc: true
+aliases:
+  - /govern/onboard/
 ---
 
-ALPS is an open-source project and welcomes contributions at every level — from a bug report or tutorial fix to a new simulation method or library. This page describes how to get involved. The full technical details are in [CONTRIBUTING.md](https://github.com/ALPSim/ALPS/blob/master/CONTRIBUTING.md) in the ALPS repository.
-
-ALPS is released under the [MIT License](https://github.com/ALPSim/ALPS/blob/master/LICENSE.txt), so any contributed code, including new codebases, must be under a compatible license.
+ALPS is an open-source project and welcomes contributions at every level — from a bug report or tutorial fix to a new simulation method or library. This page covers how to get involved. Building the code, the pull request workflow, review and code style are described in [CONTRIBUTING.md](https://github.com/ALPSim/ALPS/blob/master/CONTRIBUTING.md) in the ALPS repository.
 
 ## Ways to contribute
 
@@ -20,7 +20,7 @@ ALPS is released under the [MIT License](https://github.com/ALPSim/ALPS/blob/mas
 
 You do not need to start at the bottom — jump in wherever your skills and interests fit.
 
-Students new to the project may also want to read the [Onboarding Statement for Students](../onboard), which describes each level in more detail and explains what to expect from the collaboration.
+New to ALPS, for example as a student? A good path is to start at Level 1: install ALPS, work through a tutorial and report what was unclear. Writing or improving a tutorial (Level 2) is a natural next step, and sustained work from Level 2 up counts toward co-authorship (see [Recognition](#recognition)).
 
 ## Before you start
 
@@ -29,25 +29,6 @@ For **bug reports, feature requests, and documentation fixes**, you can open an 
 For **new simulation applications or libraries** (Level 4), please reach out to a member of the [Governing Council](../#alps-community-steering-committee) before starting significant work. This avoids duplication of effort and ensures the new code fits the ALPS architecture and maintenance model.
 
 If you are unsure where to start, drop a message on [Discord](https://discord.gg/JRNWnnva9g) — the community is friendly and happy to point you in the right direction.
-
-## The contribution workflow
-
-The full workflow is documented in [CONTRIBUTING.md](https://github.com/ALPSim/ALPS/blob/master/CONTRIBUTING.md). In brief:
-
-1. **Fork** the [ALPS repository](https://github.com/ALPSim/ALPS) and clone your fork locally.
-2. **Build and test** to confirm everything works on your machine before making changes.
-3. **Create a branch** for your change (`fix/`, `feat/`, or `docs/` prefix by convention).
-4. **Make your change**, adding or updating tests as appropriate.
-5. **Open a pull request** against the `master` branch. Fill in the pull request template — in particular, describe how the change was tested and, for simulation code, how results were validated against known reference values.
-6. **Respond to review comments.** Core maintainers will review your PR. Changes that cannot alter results (documentation, tutorials, CI scripts, tests) need green CI and one approval; everything else needs green CI and two approvals, at least one from a core maintainer. A PR with no reviewer activity for six weeks may be merged by a core maintainer if CI is green and no objections were raised.
-
-## What we look for in a pull request
-
-- CI passes on all platforms (Linux and macOS).
-- No new compiler warnings (`-Wall -Wextra` for C++ code).
-- New or modified behaviour is covered by tests.
-- Simulation results are validated against a published reference or known analytic result.
-- Commit messages are descriptive and written in the imperative mood.
 
 ## Recognition
 

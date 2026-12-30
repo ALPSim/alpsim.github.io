@@ -38,4 +38,10 @@ cascade:
     link="dmrg"
     icon=""
   >}}
+  {{< hextra/feature-card
+    title="MaxEnt"
+    subtitle="Maximum Entropy Analytic Continuation"
+    link="maxent"
+    icon=""
+  >}}
 {{< /hextra/feature-grid >}}

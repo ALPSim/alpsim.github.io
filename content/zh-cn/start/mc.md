@@ -2,12 +2,12 @@
 linkTitle: 经典蒙特卡洛
 title: 经典蒙特卡洛模拟
 description: "二维伊辛模型的相变"
-weight: 2
+weight: 11
 math: true
 ---
 
 {{< callout type="info" >}}
-本教程假设 pyalps 已完成安装。如果尚未安装，请参阅[入门指南](../)。
+本示例需要 `pyalps`。如果尚未安装，请参阅[安装](../install/)。
 {{< /callout >}}
 
 二维伊辛模型是统计力学中最重要的模型之一。它描述了正方格子上的自旋，每个自旋只能向上或向下，相邻自旋之间存在铁磁耦合 $J > 0$（采用 `spinmc` 默认的经典符号约定，其中正 $J$ 有利于平行自旋）。Onsager 于 1944 年证明该模型存在精确解，并在 $T_c = 2J / \ln(1 + \sqrt{2}) \approx 2.269\, J/k_B$ 处发生相变：低于 $T_c$ 时自旋自发有序，高于 $T_c$ 时热涨落破坏有序态。
@@ -16,7 +16,7 @@ math: true
 
 ## 导入包
 
-`pyalps` 提供模拟框架和分析工具，`matplotlib` 与 `pyalps.plot` 用于可视化（`matplotlib` 需另行安装：`pip install matplotlib`）。
+`pyalps` 提供模拟框架和分析工具，`matplotlib` 与 `pyalps.plot` 用于可视化。
 
 ```python
 import pyalps
@@ -92,7 +92,7 @@ pyalps.plot.plot(magnetization_abs)
 plt.xlabel('温度 $T$')
 plt.ylabel('磁化强度 $|m|$')
 plt.title('二维伊辛模型')
-plt.show()
+plt.show()  # 无显示器（SSH、HPC）时改用：plt.savefig('ising.png')
 ```
 
 磁化强度从低温时的近似 1 下降至 $T_c \approx 2.269$ 以上的 0。对于小系统，相变受有限尺寸效应影响而变得平缓；随着 $L$ 增大，相变逐渐变陡并趋近精确的 $T_c$：

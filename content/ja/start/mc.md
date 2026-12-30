@@ -2,12 +2,12 @@
 linkTitle: 古典モンテカルロ法
 title: 古典モンテカルロシミュレーション
 description: "2Dイジングモデルの相転移"
-weight: 2
+weight: 11
 math: true
 ---
 
 {{< callout type="info" >}}
-このチュートリアルは pyalps がすでにインストールされていることを前提としています。まだセットアップしていない場合は、[入門ガイド](../)を参照してください。
+この例には`pyalps`が必要です。まだの場合は[インストール](../install/)を参照してください。
 {{< /callout >}}
 
 2Dイジングモデルは統計力学において最も重要なモデルの一つです。正方格子上のスピンがアップまたはダウンのいずれかを向き、最近接スピン間に強磁性結合 $J > 0$ が働くモデルです（`spinmc` のデフォルトである古典符号規約では、$J > 0$ が平行スピンを優先します）。Onsager は1944年にこのモデルの厳密解を導き、$T_c = 2J / \ln(1 + \sqrt{2}) \approx 2.269\, J/k_B$ で相転移が起こることを示しました。$T_c$ 以下ではスピンが自発的に秩序化し、$T_c$ 以上では熱揺らぎがその秩序を壊します。
@@ -16,7 +16,7 @@ math: true
 
 ## パッケージのインポート
 
-`pyalps` はシミュレーションフレームワークと解析ツールを提供します。`matplotlib` と `pyalps.plot` は可視化に使用します（`matplotlib` は別途 `pip install matplotlib` でインストールしてください）。
+`pyalps` はシミュレーションフレームワークと解析ツールを提供します。`matplotlib` と `pyalps.plot` は可視化に使用します。
 
 ```python
 import pyalps
@@ -92,7 +92,7 @@ pyalps.plot.plot(magnetization_abs)
 plt.xlabel('温度 $T$')
 plt.ylabel('磁化 $|m|$')
 plt.title('2Dイジングモデル')
-plt.show()
+plt.show()  # ディスプレイがない場合（SSH、HPC）：代わりに plt.savefig('ising.png')
 ```
 
 磁化は低温での約 1 から $T_c \approx 2.269$ 以上での 0 へと低下します。小さいシステムでは有限サイズ効果により相転移が丸みを帯びて見えますが、$L$ が増大するにつれて相転移は鋭くなり、厳密な $T_c$ に近づきます：

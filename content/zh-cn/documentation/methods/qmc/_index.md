@@ -8,6 +8,12 @@ weight: 3
 <br>
 {{< hextra/feature-grid maxcolumns="2" >}}
   {{< hextra/feature-card
+    title="Loop"
+    subtitle="量子自旋模型的环（多团簇）算法"
+    link="loop"
+    icon=""
+  >}}
+  {{< hextra/feature-card
     title="SSE"
     subtitle="基于 SSE 的有向环算法"
     link="sse"

@@ -2,12 +2,12 @@
 title: 精确对角化
 linkTitle: 精确对角化
 description: "使用稀疏精确对角化方法计算 S=1 海森堡链的 Haldane 能隙。"
-weight: 5
+weight: 14
 math: true
 ---
 
 {{< callout type="info" >}}
-本教程假设 pyalps 已完成安装。如果尚未安装，请参阅[入门指南](../)。
+本示例需要 `pyalps`。如果尚未安装，请参阅[安装](../install/)。
 {{< /callout >}}
 
 ## 什么是精确对角化？
@@ -179,7 +179,7 @@ fw.fit(None, f, pars, np.array(gapplot.y)[2:], np.sort(lengths)[2:])  # 拟合 L
 x = np.linspace(0.0001, 1./min(lengths), 100)
 plt.plot(x, f(None, 1/x, pars))
 
-plt.show()
+plt.show()  # 无显示器（SSH、HPC）时改用：plt.savefig('gap.png')
 ```
 
 ## 结果

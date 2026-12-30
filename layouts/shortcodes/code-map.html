@@ -1,0 +1,49 @@
+{{- /* The ALPS code map from data/codemap.yaml, in the language of the page. */ -}}
+{{- $map := hugo.Data.codemap -}}
+{{- $lang := .Page.Language.Lang -}}
+<div class="codemap">
+  <div class="codemap-legend">
+    <span>{{ index $map.legend.title $lang }}</span>
+    {{- range $map.legend.kinds }}
+    <span class="codemap-chip codemap-{{ .kind }}">{{ index .label $lang }}</span>
+    {{- end }}
+  </div>
+  {{- range $i, $layer := $map.layers }}
+  {{- if $i }}
+  <div class="codemap-down">{{ index $map.layers (sub $i 1) "down" $lang }}</div>
+  {{- end }}
+  <div class="codemap-layer">
+    <div class="codemap-label">
+      <div class="codemap-layer-title">{{ index $layer.title $lang }}</div>
+      {{- with $layer.path }}<code>{{ . }}</code>{{ end }}
+      <div class="codemap-layer-text">{{ index $layer.text $lang }}</div>
+    </div>
+    <div class="codemap-body">
+      {{- with $layer.frameworks }}
+      <div class="codemap-frameworks">
+        {{- range . }}
+        <div class="codemap-box codemap-{{ .kind }}">
+          <div class="codemap-group-title">{{ index .title $lang }} <code>{{ .path }}</code></div>
+          <div>{{ index .text $lang }}</div>
+        </div>
+        {{- end }}
+      </div>
+      {{- end }}
+      {{- with $layer.groups }}
+      <div class="codemap-groups">
+        {{- range . }}
+        <div class="codemap-group">
+          <div class="codemap-group-title">{{ index .title $lang }}{{ with .path }} <code>{{ . }}</code>{{ end }}</div>
+          <div class="codemap-chips">
+            {{- range .items }}
+            <span class="codemap-chip codemap-{{ .kind }}">{{ .name }}{{ with .note }} <small>{{ index . $lang }}</small>{{ end }}</span>
+            {{- end }}
+          </div>
+        </div>
+        {{- end }}
+      </div>
+      {{- end }}
+    </div>
+  </div>
+  {{- end }}
+</div>
