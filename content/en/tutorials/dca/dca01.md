@@ -17,7 +17,7 @@ The continuous-time auxiliary-field algorithm (CT-AUX) of [Gull, Werner, Parcoll
 All three parts together run in under three minutes on one core.
 
 {{< callout type="info" >}}
-`dca` and `ctaux` are being integrated into ALPS. They are built with the ALPS applications when CMake finds Eigen (for `dca`) and NFFT3 with `ALPS_ENABLE_NFFT` on (for `ctaux`). `dca --help` and `ctaux --help` list all parameters.
+`dca` is part of ALPS 3.1.0. `ctaux` is so far only in the development version. They are built with the ALPS applications when CMake finds Eigen (for `dca`) and NFFT3 with `ALPS_ENABLE_NFFT` on (for `ctaux`). `dca --help` and `ctaux --help` list all parameters.
 {{< /callout >}}
 
 ### Model

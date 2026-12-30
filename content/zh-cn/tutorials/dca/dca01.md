@@ -17,7 +17,7 @@ toc: true
 三个部分在单核上总共不到三分钟即可完成。
 
 {{< callout type="info" >}}
-`dca` 和 `ctaux` 正在集成到 ALPS 中。当 CMake 找到 Eigen（`dca` 需要）以及在 `ALPS_ENABLE_NFFT` 打开时找到 NFFT3（`ctaux` 需要）时，它们会随 ALPS 应用程序一起编译。`dca --help` 和 `ctaux --help` 列出全部参数。
+`dca` 已包含在 ALPS 3.1.0 中。`ctaux` 目前只包含在开发版中。当 CMake 找到 Eigen（`dca` 需要）以及在 `ALPS_ENABLE_NFFT` 打开时找到 NFFT3（`ctaux` 需要）时，它们会随 ALPS 应用程序一起编译。`dca --help` 和 `ctaux --help` 列出全部参数。
 {{< /callout >}}
 
 ### 模型

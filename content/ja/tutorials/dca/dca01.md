@@ -17,7 +17,7 @@ toc: true
 3 つのパートすべてを合わせても、1 コアで 3 分以内に実行できます。
 
 {{< callout type="info" >}}
-`dca` と `ctaux` は現在 ALPS に統合中です。CMake が Eigen（`dca` に必要）と、`ALPS_ENABLE_NFFT` を有効にした場合の NFFT3（`ctaux` に必要）を見つけると、ALPS のアプリケーションとともにビルドされます。`dca --help` と `ctaux --help` で全パラメータが表示されます。
+`dca` は ALPS 3.1.0 に含まれています。`ctaux` は今のところ開発版にのみ含まれています。CMake が Eigen（`dca` に必要）と、`ALPS_ENABLE_NFFT` を有効にした場合の NFFT3（`ctaux` に必要）を見つけると、ALPS のアプリケーションとともにビルドされます。`dca --help` と `ctaux --help` で全パラメータが表示されます。
 {{< /callout >}}
 
 ### モデル
