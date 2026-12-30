@@ -1,0 +1,29 @@
+<LATTICES>
+
+  <!-- 1. Bravais 格子：晶格常数为 1 的链 -->
+  <LATTICE name="chain" dimension="1">
+    <BASIS>
+      <VECTOR>1</VECTOR>
+    </BASIS>
+  </LATTICE>
+
+  <!-- 2. 原胞：格点 A 和 B、原胞内的键（类型 0）和
+          通往下一个原胞的键（类型 1） -->
+  <UNITCELL name="ssh" dimension="1" vertices="2">
+    <VERTEX id="1" type="0"><COORDINATE>0</COORDINATE></VERTEX>
+    <VERTEX id="2" type="1"><COORDINATE>0.5</COORDINATE></VERTEX>
+    <EDGE type="0"><SOURCE vertex="1"/><TARGET vertex="2"/></EDGE>
+    <EDGE type="1"><SOURCE vertex="2"/><TARGET vertex="1" offset="1"/></EDGE>
+  </UNITCELL>
+
+  <!-- 3. 有限晶格：L 个原胞，两端开放 -->
+  <LATTICEGRAPH name="ssh chain">
+    <FINITELATTICE>
+      <LATTICE ref="chain"/>
+      <EXTENT dimension="1" size="L"/>
+      <BOUNDARY type="open"/>
+    </FINITELATTICE>
+    <UNITCELL ref="ssh"/>
+  </LATTICEGRAPH>
+
+</LATTICES>

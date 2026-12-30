@@ -1,0 +1,20 @@
+{{- /* llms-full.txt: every page of the site as Markdown, in the order of llms.txt. */ -}}
+# ALPS: Algorithms and Libraries for Physics Simulations
+
+> {{ i18n "llmsDescription" | default site.Params.description }}
+
+{{ i18n "llmsFullSource" (dict "site" site.Home.Permalink) }}
+{{ template "llms-full-page" site.Home }}
+{{- range site.Home.Sections }}{{ template "llms-full-section" . }}{{ end }}
+{{- define "llms-full-section" }}
+{{- template "llms-full-page" . }}
+{{- range .RegularPages }}{{ template "llms-full-page" . }}{{ end }}
+{{- range .Sections }}{{ template "llms-full-section" . }}{{ end }}
+{{- end }}
+{{- define "llms-full-page" }}
+================================================================================
+# {{ .Title | replaceRE "\n" " " }}
+URL: {{ .Permalink }}
+
+{{ partial "ai/markdown.html" . }}
+{{ end }}

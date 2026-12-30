@@ -1,0 +1,21 @@
+{{- /*
+  The Markdown source of a page with the shortcodes replaced by plain Markdown,
+  for the Markdown copies (index.md), llms.txt and llms-full.txt read by AI
+  assistants. Returns a string.
+*/ -}}
+{{- $md := .RawContent -}}
+{{- $md = replaceRE `\{\{<\s*cta-button\s+text="([^"]*)"\s+link="([^"]*)"[^>]*>\}\}` "[$1]($2)" $md -}}
+{{- $md = replaceRE `(?s)\{\{<\s*hextra/feature-card\s+title="([^"]*)"\s+subtitle="([^"]*)"\s+link="([^"]*)".*?>\}\}` "- [$1]($3): $2" $md -}}
+{{- $md = replaceRE `\{\{<\s*figure\s+src="([^"]*)"[^>]*>\}\}` "![]($1)" $md -}}
+{{- $md = replaceRE `\{\{<\s*youtube\s+id="([^"]*)"\s*>\}\}` "[YouTube video](https://www.youtube.com/watch?v=$1)" $md -}}
+{{- $md = replaceRE `\{\{<\s*callout\s+type="warning"\s*>\}\}` "**Warning:**" $md -}}
+{{- $md = replaceRE `\{\{<\s*callout[^>]*>\}\}` "**Note:**" $md -}}
+{{- if findRE `\{\{%\s*alps-citations\s*%\}\}` $md 1 -}}
+  {{- $citations := partial "citations/list.html" (dict "markdown" true) | replaceRE `\s*\{#[\w-]+\}` "" -}}
+  {{- $md = replaceRE `\{\{%\s*alps-citations\s*%\}\}` $citations $md -}}
+{{- end -}}
+{{- /* Layout-only shortcodes (steps, tabs, feature grids, closing tags) and divs. */ -}}
+{{- $md = replaceRE `\{\{[<%]\s*/?[\w/-]+[^}]*[>%]\}\}` "" $md -}}
+{{- $md = replaceRE `(?m)^[ \t]*(</?div[^>]*>|<br\s*/?>)[ \t]*$` "" $md -}}
+{{- $md = replaceRE `\n{3,}` "\n\n" $md -}}
+{{- return (strings.TrimSpace $md) -}}

@@ -38,4 +38,10 @@ cascade:
     link="dmrg"
     icon=""
   >}}
+  {{< hextra/feature-card
+    title="MaxEnt"
+    subtitle="最大熵解析延拓"
+    link="maxent"
+    icon=""
+  >}}
 {{< /hextra/feature-grid >}}
