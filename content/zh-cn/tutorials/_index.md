@@ -37,6 +37,11 @@ DMFT 自洽循环及其量子杂质求解器的教程。
 使用 DCA 自洽循环和 CT-AUX 团簇杂质求解器的 DMFT 团簇扩展教程。
 教程从 $2\times2$ 方格开始，重现 CT-AUX 原始论文中的团簇格林函数、展开阶数和符号问题。
 
+## [C++ 本征值求解器 (IETL)](ietl)
+
+面向自行编写 C++ 程序的读者的 ALPS 本征值求解器库教程。
+通过经典与量子统计物理中的例子，介绍幂法、Lanczos、反迭代、Jacobi-Davidson 和 Arnoldi 方法。
+
 ## [Jupyter 笔记本](jupyter)
 
 按方法分类整理的 ALPS 教程交互式 Jupyter 笔记本版本。
