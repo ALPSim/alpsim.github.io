@@ -64,7 +64,8 @@ The programs live in `src/apps/`. Each is described on its page under [Methods](
 | `diag/fulldiag`, `diag/sparsediag` | [`fulldiag`](../../methods/ed/fulldiag), [`sparsediag`](../../methods/ed/sparsediag) | scheduler |
 | `dmrg` | [`dmrg`](../../methods/dmrg/dmrg) | scheduler |
 | `dmft/qmc` | [`dmft`](../../methods/dmft/dmft), `hirschfye`, `hybridization`, `interaction`, `ct-hyb-segment` | own loop; scheduler; mcbase |
-| `dmft/ctaux`, `dmft/dca` | `ctaux`, `dca` | mcbase; own loop |
+| `dmft/ctaux`, `dmft/dca` | `ctaux`, [`dca`](../../methods/dmft/dca) | mcbase; own loop |
+| `dmft/opendf` | [`opendf`](../../methods/dmft/opendf), `opendf_atomic` | none |
 | `maxent` | `maxent` | own loop |
 
 Several programs have a matching `*_evaluate` program that recomputes results from the output files: `spinmc_evaluate`, `worm_evaluate`, `qwl_evaluate` and `fulldiag_evaluate`.

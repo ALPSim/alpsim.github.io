@@ -31,7 +31,7 @@ The series introduces the algorithm and its convergence, then demonstrates how t
 ## [Dynamical Mean Field Theory (DMFT)](dmft)
 
 Tutorials for the DMFT self-consistency loop and its quantum impurity solvers.
-After an introduction to the method, individual tutorials cover the CT-HYB and CT-INT continuous-time QMC solvers, the Hirsch-Fye solver, the Mott metal-insulator transition, the orbitally selective Mott transition, finite-temperature extrapolation, custom lattice geometries, and the antiferromagnetic Néel transition.
+After an introduction to the method, individual tutorials cover the CT-HYB and CT-INT continuous-time QMC solvers, the Hirsch-Fye solver, the Mott metal-insulator transition, the orbitally selective Mott transition, finite-temperature extrapolation, custom lattice geometries, the antiferromagnetic Néel transition, and momentum-dependent corrections to DMFT with dual fermions.
 
 ## [Custom Lattices and Models](lm)
 
