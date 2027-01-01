@@ -47,7 +47,7 @@ dirloop_sse parm_tilt.in.xml
 
 ## 非均質格子
 
-`<LATTICEGRAPH>` が `<INHOMOGENEOUS>` 要素を含む格子は非均質格子です。格子ライブラリ `lattices.xml` には、すでに次の 4 つが含まれています。
+`<LATTICEGRAPH>` が `<INHOMOGENEOUS>` 要素を含む格子は非均質格子です。格子ライブラリ `lattices.xml` には、すでに次の 5 つが含まれています。
 
 | `LATTICE` | パラメータ | 非均質な部分 |
 | :-------- | :--------- | :----------- |
@@ -55,8 +55,9 @@ dirloop_sse parm_tilt.in.xml
 | `inhomogeneous square lattice` | `L`、`W`（デフォルト `L`） | サイト |
 | `inhomogeneous simple cubic lattice` | `L`、`W`（デフォルト `L`）、`H`（デフォルト `W`） | サイト |
 | `inhomogeneous anisotropic square lattice` | `L`、`W`（デフォルト `L`） | サイト |
+| `inhomogeneous anisotropic simple cubic lattice` | `L`、`W`（デフォルト `L`）、`H`（デフォルト `W`） | サイト |
 
-4 つとも開放境界で、位置に依存するのはサイト項だけです。
+5 つとも開放境界で、位置に依存するのはサイト項だけです。
 
 自分で定義した格子を非均質にするには、`<UNITCELL>` の後にこの要素を加えます。
 
@@ -122,7 +123,7 @@ J="1 + 0.2*x"
 よくあるエラーは次の 2 つです。
 
 - `<INHOMOGENEOUS>` のない格子では座標が定義されておらず、プログラムは `Cannot evaluate expression ...` に続けて座標を使った式を出力して停止します。
-- 非均質格子では `x`、`y`、`z` は予約されています。そのどれかをパラメータとして定義すると、プログラムは `x, y or z is predefined as parameter and used as coordinate` を出力して停止します。
+- 非均質格子では `x`、`y`、`z` は予約されています。そのどれかをパラメータとして定義すると、プログラムは `x, y or z is predefined as parameter and used as coordinate` を出力して停止します。モデルがそのどれかにデフォルト値を与えている場合も同じです。
 
 ## 関数と演算子
 
@@ -164,7 +165,7 @@ mu="delta*(2*random() - 1)"
 
 ## 対応しているプログラム
 
-位置に依存する結合は、厳密対角化のプログラム（`sparsediag`、`fulldiag`）、`dmrg`、および量子モンテカルロのプログラム（`dirloop_sse`、`loop`、`worm`）で使えます。[光格子中のボソン](../../../methods/qmc/bhol)のページでは、`dirloop_sse` を使って 3 次元トラップ中のボソンをシミュレーションしています。
+位置に依存する結合は、厳密対角化のプログラム（`sparsediag`、`fulldiag`）、`dmrg`、および量子モンテカルロのプログラム（`dirloop_sse`、`loop`、`worm`）で使えます。`qwl` では位置に依存するボンドの結合を使えますが、サイト項は使えません。[光格子中のボソン](../../../methods/qmc/bhol)のページでは、`dirloop_sse` を使って 3 次元トラップ中のボソンをシミュレーションしています。
 
 ### `worm` にはグラフではなく格子が必要
 

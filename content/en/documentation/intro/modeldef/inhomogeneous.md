@@ -47,7 +47,7 @@ Choose the names of helper parameters with care. Most built-in models also read 
 
 ## Inhomogeneous lattices
 
-A lattice is inhomogeneous when its `<LATTICEGRAPH>` contains an `<INHOMOGENEOUS>` element. The lattice library `lattices.xml` already contains four of them:
+A lattice is inhomogeneous when its `<LATTICEGRAPH>` contains an `<INHOMOGENEOUS>` element. The lattice library `lattices.xml` already contains five of them:
 
 | `LATTICE` | Parameters | Inhomogeneous |
 | :-------- | :--------- | :------------ |
@@ -55,8 +55,9 @@ A lattice is inhomogeneous when its `<LATTICEGRAPH>` contains an `<INHOMOGENEOUS
 | `inhomogeneous square lattice` | `L`, `W` (default `L`) | sites |
 | `inhomogeneous simple cubic lattice` | `L`, `W` (default `L`), `H` (default `W`) | sites |
 | `inhomogeneous anisotropic square lattice` | `L`, `W` (default `L`) | sites |
+| `inhomogeneous anisotropic simple cubic lattice` | `L`, `W` (default `L`), `H` (default `W`) | sites |
 
-All four have open boundaries, and only their site terms are position dependent.
+All five have open boundaries, and only their site terms are position dependent.
 
 To make your own lattice inhomogeneous, add the element after `<UNITCELL>`:
 
@@ -122,7 +123,7 @@ As with `LATTICE_LIBRARY`, a file given with `MODEL_LIBRARY` replaces the built-
 Two errors are common:
 
 - On a lattice without `<INHOMOGENEOUS>`, the coordinates are not defined, and the program stops with `Cannot evaluate expression ...` followed by the expression that uses them.
-- `x`, `y` and `z` are reserved on an inhomogeneous lattice. Defining one of them as a parameter stops the program with `x, y or z is predefined as parameter and used as coordinate`.
+- `x`, `y` and `z` are reserved on an inhomogeneous lattice. Defining one of them as a parameter stops the program with `x, y or z is predefined as parameter and used as coordinate`. So does a model that gives one of them a default value.
 
 ## Functions and operators
 
@@ -164,7 +165,7 @@ and average the results of the tasks afterwards. The [Bose glass](../../../metho
 
 ## Which programs support it
 
-Position-dependent couplings work in the exact diagonalization codes (`sparsediag`, `fulldiag`), in `dmrg`, and in the quantum Monte Carlo codes (`dirloop_sse`, `loop`, `worm`). The [optical lattice](../../../methods/qmc/bhol) page uses `dirloop_sse` to simulate bosons in a three-dimensional trap.
+Position-dependent couplings work in the exact diagonalization codes (`sparsediag`, `fulldiag`), in `dmrg`, and in the quantum Monte Carlo codes (`dirloop_sse`, `loop`, `worm`). `qwl` supports position-dependent bond couplings, but no site terms. The [optical lattice](../../../methods/qmc/bhol) page uses `dirloop_sse` to simulate bosons in a three-dimensional trap.
 
 ### `worm` needs a lattice, not a graph
 
