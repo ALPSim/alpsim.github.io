@@ -1,25 +1,33 @@
 ---
 title: Dual Fermions (OpenDF)
 linkTitle: OpenDF
-description: "Momentum-dependent self-energies and susceptibilities of the Hubbard model in the ladder dual fermion approximation, from one parameter file with opendf_run."
+description: "Momentum-dependent self-energies and susceptibilities of the Hubbard model with dual fermions, from one parameter file with opendf_run."
 math: true
 weight: 30
 ---
 
-The dual fermion method adds momentum dependence to a single-site DMFT solution of the Hubbard model. DMFT gives a self-energy $\Sigma(i\omega_n)$ that is the same for all momenta. `opendf` takes this solution and the two-particle vertex of its impurity, and computes $\Sigma(\mathbf k, i\omega_n)$, $G(\mathbf k, i\omega_n)$ and the spin and charge susceptibilities $\chi(\mathbf q, i\Omega_m)$. The command `opendf_run` does the whole calculation, including the DMFT, from one parameter file.
+The dual fermion method adds momentum dependence to a single-site DMFT solution of the Hubbard model. DMFT gives a self-energy $\Sigma(i\omega_n)$ that is the same for all momenta. The ALPS program `opendf` starts from a DMFT solution and computes $\Sigma(\mathbf k, i\omega_n)$, $G(\mathbf k, i\omega_n)$ and the spin and charge susceptibilities $\chi(\mathbf q, i\Omega_m)$.
 
-The difference between the lattice and the impurity is written in terms of new ("dual") fermions, which interact through the vertex of the impurity. `opendf` sums their ladder diagrams, which describe how spin and charge fluctuations build up and act back on the electrons.
+What DMFT leaves out is described by new ("dual") fermions. They interact through the **vertex**: the effective interaction of two electrons on the DMFT impurity, which is computed from its two-particle Green's function. `opendf` uses the ladder approximation: it includes the repeated scattering of two particles, which is how spin and charge fluctuations build up, and leaves out more complicated processes.
 
-**Use it when**
+**`opendf_run` is a script that comes with ALPS and runs the ALPS programs for you**, from one parameter file, in three steps:
+
+1. The program `dca` with the solver `ctaux` converges DMFT (directory `dmft/`).
+2. The same programs run one longer iteration, which measures the two-particle Green's function (`vertex/`).
+3. `opendf_run` then runs the ALPS `opendf` code on that result (`df/`).
+
+The script contains no physics of its own. It passes files and parameters from one program to the next, and keeps them in the three directories.
+
+**Use dual fermions when**
 
 - you want spatial correlations beyond DMFT, of a longer range than a [DCA](../dca) cluster can hold;
 - you need smooth functions of the momentum, where DCA gives one value per patch;
 - DMFT is a reasonable starting point.
 
-**Do not use it when**
+**Do not use them when**
 
 - the system is ordered: only the paramagnetic phase is treated;
-- the fluctuations are so strong that the ladder diverges. The result is then [refused](#can-the-result-be-trusted);
+- the system is close to ordering: with very strong fluctuations the method breaks down, and `opendf` [refuses](#can-the-result-be-trusted) the result;
 - you need a controlled error: only a comparison with other methods shows how good the approximation is.
 
 {{< callout type="info" >}}
@@ -45,7 +53,7 @@ The others make this a first try of about nine minutes on four cores. Start it w
 opendf_run params.ini
 ```
 
-It converges DMFT, measures the vertex of the converged solution, and sums the ladder:
+It prints:
 
 ```text
 square lattice, U = 2, t = 1, BETA = 3, MU = 0
@@ -78,7 +86,12 @@ OpenDF, in df/
     (the susceptibility of n_up - n_dn is 4 times that of spin)
 ```
 
-Check that DMFT has settled, that the dual fermion iterations and the ladder converge, and that there is no warning. "Settled" tests only the last column, not the statistical error: look at the scatter of `Im Sigma(iw0)` too. Such a short run still has visible errors; long runs give $-0.1216(1)$ at $(\pi,0)$.
+Check four things:
+
+- **`Settled`:** the DMFT no longer changes from one iteration to the next. This does not test the statistical error: the numbers in the column `Im Sigma(iw0)` should scatter little in the last iterations.
+- **`Dual fermion iterations: converged`.**
+- **`Ladder: converges`:** the contributions of repeated scattering add up to a finite result. This must be so, otherwise the numbers have no meaning. The eigenvalue in this line must be below 1.
+- There is no line with `Warning`.
 
 The result is in `df/df.h5`. The tutorial [DMFT-10](../../../../tutorials/dmft/dmft10) goes through a complete example with plots.
 
@@ -96,7 +109,7 @@ The result is in `df/df.h5`. The tutorial [DMFT-10](../../../../tutorials/dmft/d
 | kpts | 32 | Number of momenta in each direction, see [below](#frequencies-and-momenta). |
 | dmft_iterations | 10 | Number of DMFT iterations. |
 | dmft_time | 300 | Seconds per DMFT iteration. |
-| vertex_factor | 12 | Length of the vertex measurement, in units of one DMFT iteration. |
+| vertex_factor | 12 | Length of step 2, the measurement for the vertex, in units of one DMFT iteration. |
 | NOMEGA4 | 64 | Positive fermionic frequencies of the vertex, see [below](#frequencies-and-momenta). |
 | NOMEGA4_BOSE | 8 | Positive bosonic frequencies of the vertex. |
 | SEED | 1 | Random seed. |
@@ -104,10 +117,10 @@ The result is in `df/df.h5`. The tutorial [DMFT-10](../../../../tutorials/dmft/d
 
 With the defaults, a calculation takes one hour and 50 minutes: more processes give smaller errors, not a shorter run. `dmft_sweeps` instead of `dmft_time` fixes the number of Monte Carlo sweeps, which makes the results reproducible. `vertex_time` or `vertex_sweeps` instead of `vertex_factor` sets the length of the vertex measurement directly.
 
-- **More DMFT iterations** are needed if the table still drifts, **a longer time** if it scatters.
-- **A larger `vertex_factor`** is needed if the dual fermion results change visibly with the `SEED`. The right value depends on the problem: low temperature needs more frequencies, and then each sample takes longer. To repeat only the vertex and the ladder, rename `vertex` and `df` and start again, for example with `opendf_run params.ini --vertex_factor=30`.
+- **More `dmft_iterations`** are needed if the numbers in the DMFT table still drift in one direction, **a longer `dmft_time`** if they scatter.
+- **A larger `vertex_factor`** is needed if the dual fermion results change visibly with the `SEED`. The right value depends on the problem: low temperature needs more frequencies, and then each sample takes longer. To repeat only steps 2 and 3, rename `vertex` and `df` and start again, for example with `opendf_run params.ini --vertex_factor=30`.
 - **A fixed density** instead of `MU`: set `sc.ADJUST_MU = true` and `sc.TARGET_DENSITY`, for example to `0.9`. The loop then needs more iterations. The summary shows the $\mu$ that was found.
-- **Other parameters** of `dca`, `ctaux` and `opendf` can be given too, for example `df_sc_mix = 0.5` if the dual fermion iterations do not converge. `ctaux.FOURPOINT_BINNING = false` gave 2.2 times as many samples in a test with `NOMEGA4 = 64`; it affects only the error bars of the vertex, which `opendf` does not use.
+- **Other parameters** of `dca`, `ctaux` and `opendf` can be given too, for example `df_sc_mix = 0.5` if the dual fermion iterations do not converge. `ctaux.FOURPOINT_BINNING = false` makes step 2 faster, by a factor of 2.2 in a test with `NOMEGA4 = 64`. It changes only the error bars of the two-particle Green's function, which `opendf` does not use.
 
 Any parameter can be replaced on the command line, as in `opendf_run params.ini --U=3`.
 
@@ -121,16 +134,16 @@ Any parameter can be replaced on the command line, as in `opendf_run params.ini 
 
 - **At low temperature, raise `NOMEGA4_BOSE` until $\mathrm{Re}\,\Sigma$ stops changing**, and check `NOMEGA4` in the same way. Their number is fixed, so the energy they cover falls with the temperature. At $U/t=2$, going from 8 to 12 changed $\mathrm{Re}\,\Sigma(\pi,\pi)$ by 0.3% at `BETA = 3`, but by 4% at `BETA = 10`. $\mathrm{Im}\,\Sigma$ at $(\pi,0)$ hardly depends on it.
 - **Cost:** with twice the `NOMEGA4`, the vertex file is four times as large. In a test from 32 to 64, the measurement took 2.6 times and `opendf` 6.5 times as long. Raising `NOMEGA4_BOSE` from 3 to 8 made the measurement take twice as long.
-- **Raise `kpts`** at low temperature and close to an instability, where the functions vary sharply with momentum. It must be even; a multiple of 4 has $(\pi/2,\pi/2)$ on the mesh.
+- **Raise `kpts`** at low temperature and close to magnetic order, where the results vary sharply with momentum. It must be even; a multiple of 4 has $(\pi/2,\pi/2)$ on the mesh.
 - `N` and `NMATSUBARA`, the DMFT grids, are set from `BETA`, `U` and `t`.
 
 ## Stages, restarts and clusters
 
-**One stage at a time.** `--stage=dmft`, `--stage=vertex` and `--stage=df` run one part: the DMFT loop, the measurement of the vertex from its last bath, and the ladder. The results are in the directory of the same name. `--dry-run` shows what would be done.
+**One stage at a time.** `--stage=dmft`, `--stage=vertex` and `--stage=df` run only step 1, 2 or 3. The results are in the directory of the same name. `--dry-run` shows what would be done.
 
 **After a stop**, start the same command again. Finished stages and DMFT iterations are kept; the interrupted one starts again, because the solver saves its results only at the end.
 
-**Use a new directory for each set of parameters.** If a directory was computed with other parameters, `opendf_run` stops and names the difference. To repeat only the last stages, rename their directories. This leaves out the nonzero bosonic frequencies:
+**Use a new directory for each set of parameters.** If a directory was computed with other parameters, `opendf_run` stops and names the difference. To repeat only the last steps, rename their directories. This runs `opendf` again with the static fluctuations only:
 
 ```ShellSession
 mv df df_all
@@ -161,9 +174,9 @@ Everything is in the group `/df` of `df/df.h5`. Most people need:
 | `sigma_lat`, `glat` | $\Sigma(\mathbf k, i\omega_n)$ and $G(\mathbf k, i\omega_n)$ |
 | `sigma_dmft` | $\Sigma(i\omega_n)$ of DMFT |
 | `spin_susc_full_W<Ω>_k`, `charge_susc_full_W<Ω>_k` | susceptibilities as functions of $\mathbf q$; the static ones have `W0.000000` |
-| `spin_eigenvalue_W<Ω>_k`, `charge_eigenvalue_W<Ω>_k` | leading eigenvalue of the ladder at each $\mathbf q$ |
+| `spin_eigenvalue_W<Ω>_k`, `charge_eigenvalue_W<Ω>_k` | how close the system is to ordering with the wave vector $\mathbf q$; 1 is an instability |
 
-The [README](https://github.com/ALPSim/ALPS/blob/master/src/apps/dmft/opendf/README.md#output) lists the others. `spin_susc` and `charge_susc`, without `full`, are only the vertex parts and can be negative.
+The [README](https://github.com/ALPSim/ALPS/blob/master/src/apps/dmft/opendf/README.md#output) lists the others. Do not use `spin_susc` and `charge_susc` without `full`: they are only a part of the susceptibilities and can be negative.
 
 Each function has `data`, with the real and imaginary part in the last dimension, and `grids/<i>/values`, the frequencies or momenta of dimension `i`. Momenta run from 0 to $2\pi$:
 
@@ -192,30 +205,30 @@ print("spin susceptibility of n_up - n_dn at (pi, pi):", 4 * chi[pi, pi, 0])
 | Entry of `/df/status` | Good value | Meaning |
 | :---- | :--------- | :------ |
 | `converged` | 1 | The dual fermion iterations converged. If not, the results are saved with a warning; do not use them. |
-| `ladder_valid` | 1 | The ladder converges for all frequencies in the self-energy. |
+| `ladder_valid` | 1 | The ladder converges: the self-energy is a finite, meaningful sum. |
 | `susc_valid` | 1 | The same for the susceptibilities. |
-| `max_eigenvalue` | below 1 | Largest eigenvalue of the ladder. Close to 1, all errors are amplified. |
-| `dmft_mismatch` | below 1e-3 | How far the input is from a DMFT solution on this lattice. Noise contributes to it. |
+| `max_eigenvalue` | below 1 | At 1 the ladder stops converging. Close to 1, all errors are amplified. |
+| `dmft_mismatch` | below 1e-3 | How far the input is from a converged DMFT solution. Statistical noise contributes to it. |
 
 These entries do not tell whether the runs were long enough. Repeat the calculation in another directory with another `SEED` to see the statistical errors, which `opendf` does not calculate.
 
-**If the ladder diverges**, `opendf_run` stops with exit code 2 (1 for all other errors), and only the status is saved, in `df.partial/df.h5`. The system is then at or beyond an instability of the DMFT solution, usually antiferromagnetism, or the runs were too short. Use a higher temperature or a smaller $U$.
+**If the ladder does not converge**, `opendf_run` stops with exit code 2 (1 for all other errors), and only the status is saved, in `df.partial/df.h5`. Usually the DMFT solution is then unstable towards antiferromagnetism: use a higher temperature or a smaller $U$. Runs that are too short can also be the reason.
 
 ## Known limits and accuracy
 
 - One band, paramagnetic phase, local interaction only.
-- The frequencies left out of the vertex are not corrected for. With `NOMEGA4 = 10`, the spin susceptibility at $(\pi,\pi)$ is 6% too small, the charge susceptibility 6% too large. For precise values, extrapolate in $1/$`NOMEGA4`.
+- Only the frequencies given by `NOMEGA4` and `NOMEGA4_BOSE` are included, without a correction for the rest. With `NOMEGA4 = 10`, the spin susceptibility at $(\pi,\pi)$ is 6% too small, the charge susceptibility 6% too large. For precise values, extrapolate in $1/$`NOMEGA4`.
 - **The results have been compared with other methods at one point only:** the square lattice at $U/t=2$, $T/t=1/3$ and half filling. There $\Sigma$ agrees with DCA on 50 sites within about 3% at $(\pi,\pi)$. The static spin and charge susceptibilities at $(0,0)$ and $(\pi,\pi)$, extrapolated in `NOMEGA4`, agree within 1% with exact values from determinant quantum Monte Carlo.
 
 ## How the programs work together
 
-`opendf_run` calls three programs:
+The three programs and the files they exchange:
 
 | Program | Task | Reads | Writes |
 | :------ | :--- | :---- | :----- |
-| [`dca`](../dca) | the DMFT loop (DCA with one site); starts `ctaux` in each iteration | the bath, `G0_next.h5` of the iteration before | the next `G0_next.h5`; $G$, $\mathcal G_0$ and $\Sigma$ in `Greens_0.h5` |
-| `ctaux` | solves the impurity problem by Monte Carlo; in the stage `vertex`, also measures the two-particle Green's function $G_4$ | $\mathcal G_0$ from `dca` | `sim.h5` |
-| `opendf` | computes the vertex from $G$ and $G_4$, and sums the ladder | `vertex/sim.h5`, `vertex/Greens_0.h5` | `df/df.h5` |
+| [`dca`](../dca) | the DMFT loop (DCA with one site); starts `ctaux` in each iteration | `G0_next.h5` of the iteration before | the bath for the next iteration, `G0_next.h5`; $G$, $\mathcal G_0$ and $\Sigma$ in `Greens_0.h5` |
+| `ctaux` | solves the impurity problem by Monte Carlo; in step 2, also measures the two-particle Green's function $G_4$ | $\mathcal G_0$ from `dca` | `sim.h5` |
+| `opendf` | computes the vertex from $G$ and $G_4$, then the dual fermion results | `vertex/sim.h5`, `vertex/Greens_0.h5` | `df/df.h5` |
 
 DMFT is converged without $G_4$, which makes every Monte Carlo sample several times slower.
 

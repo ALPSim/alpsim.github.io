@@ -8,7 +8,7 @@ toc: true
 
 The half-filled Hubbard model on the square lattice has strong antiferromagnetic fluctuations at low temperature, with the wave vector $\mathbf Q = (\pi,\pi)$. They scatter the electrons, and how strongly depends on the momentum: on the Fermi surface, the self-energy at the antinode $(\pi,0)$ becomes larger than at the node $(\pi/2,\pi/2)$. Single-site DMFT cannot show this: its self-energy is the same for all momenta.
 
-In this tutorial we add these fluctuations to a DMFT solution with the ladder dual fermion approximation ([Rubtsov *et al.* (2008)](https://doi.org/10.1103/PhysRevB.77.033101), [Hafermann *et al.* (2009)](https://doi.org/10.1103/PhysRevLett.102.206401)). One command, `opendf_run`, computes the self-energy $\Sigma(\mathbf k, i\omega_0)$ and the static spin susceptibility $\chi(\mathbf q)$ in about five minutes on one core.
+In this tutorial we add these fluctuations to a DMFT solution with dual fermions ([Rubtsov *et al.* (2008)](https://doi.org/10.1103/PhysRevB.77.033101), [Hafermann *et al.* (2009)](https://doi.org/10.1103/PhysRevLett.102.206401)). The results are the self-energy $\Sigma(\mathbf k, i\omega_0)$ and the static spin susceptibility $\chi(\mathbf q)$. The whole calculation takes about five minutes on one core.
 
 {{< callout type="info" >}}
 The programs are not in ALPS 3.1.0. [Build the `master` branch from source](../../../start/source) with the additional CMake option `-DALPS_ENABLE_NFFT=ON` and the libraries FFTW and NFFT (`libfftw3-dev` and `libnfft3-dev` on Ubuntu). The tutorial files are installed with `cmake --install <build directory> --component tutorials`. The analysis needs Python with `numpy`, `h5py` and `matplotlib`.
@@ -27,7 +27,17 @@ $$
 
 with the dispersion $\varepsilon_{\mathbf k} = -2t(\cos k_x + \cos k_y)$, at $U/t=2$ and $T/t=1/3$. With the interaction in this form, $\mu=0$ is half filling. [Schäfer *et al.* (2021)](https://doi.org/10.1103/PhysRevX.11.011058) compared many methods, including dual fermions, at this $U$.
 
-DMFT replaces the lattice by one interacting site in a bath with the hybridization function $\Delta(i\omega_n)$. Dual fermions start from this solution and treat what it leaves out, the difference $\varepsilon_{\mathbf k} - \Delta(i\omega_n)$, as a perturbation. The interaction in this expansion is the full two-particle vertex of the DMFT impurity. The ladder diagrams in this vertex describe spin and charge fluctuations with momentum $\mathbf q$.
+DMFT replaces the lattice by one interacting site in a bath with the hybridization function $\Delta(i\omega_n)$. Dual fermions start from this solution and treat what it leaves out, the difference $\varepsilon_{\mathbf k} - \Delta(i\omega_n)$, as a perturbation. The interaction in this expansion is the **vertex**: the effective interaction of two electrons on the DMFT impurity, which is computed from its two-particle Green's function. We use the ladder approximation: it includes the repeated scattering of two particles, which is how spin and charge fluctuations build up, and leaves out more complicated processes.
+
+### What `opendf_run` does
+
+`opendf_run` is a script that comes with ALPS. It runs the ALPS programs for you, from one parameter file, in three steps:
+
+1. The program `dca` with the solver `ctaux` converges DMFT (directory `dmft/`).
+2. The same programs run one longer iteration, which measures the two-particle Green's function (`vertex/`).
+3. `opendf_run` then runs the ALPS `opendf` code on that result (`df/`).
+
+The script contains no physics of its own. It passes files and parameters from one program to the next, and keeps them in the three directories.
 
 ### The parameter file
 
@@ -52,7 +62,7 @@ SEED = 21
 processes = 1            # more are faster, not more precise: the sweeps are divided among them
 ```
 
-The vertex is measured at 20 fermionic frequencies, $n=-10\ldots9$, and the bosonic frequencies $m=-4\ldots4$. This is the expensive part, and the cost grows quickly with `NOMEGA4`: we use 10 instead of the default 64 to keep the run short.
+`NOMEGA4` and `NOMEGA4_BOSE` say at how many frequencies step 2 measures: here 20 fermionic ($n=-10\ldots9$) and 9 bosonic ones ($m=-4\ldots4$). This is the expensive step, and its cost grows quickly with `NOMEGA4`: we use 10 instead of the default 64 to keep the run short.
 
 ### Running the simulation
 
@@ -67,7 +77,7 @@ opendf_run params.ini
 
 With `--processes=4` at the end of the last line, the Monte Carlo solver runs on four cores. This needs ALPS built with MPI.
 
-`opendf_run` first converges DMFT, with the programs `dca` and `ctaux`:
+Step 1 converges DMFT:
 
 ```text
 square lattice, U = 2, t = 1, BETA = 3, MU = 0
@@ -83,7 +93,7 @@ DMFT: 6 iterations of 200000 sweeps, in dmft/
   Settled: the bath (1/G0 at the ten lowest frequencies) changed by less than 0.02 t in each of the last two iterations.
 ```
 
-The change of the bath must fall until only statistical noise is left. Here this takes two or three iterations, but more at lower temperature or larger $U$. Then `opendf_run` measures the vertex of this solution, and `opendf` sums the ladder:
+The last column shows how much the DMFT bath still changes. It must fall until only statistical noise is left. Here this takes two or three iterations, but more at lower temperature or larger $U$. Step 2 measures the two-particle Green's function, and step 3 runs `opendf`:
 
 ```text
 Four-point measurement: one iteration of 1200000 sweeps (6 x dmft_sweeps) from the last bath, in vertex/
@@ -104,7 +114,7 @@ OpenDF, in df/
     (the susceptibility of n_up - n_dn is 4 times that of spin)
 ```
 
-Check that the iterations converged, that the ladder converges (its largest eigenvalue is below 1), and that there is no warning. The result is in `df/df.h5`.
+Check that the dual fermion iterations converged and that there is no warning. `Ladder: converges` means that the contributions of repeated scattering add up to a finite result. This must be so, otherwise the numbers have no meaning. The eigenvalue in this line tells how close the system is to magnetic order: it must be below 1. The result is in `df/df.h5`.
 
 If you stop the run, start the same command again and it continues. On a cluster, use the job script <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/job.sh" data-filename="job.sh" target="_blank" rel="noopener">`job.sh`</a> ([details](../../../documentation/methods/dmft/opendf#on-a-cluster)).
 
@@ -139,15 +149,13 @@ The dotted lines are DMFT, the curves dual fermions.
 - **Self-energy.** DMFT gives one value for all momenta. With dual fermions, $\lvert\mathrm{Im}\,\Sigma\rvert$ is 13% larger at the antinode $(\pi,0)$ than at the node $(\pi/2,\pi/2)$. Away from the Fermi surface it is smaller than in DMFT. The real part has the same sign as $\varepsilon_{\mathbf k}$, so it makes the band wider.
 - **Spin susceptibility.** The sharp maximum at $\mathbf Q=(\pi,\pi)$ shows the antiferromagnetic fluctuations.
 
-**How accurate are the numbers?** Much longer runs give $\mathrm{Im}\,\Sigma(\pi,0) = -0.1216(1)$. The susceptibility has a larger, systematic error, because the vertex has only 10 positive frequencies: we find $\chi(\pi,\pi) = 1.73$, dual fermions extrapolated to all frequencies give 1.83 to 1.84, and the exact value, from determinant quantum Monte Carlo, is 1.846(3).
-
 ### Summary and outlook
 
 Dual fermions turn a DMFT solution into a self-energy that depends on the momentum. To go on, use a new directory for each calculation, and compare results with `python3 analyze.py A/df/df.h5 B/df/df.h5`.
 
-1. Lower the temperature to $T/t=0.25$ with `--BETA=4`. How do the largest eigenvalue of the ladder and the difference between $(\pi,0)$ and $(\pi/2,\pi/2)$ change?
+1. Lower the temperature to $T/t=0.25$ with `--BETA=4`. How do the eigenvalue in the line `Ladder` and the difference between $(\pi,0)$ and $(\pi/2,\pi/2)$ change?
 2. Repeat the calculation with three other values of `--SEED`. How large are the statistical errors of $\Sigma(\pi,0)$ and $\chi(\pi,\pi)$, which `opendf` does not calculate?
-3. Use `--NOMEGA4` of 6, 8 and 10, plot $\chi(\pi,\pi)$ against $1/$`NOMEGA4` and extrapolate. How close do you get to the exact value?
+3. Use `--NOMEGA4` of 6, 8 and 10, and plot $\chi(\pi,\pi)$ against $1/$`NOMEGA4`. How much does it still change, and what do you get by extrapolating to $1/$`NOMEGA4`$\,=0$?
 4. Keep only the static fluctuations: rename `df` and run `opendf_run params.ini --stage=df --nbosonic=1`. Which changes more, the real or the imaginary part of $\Sigma$?
 5. Add a next-nearest-neighbor hopping with `--lattice=square_nnn --tp=-0.25`. Where is $\lvert\mathrm{Im}\,\Sigma\rvert$ largest now? `MU = 0` is no longer half filling.
 
