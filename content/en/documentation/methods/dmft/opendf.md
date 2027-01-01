@@ -55,7 +55,7 @@ opendf_atomic --U=4 --beta=1 --nbosonic=3 --output=atomic.h5
 opendf --lattice=square --nbosonic=3 --input=atomic.h5 --inp_section=atomic --output=df_atomic.h5
 ```
 
-The warning about the DMFT lattice Green's function is expected here: an isolated atom is not a DMFT solution of the lattice.
+The warning about the DMFT lattice Green's function is expected here: an isolated atom is not a DMFT solution of the lattice. For another lattice, give `opendf_atomic` its dimension and hopping: `--dim=1` for `cubic1d`, and `--t` as in `opendf`. The default, `--dim=2`, is for `square`. If they do not match, the susceptibilities can even be negative.
 
 ## Input
 
@@ -115,7 +115,7 @@ Both options converge to the same values. Measured error of two runs, relative t
 | `ctaux.NOMEGA4` | the fermionic frequencies: $n = -$`NOMEGA4` $\ldots$ `NOMEGA4`$-1$ |
 | `ctaux.NOMEGA4_BOSE` | `nbosonic` up to `NOMEGA4_BOSE`$+1$ |
 | `NMATSUBARA` at least `NOMEGA4` + `NOMEGA4_BOSE` | – |
-| `BETA`, `U`, `MU` | read from the files, not given |
+| `BETA`, `U`, `MU` | read from the files; leave out `mu` |
 
 Use `dca.L` also for `kpts`. Choose an even number, so that $(\pi,\pi)$ is on the mesh, and a multiple of 4 for $(\pi/2,\pi/2)$. A mesh that is too coarse shows up as a large `dmft_mismatch`. At low temperature, check that a finer one gives the same result.
 
@@ -131,7 +131,7 @@ Use `dca.L` also for `kpts`. Choose an even number, so that $(\pi,\pi)$ is on th
 | `delta0`, `delta1` | hybridization function $\Delta(i\omega)$ |
 | `F00`, `F01` | full impurity vertex $F(\Omega, \nu, \nu')$ with amputated legs, for $\uparrow\uparrow\uparrow\uparrow$ and $\uparrow\uparrow\downarrow\downarrow$ |
 
-Each is stored as `<name>/data`, with the real and imaginary part in a last dimension of size 2 and the attribute `__complex__`, and `<name>/grids/<i>/values`, the Matsubara frequencies. The fermionic frequencies must be symmetric, $n=-N\ldots N-1$. To lowest order $F_{\uparrow\downarrow} = -U$, and the legs carry $(\nu, \nu+\Omega, \nu'+\Omega, \nu')$. The file that `opendf_atomic` writes is an example to compare with.
+Each is stored as `<name>/data`, with the real and imaginary part in a last dimension of size 2 and the attribute `__complex__`, and `<name>/grids/<i>/values`, the Matsubara frequencies. The fermionic frequencies must be symmetric, $n=-N\ldots N-1$. To lowest order $F_{\uparrow\downarrow} = -U$, and the legs carry $(\nu, \nu+\Omega, \nu'+\Omega, \nu')$. The file that `opendf_atomic` writes is an example to compare with. The file does not contain the chemical potential: **give `--mu` if it is not 0**, or the saved self-energies are shifted by a constant.
 
 ## Options
 
@@ -142,12 +142,13 @@ Options are given as `--name=value` (not `--name value`), or as `name = value` i
 | lattice | required | `square` (= `cubic2d`), `square_nnn` ($t'$ on both diagonals), `triangular` ($t'$ on one diagonal), `cubic1d`, `cubic3d`, `cubic4d`. |
 | t | that of the `ctaux` run, or 1 | Nearest-neighbor hopping. |
 | tp | that of the `ctaux` run, or required | Hopping $t'$ of `square_nnn` and `triangular`. `tp` equal to `t` gives the isotropic triangular lattice. |
+| mu | that of the `ctaux` run, or 0 | Chemical potential of the DMFT calculation. Needed only for input [from another solver](#from-another-solver). |
 | kpts | 16 | Number of momenta in each direction. |
 | nbosonic | 1 | Number of bosonic frequencies in the self-energy: $\lvert m\rvert <$ `nbosonic`. **Set it to `NOMEGA4_BOSE` + 1.** The default keeps only $\Omega = 0$, and `opendf` warns if the vertex has more. |
 | input, inp_section | `output.h5`, `dmft` | See [Input](#input). |
 | input_format | recognized | `ctaux` or `opendf`. |
 | ctaux_greens, ctaux_one_particle | the last one next to `sim.h5`, none | See [Input](#input). |
-| ctaux_bath_tolerance | 0.01 | Largest accepted difference of the baths of the two runs. |
+| ctaux_bath_tolerance | 0.01 | Largest accepted difference of the baths of the two runs, with `ctaux_one_particle`. |
 | output | `output.h5` | Output file. Its group `/df` is replaced. |
 | df_sc_cutoff | 1e-7 | The iterations stop when the residual of the dual Green's function is below this. |
 | df_sc_iter | 1000 | Largest number of iterations. With 0, the results are those of DMFT: its self-energy, and the susceptibilities with the DMFT vertex. This run is reported as not converged. |
@@ -310,22 +311,30 @@ Messages from `dca` and `ctaux` are in the file to which you sent the output of 
 | `tprime of the ctaux run and tp of the requested lattice differ` | Leave out `--tp`, or give the value of the DMFT run. |
 | `the second moment of the dispersion ... differ` | The DMFT run was for another lattice or dimension, or the bath is not from a lattice yet, as in the first iteration from `dca.INITIAL_G0 = ISOLATED`. |
 | `1/G0 of the one-particle and of the two-particle run differ by up to ...` | The two runs had different baths. Start both from the same bath file. Increase `ctaux_bath_tolerance` only if you have checked that the result does not change. |
+| `mu = ... is not the chemical potential of the ctaux run, ...` | Leave out `--mu`. |
+| `ctaux_greens needs input_format=ctaux, but the input is read in the opendf layout` | The options `ctaux_...` are only for a `sim.h5` of `ctaux`. Leave them out, or correct `input`. |
+| `inp_section is for the opendf layout, but the input is from ctaux` | Leave out `--inp_section`. |
+| `ctaux_bath_tolerance needs ctaux_one_particle` | There is only one bath. Leave out `--ctaux_bath_tolerance`. |
+| `sim.h5: no average Sign. Is the run complete?` | The `ctaux` run was stopped, or is still running. |
 | `... have the same SEED or the same results: they are not independent` | Runs to be averaged need different values of `SEED`. |
 | `nbosonic = 9 needs the vertex at the bosonic frequencies m = -8 ... 8, but it is given for m = -4 ... 4` | Use at most `NOMEGA4_BOSE` + 1. |
 | `lattice=triangular needs the hopping tp` | Add `--tp=...`. |
 | `No group /dmft in ...` | The message says what is missing: give the `sim.h5` of a `ctaux` run, or the name of the group with `inp_section`. |
 | `The following arguments are supplied, but never referenced` | A misspelled option. |
 | `Write --lattice=square, with = between the name and the value` | Options need the form `--name=value`, without spaces. |
-| `Cannot write output=...` | The directory does not exist, or you have no permission. |
+| `... must be a finite number`, `... must be at least ...`, `... must not be negative`, `... must be positive` | Correct the value of this option. |
+| `Cannot write output=...` | The message ends with the reason: the directory does not exist, you have no permission, the output is a directory, or the file exists and is not HDF5, or another run is still writing it. An existing HDF5 file is accepted: only its group `/df` is replaced. |
+| `section must have a name` (from `opendf_atomic`) | Leave out `--section`, or give a name. |
 
 ### Results of `opendf`
 
 | Message | Meaning and what to do |
 | :------ | :--------------------- |
-| `Warning: the local part of the DMFT lattice Green's function differs from the impurity Green's function by up to ...` | The input is not a converged DMFT solution of this lattice, or is noisy. Do more DMFT iterations, check that the run started from the right bath, and that `kpts` is not smaller than `dca.L`. Close to the limit of 0.001, a longer run may be enough. |
+| `Warning: the local part of the DMFT lattice Green's function differs from the impurity Green's function by up to ...` | The input is not a converged DMFT solution of this lattice, or is noisy. Do more DMFT iterations, check that the run started from the right bath, and that `kpts` is not smaller than `dca.L`. Close to the limit of 0.001, a longer run may be enough. If the input is far from a DMFT solution, the susceptibilities can even be negative. |
 | `Warning: the vertex has 5 non-negative bosonic frequencies, but by default only W = 0 enters the self-energy.` | Add `--nbosonic=5`. |
 | `Warning: the dual fermion iterations did NOT converge` | The results were saved, but do not use them. Continue with `--resume=1`, a larger `--df_sc_iter` or a smaller `--df_sc_mix`, such as 0.5. |
 | `The iterations cycle. Reducing the DF mixing to ...` | `opendf` helps itself. Only the final status counts. |
+| `Warning: in DF iteration ... the ladder series diverges or was not summed at ...` | Appears once. The iterations go on, and a later one may return below the instability. If not, the result is refused at the end. Close to an instability this can take many iterations: limit them with `--df_sc_iter`. |
 | `Error: the ladder series diverges or was not summed` (exit code 2) | The system is at or beyond an instability of the DMFT solution, usually antiferromagnetism. Use a higher temperature or a smaller $U$. First make sure that the input is converged and not too noisy. `allow_bs_divergence=1` saves the numbers for inspection; they are not a solution. |
 | `Error: the self-energy is valid, but the susceptibilities ... are not` (exit code 2) | `--save_susc=0` saves the self-energy. |
 | a negative `charge_susc` | This is only the vertex part. Use `charge_susc_full`. |

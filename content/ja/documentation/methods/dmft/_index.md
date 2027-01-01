@@ -25,4 +25,10 @@ weight: 4
     link="dca"
     icon=""
   >}}
+  {{< hextra/feature-card
+    title="OpenDF"
+    subtitle="双対フェルミオン：DMFT への運動量依存の補正"
+    link="opendf"
+    icon=""
+  >}}
 {{< /hextra/feature-grid >}}
