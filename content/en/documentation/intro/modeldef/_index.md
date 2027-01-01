@@ -30,3 +30,7 @@ How to assemble a `<HAMILTONIAN>` from `<PARAMETER>` defaults, a `<BASIS>` refer
 ## [Position-Dependent Couplings](inhomogeneous)
 
 How to make couplings vary from site to site or bond to bond — a trap, a tilt, a field gradient or random disorder — using an inhomogeneous lattice and parameter expressions in the coordinates `x`, `y` and `z`, the functions and random numbers those expressions can use, and how to run `worm` on a small cluster.
+
+## [n-Site Terms](nsite)
+
+How to write terms that act on three or more sites at once, such as ring exchange, correlated hopping or three-body interactions: `<NSITE>` groups of sites in the lattice and `<NSITETERM>` in the Hamiltonian, their use in `fulldiag`, `sparsediag` and `dmrg`, boson cutoffs, and the export of fermion models to FCIDUMP for quantum chemistry codes with `alps2fcidump`.
