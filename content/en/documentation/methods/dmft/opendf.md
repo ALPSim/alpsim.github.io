@@ -199,7 +199,7 @@ print("spin susceptibility of n_up - n_dn at (pi, pi):", 4 * chi[pi, pi, 0])
 
 These entries do not tell whether the runs were long enough. Repeat the calculation in another directory with another `SEED` to see the statistical errors, which `opendf` does not calculate.
 
-**If the ladder diverges**, `opendf_run` stops with `the ladder series diverges or was not summed`, and there is no `df/`. The system is then at or beyond an instability of the DMFT solution, usually antiferromagnetism, or the runs were too short. Use a higher temperature or a smaller $U$.
+**If the ladder diverges**, `opendf_run` stops with exit code 2 (1 for all other errors), and only the status is saved, in `df.partial/df.h5`. The system is then at or beyond an instability of the DMFT solution, usually antiferromagnetism, or the runs were too short. Use a higher temperature or a smaller $U$.
 
 ## Known limits and accuracy
 
