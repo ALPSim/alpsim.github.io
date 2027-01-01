@@ -28,7 +28,7 @@ cp $P/share/alps/tutorials/dmft-10-opendf/parm_* .
 (cd dmft && dca ../parm_dmft $library > dca.log) &&
   cp dmft/G0_out.h5 bath.h5 &&
   (cd vertex && dca ../parm_four_point $library > dca.log) &&
-  opendf --lattice=square --kpts=32 --nbosonic=5 --input=vertex/sim.h5 --output=df.h5
+  opendf --lattice=square --kpts=32 --input=vertex/sim.h5 --output=df.h5
 ```
 
 最後の 4 つのコマンドが計算の 4 つのステップです：
@@ -139,7 +139,7 @@ $$
 | :----- | :------ | :---- |
 | `lattice` | DMFT 計算の格子 | `square` |
 | `kpts` | 各方向の運動量の数。`dca.L` と同じ | $32$ |
-| `nbosonic` | 自己エネルギーに入るボソン振動数 $\lvert m\rvert<5$：測定したものすべて、つまり `NOMEGA4_BOSE`$+1$ | $5$ |
+| `nbosonic` | 自己エネルギーに入るボソン振動数 $\lvert m\rvert<5$。デフォルトで測定したものすべて、つまり `NOMEGA4_BOSE`$+1$ が使われるので、指定しません | $5$ |
 | `input` | $G_4$ を含む `sim.h5`。`opendf` は同じディレクトリの最後の `Greens_<n>.h5` から浴を読みます | `vertex/sim.h5` |
 | `ctaux_one_particle` | 2 つ目の選択肢だけ：$G$、$\mathcal G_0$、$\Sigma$ を含むファイル | `one_particle/Greens_0.h5` |
 | `output` | 結果 | `df.h5` |
@@ -291,7 +291,7 @@ run_dca() {
 # run_opendf OUTPUT [--NAME=value ...]
 run_opendf() {
   out=$1; shift
-  opendf --lattice=square --kpts=32 --nbosonic=5 --input=vertex/sim.h5 --output="$out" "$@" \
+  opendf --lattice=square --kpts=32 --input=vertex/sim.h5 --output="$out" "$@" \
       > "${out%.h5}.log" 2>&1 || stop "opendf failed, see ${out%.h5}.log"
   echo "$out: finished"
 }
@@ -629,7 +629,7 @@ for dir in four_point_*[0-9]; do
   sims=$sims,$dir/sim.h5
 done
 echo "four-point runs: ${sims#,}"
-$mpi opendf --lattice=square --kpts=32 --nbosonic=5 --input="${sims#,}" --output="$out" "$@"
+$mpi opendf --lattice=square --kpts=32 --input="${sims#,}" --output="$out" "$@"
 ```
 
 **`opendf` を複数のコアで実行する場合。** ここでは約 1 秒しかかからないので、1 コアで十分です。MPI が役立つのは、細かい運動量メッシュや多くの振動数のために、逐次実行が約 10 秒を超える場合です。そのときは `job_opendf.sh` の `--ntasks` を増やしてください。[リファレンスページ](../../../documentation/methods/dmft/opendf#並列実行)に測定した時間があります。

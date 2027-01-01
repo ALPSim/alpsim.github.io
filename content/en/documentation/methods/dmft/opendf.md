@@ -43,7 +43,7 @@ Three steps lead from nothing to $\Sigma(\mathbf k, i\omega_n)$:
 3. **Run `opendf`** on the result of this iteration:
 
    ```ShellSession
-   opendf --lattice=square --kpts=32 --nbosonic=5 --input=vertex/sim.h5 --output=df.h5
+   opendf --lattice=square --kpts=32 --input=vertex/sim.h5 --output=df.h5
    ```
 
 It ends with a summary: whether the iterations and the ladder converged, the self-energy at two momenta and the largest static susceptibilities. All results are in the group `/df` of `df.h5`. The tutorial [DMFT-10](../../../../tutorials/dmft/dmft10) has the complete files and commands, for a run of a few minutes.
@@ -52,7 +52,7 @@ To try the program without any Monte Carlo run, use the exact solution of the is
 
 ```ShellSession
 opendf_atomic --U=4 --beta=1 --nbosonic=3 --output=atomic.h5
-opendf --lattice=square --nbosonic=3 --input=atomic.h5 --inp_section=atomic --output=df_atomic.h5
+opendf --lattice=square --input=atomic.h5 --inp_section=atomic --output=df_atomic.h5
 ```
 
 The warning about the DMFT lattice Green's function is expected here: an isolated atom is not a DMFT solution of the lattice. For another lattice, give `opendf_atomic` its dimension and hopping: `--dim=1` for `cubic1d`, and `--t` as in `opendf`. The default, `--dim=2`, is for `square`. If they do not match, the susceptibilities can even be negative.
@@ -97,7 +97,7 @@ Both options converge to the same values. Measured error of two runs, relative t
 - **Average several runs** with $G_4$ from the same bath. Give them as a list, and use a different `SEED` for each run:
 
   ```ShellSession
-  opendf --lattice=square --kpts=32 --nbosonic=5 --input=a/sim.h5,b/sim.h5 --output=df.h5
+  opendf --lattice=square --kpts=32 --input=a/sim.h5,b/sim.h5 --output=df.h5
   ```
 
 - **Measure only the particle-hole channel** (`ctaux.FOURPOINT_CHANNELS = PH`), which is all `opendf` needs.
@@ -113,7 +113,7 @@ Both options converge to the same values. Measured error of two runs, relative t
 | `tprime` not 0 | `lattice=square_nnn`; `tp` is read from the file |
 | a one-site cluster in one or three dimensions | `lattice=cubic1d` or `cubic3d` (`ctaux` measures $G_4$ in one and two dimensions only) |
 | `ctaux.NOMEGA4` | the fermionic frequencies: $n = -$`NOMEGA4` $\ldots$ `NOMEGA4`$-1$ |
-| `ctaux.NOMEGA4_BOSE` | `nbosonic` up to `NOMEGA4_BOSE`$+1$ |
+| `ctaux.NOMEGA4_BOSE` | `nbosonic`: by default, and at most, `NOMEGA4_BOSE`$+1$ |
 | `NMATSUBARA` at least `NOMEGA4` + `NOMEGA4_BOSE` | – |
 | `BETA`, `U`, `MU` | read from the files; leave out `mu` |
 
@@ -144,7 +144,7 @@ Options are given as `--name=value` (not `--name value`), or as `name = value` i
 | tp | that of the `ctaux` run, or required | Hopping $t'$ of `square_nnn` and `triangular`. `tp` equal to `t` gives the isotropic triangular lattice. |
 | mu | that of the `ctaux` run, or 0 | Chemical potential of the DMFT calculation. Needed only for input [from another solver](#from-another-solver). |
 | kpts | 16 | Number of momenta in each direction. |
-| nbosonic | 1 | Number of bosonic frequencies in the self-energy: $\lvert m\rvert <$ `nbosonic`. **Set it to `NOMEGA4_BOSE` + 1.** The default keeps only $\Omega = 0$, and `opendf` warns if the vertex has more. |
+| nbosonic | all of the vertex | Number of bosonic frequencies in the self-energy: $\lvert m\rvert <$ `nbosonic`. The default is `NOMEGA4_BOSE` + 1 with `ctaux` input. With 1, only $\Omega = 0$ is kept. |
 | input, inp_section | `output.h5`, `dmft` | See [Input](#input). |
 | input_format | recognized | `ctaux` or `opendf`. |
 | ctaux_greens, ctaux_one_particle | the last one next to `sim.h5`, none | See [Input](#input). |
@@ -205,7 +205,7 @@ Check these entries of `/df/status` before you use a result:
 | `susc_valid` | 1 | The same for all bosonic frequencies of the vertex, which the susceptibilities use. |
 | `max_eigenvalue` | below 1 | Largest eigenvalue of the ladder. Close to 1, the system is near an instability and all errors are amplified. |
 | `dmft_mismatch` | below 1e-3 | How far the input is from a converged DMFT solution on this lattice. Statistical noise contributes to it. |
-| `nbosonic` | as requested | The number of bosonic frequencies that was used. |
+| `nbosonic` | as requested, or all of the vertex | The number of bosonic frequencies that was used. |
 
 ## Normalization of the susceptibilities
 
@@ -317,7 +317,7 @@ Messages from `dca` and `ctaux` are in the file to which you sent the output of 
 | `ctaux_bath_tolerance needs ctaux_one_particle` | There is only one bath. Leave out `--ctaux_bath_tolerance`. |
 | `sim.h5: no average Sign. Is the run complete?` | The `ctaux` run was stopped, or is still running. |
 | `... have the same SEED or the same results: they are not independent` | Runs to be averaged need different values of `SEED`. |
-| `nbosonic = 9 needs the vertex at the bosonic frequencies m = -8 ... 8, but it is given for m = -4 ... 4` | Use at most `NOMEGA4_BOSE` + 1. |
+| `nbosonic = 9 needs the vertex at the bosonic frequencies m = -8 ... 8, but it is given for m = -4 ... 4` | Leave out `--nbosonic`, or use at most `NOMEGA4_BOSE` + 1. |
 | `lattice=triangular needs the hopping tp` | Add `--tp=...`. |
 | `No group /dmft in ...` | The message says what is missing: give the `sim.h5` of a `ctaux` run, or the name of the group with `inp_section`. |
 | `The following arguments are supplied, but never referenced` | A misspelled option. |
@@ -331,7 +331,6 @@ Messages from `dca` and `ctaux` are in the file to which you sent the output of 
 | Message | Meaning and what to do |
 | :------ | :--------------------- |
 | `Warning: the local part of the DMFT lattice Green's function differs from the impurity Green's function by up to ...` | The input is not a converged DMFT solution of this lattice, or is noisy. Do more DMFT iterations, check that the run started from the right bath, and that `kpts` is not smaller than `dca.L`. Close to the limit of 0.001, a longer run may be enough. If the input is far from a DMFT solution, the susceptibilities can even be negative. |
-| `Warning: the vertex has 5 non-negative bosonic frequencies, but by default only W = 0 enters the self-energy.` | Add `--nbosonic=5`. |
 | `Warning: the dual fermion iterations did NOT converge` | The results were saved, but do not use them. Continue with `--resume=1`, a larger `--df_sc_iter` or a smaller `--df_sc_mix`, such as 0.5. |
 | `The iterations cycle. Reducing the DF mixing to ...` | `opendf` helps itself. Only the final status counts. |
 | `Warning: in DF iteration ... the ladder series diverges or was not summed at ...` | Appears once. The iterations go on, and a later one may return below the instability. If not, the result is refused at the end. Close to an instability this can take many iterations: limit them with `--df_sc_iter`. |

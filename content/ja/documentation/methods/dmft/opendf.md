@@ -43,7 +43,7 @@ $\Sigma(\mathbf k, i\omega_n)$ は、次の 3 段階で得られます：
 3. この反復の結果に対して **`opendf` を実行します**：
 
    ```ShellSession
-   opendf --lattice=square --kpts=32 --nbosonic=5 --input=vertex/sim.h5 --output=df.h5
+   opendf --lattice=square --kpts=32 --input=vertex/sim.h5 --output=df.h5
    ```
 
 最後に要約が表示されます。内容は、反復とラダーが収束したかどうか、2 つの運動量での自己エネルギー、最大の静的感受率です。結果はすべて `df.h5` のグループ `/df` にあります。チュートリアル [DMFT-10](../../../../tutorials/dmft/dmft10) には、数分で終わる計算のためのファイルとコマンドがすべてあります。
@@ -52,7 +52,7 @@ $\Sigma(\mathbf k, i\omega_n)$ は、次の 3 段階で得られます：
 
 ```ShellSession
 opendf_atomic --U=4 --beta=1 --nbosonic=3 --output=atomic.h5
-opendf --lattice=square --nbosonic=3 --input=atomic.h5 --inp_section=atomic --output=df_atomic.h5
+opendf --lattice=square --input=atomic.h5 --inp_section=atomic --output=df_atomic.h5
 ```
 
 ここで DMFT の格子グリーン関数についての警告が出るのは正常です。孤立した原子は、この格子の DMFT の解ではないからです。他の格子では、次元とホッピングを `opendf_atomic` に与えてください。`cubic1d` には `--dim=1` を使い、`--t` は `opendf` と同じにします。デフォルトの `--dim=2` は `square` 用です。一致していないと、感受率が負になることさえあります。
@@ -97,7 +97,7 @@ $G_4$ を測定すると、`ctaux` の 1 サンプルあたりの時間が 1.7 �
 - 同じ浴から始めた**複数の $G_4$ の計算を平均します**。ファイルをリストで与え、計算ごとに異なる `SEED` を使います：
 
   ```ShellSession
-  opendf --lattice=square --kpts=32 --nbosonic=5 --input=a/sim.h5,b/sim.h5 --output=df.h5
+  opendf --lattice=square --kpts=32 --input=a/sim.h5,b/sim.h5 --output=df.h5
   ```
 
 - **粒子正孔チャンネルだけを測定します**（`ctaux.FOURPOINT_CHANNELS = PH`）。`opendf` に必要なのはこれだけです。
@@ -113,7 +113,7 @@ $G_4$ を測定すると、`ctaux` の 1 サンプルあたりの時間が 1.7 �
 | `tprime` が 0 でない | `lattice=square_nnn`。`tp` はファイルから読み込みます |
 | 1 次元または 3 次元の 1 サイトクラスター | `lattice=cubic1d` または `cubic3d`（`ctaux` が $G_4$ を測定できるのは 1 次元と 2 次元だけです） |
 | `ctaux.NOMEGA4` | フェルミオンの振動数：$n = -$`NOMEGA4` $\ldots$ `NOMEGA4`$-1$ |
-| `ctaux.NOMEGA4_BOSE` | `nbosonic` は `NOMEGA4_BOSE`$+1$ まで |
+| `ctaux.NOMEGA4_BOSE` | `nbosonic`：デフォルト値も最大値も `NOMEGA4_BOSE`$+1$ |
 | `NMATSUBARA` は `NOMEGA4` + `NOMEGA4_BOSE` 以上 | – |
 | `BETA`、`U`、`MU` | ファイルから読み込みます。`mu` は指定しないでください |
 
@@ -144,7 +144,7 @@ $G_4$ を測定すると、`ctaux` の 1 サンプルあたりの時間が 1.7 �
 | tp | `ctaux` 計算の値、なければ必須 | `square_nnn` と `triangular` のホッピング $t'$。`tp` が `t` に等しいと、等方的な三角格子になります。 |
 | mu | `ctaux` 計算の値、または 0 | DMFT 計算の化学ポテンシャル。[他のソルバーから](#他のソルバーから)の入力の場合にだけ必要です。 |
 | kpts | 16 | 各方向の運動量の数。 |
-| nbosonic | 1 | 自己エネルギーに含めるボソンの振動数の数：$\lvert m\rvert <$ `nbosonic`。**`NOMEGA4_BOSE` + 1 に設定してください。** デフォルトでは $\Omega = 0$ だけになり、バーテックスにそれ以上の振動数があると `opendf` が警告します。 |
+| nbosonic | バーテックスのすべての振動数 | 自己エネルギーに含めるボソンの振動数の数：$\lvert m\rvert <$ `nbosonic`。`ctaux` の入力では、デフォルトは `NOMEGA4_BOSE` + 1 です。1 にすると $\Omega = 0$ だけが残ります。 |
 | input, inp_section | `output.h5`, `dmft` | [入力](#入力)を参照。 |
 | input_format | 自動判別 | `ctaux` または `opendf`。 |
 | ctaux_greens, ctaux_one_particle | `sim.h5` と同じ場所にある最後のもの、なし | [入力](#入力)を参照。 |
@@ -205,7 +205,7 @@ print(sigma[n0, pi, 0])
 | `susc_valid` | 1 | 感受率に使われる、バーテックスのすべてのボソン振動数でも同じことが成り立ちます。 |
 | `max_eigenvalue` | 1 未満 | ラダーの最大固有値。1 に近いと系は不安定性に近く、すべての誤差が拡大されます。 |
 | `dmft_mismatch` | 1e-3 未満 | 入力が、この格子での収束した DMFT の解からどれだけ離れているか。統計ノイズも寄与します。 |
-| `nbosonic` | 指定したとおり | 実際に使われたボソン振動数の数。 |
+| `nbosonic` | 指定したとおり、またはバーテックスのすべての振動数 | 実際に使われたボソン振動数の数。 |
 
 ## 感受率の規格化
 
@@ -317,7 +317,7 @@ Slurm 用のジョブスクリプトは ALPS の `tutorials/dmft-10-opendf/clust
 | `ctaux_bath_tolerance needs ctaux_one_particle` | 浴は 1 つしかありません。`--ctaux_bath_tolerance` を省きます。 |
 | `sim.h5: no average Sign. Is the run complete?` | `ctaux` の計算が途中で止まったか、まだ実行中です。 |
 | `... have the same SEED or the same results: they are not independent` | 平均する計算には、それぞれ異なる `SEED` が必要です。 |
-| `nbosonic = 9 needs the vertex at the bosonic frequencies m = -8 ... 8, but it is given for m = -4 ... 4` | `NOMEGA4_BOSE` + 1 以下にします。 |
+| `nbosonic = 9 needs the vertex at the bosonic frequencies m = -8 ... 8, but it is given for m = -4 ... 4` | `--nbosonic` を省くか、`NOMEGA4_BOSE` + 1 以下にします。 |
 | `lattice=triangular needs the hopping tp` | `--tp=...` を加えます。 |
 | `No group /dmft in ...` | 足りないものはメッセージに示されます。`ctaux` 計算の `sim.h5` を指定するか、`inp_section` でグループ名を指定します。 |
 | `The following arguments are supplied, but never referenced` | オプションのつづりが誤っています。 |
@@ -331,7 +331,6 @@ Slurm 用のジョブスクリプトは ALPS の `tutorials/dmft-10-opendf/clust
 | メッセージ | 意味と対処 |
 | :------ | :--------------------- |
 | `Warning: the local part of the DMFT lattice Green's function differs from the impurity Green's function by up to ...` | 入力が、この格子での収束した DMFT の解でないか、ノイズを多く含んでいます。DMFT の反復を増やし、計算が正しい浴から始まったこと、`kpts` が `dca.L` より小さくないことを確認してください。限界の 0.001 に近い場合は、計算を長くするだけで十分なことがあります。入力が DMFT の解から大きく離れていると、感受率が負になることさえあります。 |
-| `Warning: the vertex has 5 non-negative bosonic frequencies, but by default only W = 0 enters the self-energy.` | `--nbosonic=5` を加えます。 |
 | `Warning: the dual fermion iterations did NOT converge` | 結果は保存されましたが、使わないでください。`--resume=1`、より大きい `--df_sc_iter`、または 0.5 などのより小さい `--df_sc_mix` で計算を続けます。 |
 | `The iterations cycle. Reducing the DF mixing to ...` | `opendf` が自動で調整しています。重要なのは最終的な状態だけです。 |
 | `Warning: in DF iteration ... the ladder series diverges or was not summed at ...` | 1 回だけ表示されます。反復は続き、後の反復で不安定点より下に戻ることがあります。戻らなければ、結果は最後に拒否されます。不安定性の近くでは多くの反復が必要になることがあるので、`--df_sc_iter` で制限してください。 |

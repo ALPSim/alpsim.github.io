@@ -28,7 +28,7 @@ cp $P/share/alps/tutorials/dmft-10-opendf/parm_* .
 (cd dmft && dca ../parm_dmft $library > dca.log) &&
   cp dmft/G0_out.h5 bath.h5 &&
   (cd vertex && dca ../parm_four_point $library > dca.log) &&
-  opendf --lattice=square --kpts=32 --nbosonic=5 --input=vertex/sim.h5 --output=df.h5
+  opendf --lattice=square --kpts=32 --input=vertex/sim.h5 --output=df.h5
 ```
 
 最后四条命令就是计算的四个步骤：
@@ -139,7 +139,7 @@ $$
 | :----- | :------ | :---- |
 | `lattice` | DMFT 计算所用的格子 | `square` |
 | `kpts` | 每个方向的动量数，与 `dca.L` 相同 | $32$ |
-| `nbosonic` | 自能中的玻色子频率，$\lvert m\rvert<5$：使用全部测量过的频率，即 `NOMEGA4_BOSE`$+1$ | $5$ |
+| `nbosonic` | 自能中的玻色子频率，$\lvert m\rvert<5$；无需给出，因为默认使用全部测量过的频率，即 `NOMEGA4_BOSE`$+1$ | $5$ |
 | `input` | 含有 $G_4$ 的 `sim.h5`。`opendf` 从同一目录中最后一个 `Greens_<n>.h5` 读取库 | `vertex/sim.h5` |
 | `ctaux_one_particle` | 仅用于第二种选择：含有 $G$、$\mathcal G_0$ 和 $\Sigma$ 的文件 | `one_particle/Greens_0.h5` |
 | `output` | 结果 | `df.h5` |
@@ -291,7 +291,7 @@ run_dca() {
 # run_opendf OUTPUT [--NAME=value ...]
 run_opendf() {
   out=$1; shift
-  opendf --lattice=square --kpts=32 --nbosonic=5 --input=vertex/sim.h5 --output="$out" "$@" \
+  opendf --lattice=square --kpts=32 --input=vertex/sim.h5 --output="$out" "$@" \
       > "${out%.h5}.log" 2>&1 || stop "opendf failed, see ${out%.h5}.log"
   echo "$out: finished"
 }
@@ -629,7 +629,7 @@ for dir in four_point_*[0-9]; do
   sims=$sims,$dir/sim.h5
 done
 echo "four-point runs: ${sims#,}"
-$mpi opendf --lattice=square --kpts=32 --nbosonic=5 --input="${sims#,}" --output="$out" "$@"
+$mpi opendf --lattice=square --kpts=32 --input="${sims#,}" --output="$out" "$@"
 ```
 
 **在多个核上运行 `opendf`。** 这里它只需约一秒，一个核就够了。当动量网格很细或频率很多，使串行运行超过约十秒时，才值得使用 MPI。此时请增大 `job_opendf.sh` 中的 `--ntasks`。[参考页面](../../../documentation/methods/dmft/opendf#并行运行)给出了实测时间。

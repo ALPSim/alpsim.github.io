@@ -28,7 +28,7 @@ cp $P/share/alps/tutorials/dmft-10-opendf/parm_* .
 (cd dmft && dca ../parm_dmft $library > dca.log) &&
   cp dmft/G0_out.h5 bath.h5 &&
   (cd vertex && dca ../parm_four_point $library > dca.log) &&
-  opendf --lattice=square --kpts=32 --nbosonic=5 --input=vertex/sim.h5 --output=df.h5
+  opendf --lattice=square --kpts=32 --input=vertex/sim.h5 --output=df.h5
 ```
 
 The four commands at the end are the four steps of the calculation:
@@ -139,7 +139,7 @@ The length of each run:
 | :----- | :------ | :---- |
 | `lattice` | the lattice of the DMFT run | `square` |
 | `kpts` | momenta in each direction, as `dca.L` | $32$ |
-| `nbosonic` | bosonic frequencies in the self-energy, $\lvert m\rvert<5$: all that were measured, `NOMEGA4_BOSE`$+1$ | $5$ |
+| `nbosonic` | bosonic frequencies in the self-energy, $\lvert m\rvert<5$; not given, because the default is all that were measured, `NOMEGA4_BOSE`$+1$ | $5$ |
 | `input` | the `sim.h5` with $G_4$. `opendf` reads the bath from the last `Greens_<n>.h5` in the same directory | `vertex/sim.h5` |
 | `ctaux_one_particle` | second option only: the file with $G$, $\mathcal G_0$ and $\Sigma$ | `one_particle/Greens_0.h5` |
 | `output` | result | `df.h5` |
@@ -291,7 +291,7 @@ run_dca() {
 # run_opendf OUTPUT [--NAME=value ...]
 run_opendf() {
   out=$1; shift
-  opendf --lattice=square --kpts=32 --nbosonic=5 --input=vertex/sim.h5 --output="$out" "$@" \
+  opendf --lattice=square --kpts=32 --input=vertex/sim.h5 --output="$out" "$@" \
       > "${out%.h5}.log" 2>&1 || stop "opendf failed, see ${out%.h5}.log"
   echo "$out: finished"
 }
@@ -629,7 +629,7 @@ for dir in four_point_*[0-9]; do
   sims=$sims,$dir/sim.h5
 done
 echo "four-point runs: ${sims#,}"
-$mpi opendf --lattice=square --kpts=32 --nbosonic=5 --input="${sims#,}" --output="$out" "$@"
+$mpi opendf --lattice=square --kpts=32 --input="${sims#,}" --output="$out" "$@"
 ```
 
 **`opendf` on many cores.** Here it takes about a second, and one core is enough. MPI pays off when the serial run takes more than about ten seconds, with a fine $k$-mesh or many frequencies. Then increase `--ntasks` in `job_opendf.sh`. The [reference page](../../../documentation/methods/dmft/opendf#parallel-runs) has measured times.

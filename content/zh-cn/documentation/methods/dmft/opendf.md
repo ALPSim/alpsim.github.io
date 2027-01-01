@@ -43,7 +43,7 @@ ALPS 3.1.0 不包含 `opendf`。[从源码](../../../../start/source)构建 ALPS
 3. 对这次迭代的结果**运行 `opendf`**：
 
    ```ShellSession
-   opendf --lattice=square --kpts=32 --nbosonic=5 --input=vertex/sim.h5 --output=df.h5
+   opendf --lattice=square --kpts=32 --input=vertex/sim.h5 --output=df.h5
    ```
 
 程序最后打印一份摘要：迭代和梯形级数是否收敛、两个动量处的自能，以及最大的静态极化率。全部结果保存在 `df.h5` 的 `/df` 组中。教程 [DMFT-10](../../../../tutorials/dmft/dmft10) 给出完整的文件和命令，只需运行几分钟。
@@ -52,7 +52,7 @@ ALPS 3.1.0 不包含 `opendf`。[从源码](../../../../start/source)构建 ALPS
 
 ```ShellSession
 opendf_atomic --U=4 --beta=1 --nbosonic=3 --output=atomic.h5
-opendf --lattice=square --nbosonic=3 --input=atomic.h5 --inp_section=atomic --output=df_atomic.h5
+opendf --lattice=square --input=atomic.h5 --inp_section=atomic --output=df_atomic.h5
 ```
 
 此时出现关于 DMFT 格点格林函数的警告是正常的：孤立原子不是该格子的 DMFT 解。对于其他格子，请把维数和跃迁告诉 `opendf_atomic`：`cubic1d` 用 `--dim=1`，`--t` 与 `opendf` 中相同。默认值 `--dim=2` 对应 `square`。如果两者不一致，极化率甚至可能为负。
@@ -97,7 +97,7 @@ opendf --lattice=square --nbosonic=3 --input=atomic.h5 --inp_section=atomic --ou
 - 对从同一个库出发的**多次 $G_4$ 计算取平均**。以列表形式给出这些文件，并为每次计算使用不同的 `SEED`：
 
   ```ShellSession
-  opendf --lattice=square --kpts=32 --nbosonic=5 --input=a/sim.h5,b/sim.h5 --output=df.h5
+  opendf --lattice=square --kpts=32 --input=a/sim.h5,b/sim.h5 --output=df.h5
   ```
 
 - **只测量粒子-空穴道**（`ctaux.FOURPOINT_CHANNELS = PH`），`opendf` 只需要它。
@@ -113,7 +113,7 @@ opendf --lattice=square --nbosonic=3 --input=atomic.h5 --inp_section=atomic --ou
 | `tprime` 不为 0 | `lattice=square_nnn`；`tp` 从文件读取 |
 | 一维或三维的单格点团簇 | `lattice=cubic1d` 或 `cubic3d`（`ctaux` 只在一维和二维中测量 $G_4$） |
 | `ctaux.NOMEGA4` | 费米子频率：$n = -$`NOMEGA4` $\ldots$ `NOMEGA4`$-1$ |
-| `ctaux.NOMEGA4_BOSE` | `nbosonic` 最大为 `NOMEGA4_BOSE`$+1$ |
+| `ctaux.NOMEGA4_BOSE` | `nbosonic`：默认值和最大值都是 `NOMEGA4_BOSE`$+1$ |
 | `NMATSUBARA` 至少为 `NOMEGA4` + `NOMEGA4_BOSE` | – |
 | `BETA`、`U`、`MU` | 从文件读取；不要给出 `mu` |
 
@@ -144,7 +144,7 @@ opendf --lattice=square --nbosonic=3 --input=atomic.h5 --inp_section=atomic --ou
 | tp | `ctaux` 计算的值，否则必需 | `square_nnn` 和 `triangular` 的跃迁 $t'$。`tp` 等于 `t` 时为各向同性三角格子。 |
 | mu | `ctaux` 计算的值，或 0 | DMFT 计算的化学势。只有[来自其他求解器](#来自其他求解器)的输入才需要给出。 |
 | kpts | 16 | 每个方向上的动量数。 |
-| nbosonic | 1 | 自能中玻色子频率的数目：$\lvert m\rvert <$ `nbosonic`。**请设为 `NOMEGA4_BOSE` + 1。** 默认值只保留 $\Omega = 0$；若顶角含有更多频率，`opendf` 会给出警告。 |
+| nbosonic | 顶角的全部频率 | 自能中玻色子频率的数目：$\lvert m\rvert <$ `nbosonic`。对于 `ctaux` 输入，默认值为 `NOMEGA4_BOSE` + 1。设为 1 时只保留 $\Omega = 0$。 |
 | input, inp_section | `output.h5`, `dmft` | 见[输入](#输入)。 |
 | input_format | 自动识别 | `ctaux` 或 `opendf`。 |
 | ctaux_greens, ctaux_one_particle | `sim.h5` 旁边的最后一个文件，无 | 见[输入](#输入)。 |
@@ -205,7 +205,7 @@ print(sigma[n0, pi, 0])
 | `susc_valid` | 1 | 对顶角的所有玻色子频率同样成立，极化率会用到这些频率。 |
 | `max_eigenvalue` | 小于 1 | 梯形级数的最大本征值。接近 1 时，体系临近不稳定性，所有误差都会被放大。 |
 | `dmft_mismatch` | 小于 1e-3 | 输入与该格子上收敛的 DMFT 解相差多少。统计噪声也会有贡献。 |
-| `nbosonic` | 与所设相同 | 实际使用的玻色子频率数。 |
+| `nbosonic` | 与所设相同，或顶角的全部频率 | 实际使用的玻色子频率数。 |
 
 ## 极化率的归一化
 
@@ -317,7 +317,7 @@ Slurm 作业脚本位于 ALPS 的 `tutorials/dmft-10-opendf/cluster` 中，[DMFT
 | `ctaux_bath_tolerance needs ctaux_one_particle` | 只有一个库。请去掉 `--ctaux_bath_tolerance`。 |
 | `sim.h5: no average Sign. Is the run complete?` | `ctaux` 计算被中断，或仍在运行。 |
 | `... have the same SEED or the same results: they are not independent` | 要取平均的各次计算需要不同的 `SEED`。 |
-| `nbosonic = 9 needs the vertex at the bosonic frequencies m = -8 ... 8, but it is given for m = -4 ... 4` | 最大只能使用 `NOMEGA4_BOSE` + 1。 |
+| `nbosonic = 9 needs the vertex at the bosonic frequencies m = -8 ... 8, but it is given for m = -4 ... 4` | 去掉 `--nbosonic`，或最多使用 `NOMEGA4_BOSE` + 1。 |
 | `lattice=triangular needs the hopping tp` | 加上 `--tp=...`。 |
 | `No group /dmft in ...` | 消息会说明缺少什么：请给出 `ctaux` 计算的 `sim.h5`，或用 `inp_section` 给出组名。 |
 | `The following arguments are supplied, but never referenced` | 选项拼写有误。 |
@@ -331,7 +331,6 @@ Slurm 作业脚本位于 ALPS 的 `tutorials/dmft-10-opendf/cluster` 中，[DMFT
 | 消息 | 含义与处理方法 |
 | :------ | :--------------------- |
 | `Warning: the local part of the DMFT lattice Green's function differs from the impurity Green's function by up to ...` | 输入不是该格子上收敛的 DMFT 解，或噪声较大。请做更多 DMFT 迭代，检查计算是否从正确的库开始，以及 `kpts` 是否不小于 `dca.L`。若接近界限 0.001，更长的计算可能就足够了。如果输入与 DMFT 解相差很远，极化率甚至可能为负。 |
-| `Warning: the vertex has 5 non-negative bosonic frequencies, but by default only W = 0 enters the self-energy.` | 加上 `--nbosonic=5`。 |
 | `Warning: the dual fermion iterations did NOT converge` | 结果已保存，但请不要使用。请用 `--resume=1`、更大的 `--df_sc_iter` 或更小的 `--df_sc_mix`（例如 0.5）继续计算。 |
 | `The iterations cycle. Reducing the DF mixing to ...` | `opendf` 会自行调整。只有最终的状态才重要。 |
 | `Warning: in DF iteration ... the ladder series diverges or was not summed at ...` | 只出现一次。迭代会继续，之后的某次迭代可能回到不稳定点以下。若没有回到，结果最后会被拒绝。在不稳定性附近，这可能需要很多次迭代：请用 `--df_sc_iter` 加以限制。 |
