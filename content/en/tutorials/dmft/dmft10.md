@@ -8,7 +8,7 @@ toc: true
 
 The half-filled Hubbard model on the square lattice has strong antiferromagnetic fluctuations at low temperature, with the wave vector $\mathbf Q = (\pi,\pi)$. They scatter the electrons, and how strongly depends on the momentum: on the Fermi surface, the self-energy at the antinode $(\pi,0)$ becomes larger than at the node $(\pi/2,\pi/2)$. Single-site DMFT cannot show this: its self-energy is the same for all momenta.
 
-In this tutorial we add these fluctuations to a DMFT solution with dual fermions ([Rubtsov *et al.* (2008)](https://doi.org/10.1103/PhysRevB.77.033101), [Hafermann *et al.* (2009)](https://doi.org/10.1103/PhysRevLett.102.206401)). The results are the self-energy $\Sigma(\mathbf k, i\omega_0)$ and the static spin susceptibility $\chi(\mathbf q)$. The whole calculation takes about five minutes on one core.
+In this tutorial we add these fluctuations to a DMFT solution with dual fermions ([Rubtsov *et al.* (2008)](https://doi.org/10.1103/PhysRevB.77.033101), [Hafermann *et al.* (2009)](https://doi.org/10.1103/PhysRevLett.102.206401)). The results are the self-energy $\Sigma(\mathbf k, i\omega_0)$ and the static spin susceptibility $\chi(\mathbf q)$. The whole calculation takes about four minutes on one core.
 
 {{< callout type="info" >}}
 The programs are not in ALPS 3.1.0. [Build the `master` branch from source](../../../start/source) with the additional CMake option `-DALPS_ENABLE_NFFT=ON` and the libraries FFTW and NFFT (`libfftw3-dev` and `libnfft3-dev` on Ubuntu). The tutorial files are installed with `cmake --install <build directory> --component tutorials`. The analysis needs Python with `numpy`, `h5py` and `matplotlib`.
@@ -97,9 +97,9 @@ The last column shows how much the DMFT bath still changes. It must fall until o
 
 ```text
 Four-point measurement: one iteration of 1200000 sweeps (6 x dmft_sweeps) from the last bath, in vertex/
-  done in 194 s
+  done in 120 s
 
-OpenDF, in df/
+OpenDF: runs the ALPS code opendf, in df/
   done in 1 s
 
   Dual fermion iterations: converged after 4, residual 2.83385e-08

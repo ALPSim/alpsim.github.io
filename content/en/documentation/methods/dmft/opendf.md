@@ -60,29 +60,29 @@ square lattice, U = 2, t = 1, BETA = 3, MU = 0
 
 DMFT: 10 iterations of 20 s on 4 processes, in dmft/
   iteration   Im Sigma(iw0)   change of the bath
-          1        -0.10106   
-          2        -0.10465              0.01860
-          3        -0.10317              0.00057
+          1        -0.10110   
+          2        -0.10419              0.01854
+          3        -0.10192              0.00063
         ...
-          9        -0.10318              0.00004
-         10        -0.10342              0.00014
+          9        -0.10303              0.00020
+         10        -0.10325              0.00006
   Settled: the bath (1/G0 at the ten lowest frequencies) changed by less than 0.02 t in each of the last two iterations.
 
 Four-point measurement: one iteration of 240 s (12 x dmft_time) on 4 processes from the last bath, in vertex/
-  done in 241 s
+  done in 240 s
 
-OpenDF, in df/
-  done in 60 s
+OpenDF: runs the ALPS code opendf, in df/
+  done in 55 s
 
-  Dual fermion iterations: converged after 3, residual 6.93602e-08
-  Ladder: converges, largest leading eigenvalue 0.365282
+  Dual fermion iterations: converged after 3, residual 6.79061e-08
+  Ladder: converges, largest leading eigenvalue 0.363926
   Bosonic frequencies in the self-energy: 9 of the 9 non-negative ones of the vertex
   Self-energy at the lowest Matsubara frequency, mu = 0:
-    k = (0.500 pi, 0.500 pi): Re 0, Im -0.109288
-    k = (1.000 pi, 0.000 pi): Re 0, Im -0.123276
+    k = (0.500 pi, 0.500 pi): Re 0, Im -0.107414
+    k = (1.000 pi, 0.000 pi): Re 0, Im -0.121308
   Largest static susceptibility, with the lattice bubble:
-    spin_susc_full 0.455942 at q = (1.000 pi, 1.000 pi)
-    charge_susc_full 0.187685 at q = (1.000 pi, 1.000 pi)
+    spin_susc_full 0.454454 at q = (1.000 pi, 1.000 pi)
+    charge_susc_full 0.187744 at q = (1.000 pi, 1.000 pi)
     (the susceptibility of n_up - n_dn is 4 times that of spin)
 ```
 
@@ -120,7 +120,7 @@ With the defaults, a calculation takes one hour and 50 minutes: more processes g
 - **More `dmft_iterations`** are needed if the numbers in the DMFT table still drift in one direction, **a longer `dmft_time`** if they scatter.
 - **A larger `vertex_factor`** is needed if the dual fermion results change visibly with the `SEED`. The right value depends on the problem: low temperature needs more frequencies, and then each sample takes longer. To repeat only steps 2 and 3, rename `vertex` and `df` and start again, for example with `opendf_run params.ini --vertex_factor=30`.
 - **A fixed density** instead of `MU`: set `sc.ADJUST_MU = true` and `sc.TARGET_DENSITY`, for example to `0.9`. The loop then needs more iterations. The summary shows the $\mu$ that was found.
-- **Other parameters** of `dca`, `ctaux` and `opendf` can be given too, for example `df_sc_mix = 0.5` if the dual fermion iterations do not converge. `ctaux.FOURPOINT_BINNING = false` makes step 2 faster, by a factor of 2.2 in a test with `NOMEGA4 = 64`. It changes only the error bars of the two-particle Green's function, which `opendf` does not use.
+- **Other parameters** of `dca`, `ctaux` and `opendf` can be given too, for example `df_sc_mix = 0.5` if the dual fermion iterations do not converge. `opendf_run` sets `ctaux.FOURPOINT_BINNING = false`, which makes step 2 faster; the error bars of the two-particle Green's function are then not reliable. `opendf` does not use them. Set it to `true` if you need them.
 
 Any parameter can be replaced on the command line, as in `opendf_run params.ini --U=3`.
 
@@ -133,7 +133,7 @@ Any parameter can be replaced on the command line, as in `opendf_run params.ini 
 | `kpts = 32` | $32\times32$ momenta, for DMFT and `opendf` alike | | |
 
 - **At low temperature, raise `NOMEGA4_BOSE` until $\mathrm{Re}\,\Sigma$ stops changing**, and check `NOMEGA4` in the same way. Their number is fixed, so the energy they cover falls with the temperature. At $U/t=2$, going from 8 to 12 changed $\mathrm{Re}\,\Sigma(\pi,\pi)$ by 0.3% at `BETA = 3`, but by 4% at `BETA = 10`. $\mathrm{Im}\,\Sigma$ at $(\pi,0)$ hardly depends on it.
-- **Cost:** with twice the `NOMEGA4`, the vertex file is four times as large. In a test from 32 to 64, the measurement took 2.6 times and `opendf` 6.5 times as long. Raising `NOMEGA4_BOSE` from 3 to 8 made the measurement take twice as long.
+- **Cost:** with twice the `NOMEGA4`, step 2 takes about 4 times as long for the same number of sweeps, and `opendf` took 6.5 times as long in a test. Raising `NOMEGA4_BOSE` from 3 to 8 makes step 2 almost twice as long.
 - **Raise `kpts`** at low temperature and close to magnetic order, where the results vary sharply with momentum. It must be even; a multiple of 4 has $(\pi/2,\pi/2)$ on the mesh.
 - `N` and `NMATSUBARA`, the DMFT grids, are set from `BETA`, `U` and `t`.
 
