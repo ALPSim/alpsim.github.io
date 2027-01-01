@@ -23,27 +23,30 @@ The method is the ladder dual fermion approximation. The difference between the 
 - you need a controlled error: dual fermions are an approximation, and only a comparison with other methods, such as DCA on growing clusters, shows how good it is at your parameters.
 
 {{< callout type="info" >}}
-`opendf` is not in ALPS 3.1.0. It is built [from source](../../../../start/source) with the ALPS applications when CMake finds Eigen and FFTW, and is not part of the `pyalps` package. The solver `ctaux`, which supplies the vertex, needs the CMake option `ALPS_ENABLE_NFFT=ON` and the NFFT library.
+`opendf` is not in ALPS 3.1.0. It is built [from source](../../../../start/source) with the ALPS applications when CMake finds Eigen and FFTW, and is not part of the `pyalps` package. The solver `ctaux`, which supplies the vertex, needs the CMake option `ALPS_ENABLE_NFFT=ON` and the NFFT library. Parallel runs need `ALPS_ENABLE_MPI=ON`.
 {{< /callout >}}
 
 ## The shortest way to a result
 
-Start from a DMFT calculation with [`dca`](../dca) on one site, with the solver `ctaux`. Let `ctaux` also measure the two-particle Green's function $G_4$, with these lines in the parameter file:
+Three steps lead from nothing to $\Sigma(\mathbf k, i\omega_n)$:
 
-```ini
-ctaux.FOURPOINT_MEAS_TYPE = MEAS_SPIN_CHANNEL_VERTEX
-ctaux.FOURPOINT_CHANNELS = PH
-ctaux.NOMEGA4 = 10
-ctaux.NOMEGA4_BOSE = 4
-```
+1. **Converge DMFT** with [`dca`](../dca) on one site and the solver `ctaux`, without the two-particle Green's function $G_4$, which is expensive. Keep a copy of the converged bath.
+2. **Measure $G_4$** in one more iteration, which starts from this bath (`dca.G0_OMEGA_INPUT`, `sc.MAX_IT = 1`), in a directory of its own. These lines in the parameter file switch it on:
 
-When `dca` has finished, run `opendf` in the same directory:
+   ```ini
+   ctaux.FOURPOINT_MEAS_TYPE = MEAS_SPIN_CHANNEL_VERTEX
+   ctaux.FOURPOINT_CHANNELS = PH
+   ctaux.NOMEGA4 = 10
+   ctaux.NOMEGA4_BOSE = 4
+   ```
 
-```ShellSession
-opendf --lattice=square --kpts=32 --nbosonic=5 --input=sim.h5 --output=df.h5
-```
+3. **Run `opendf`** on the result of this iteration:
 
-It ends with a summary: whether the iterations and the ladder converged, the self-energy at two momenta and the largest static susceptibilities. All results are in the group `/df` of `df.h5`. The tutorial [DMFT-10](../../../../tutorials/dmft/dmft10) has the complete files, for a run of a few minutes.
+   ```ShellSession
+   opendf --lattice=square --kpts=32 --nbosonic=5 --input=vertex/sim.h5 --output=df.h5
+   ```
+
+It ends with a summary: whether the iterations and the ladder converged, the self-energy at two momenta and the largest static susceptibilities. All results are in the group `/df` of `df.h5`. The tutorial [DMFT-10](../../../../tutorials/dmft/dmft10) has the complete files and commands, for a run of a few minutes.
 
 To try the program without any Monte Carlo run, use the exact solution of the isolated Hubbard atom as input:
 
@@ -68,19 +71,37 @@ The warning about the DMFT lattice Green's function is expected here: an isolate
 
 `sim.h5` is overwritten in every iteration, so it belongs to the last one. The files supply:
 
-| Quantity | Two files | With `ctaux_one_particle` |
+| Quantity | From one run | With `ctaux_one_particle` |
 | :------- | :-------- | :------------------------ |
 | $G$ and $\Sigma$ of the impurity | `input` | `ctaux_one_particle` |
 | bath $G_0$, and from it $\Delta$ and $\mu$ | `ctaux_greens` | `ctaux_one_particle` |
 | $G_4$, and the $G$ used to turn it into the vertex | `input` | `input` |
 
-Measuring $G_4$ makes `ctaux` slower. The third file lets you spend that time only once: converge DMFT without $G_4$, then do one iteration with it. Both runs must start from the same bath, or from baths that differ little (`ctaux_bath_tolerance`). [DMFT-10](../../../../tutorials/dmft/dmft10) shows both ways.
+#### One or two runs
 
-Several independent $G_4$ runs from the same bath can be averaged. Give them as a list, and use a different `SEED` for each run:
+Measuring $G_4$ makes every sample of `ctaux` 1.7 to 5.5 times slower. Therefore converge DMFT without it.
 
-```ShellSession
-opendf --lattice=square --kpts=32 --nbosonic=5 --input=a/sim.h5,b/sim.h5 --output=df.h5
-```
+**First choice: one run.** Do one iteration with $G_4$ from the converged bath, and take everything from it. The errors of $G$ and $G_4$ then come from the same samples, and largely cancel in the susceptibilities.
+
+**Second option: two runs.** Take $G$, $G_0$ and $\Sigma$ from a separate run without $G_4$, with `ctaux_one_particle`. For $G$ and $\Sigma$ of the impurity, and for the dual fermion self-energy above the lowest frequency, this is as good or better. Both runs must start from the same bath, or from baths that differ little (`ctaux_bath_tolerance`), and need different seeds.
+
+Both options converge to the same values. Measured error of two runs, relative to one run of the same total time, at half filling and $T/t = 1/3$:
+
+| | $U/t=2$, `NOMEGA4 = 10` | $U/t=6$, `NOMEGA4 = 32` |
+| :-- | :-- | :-- |
+| Spin susceptibility at $(\pi,\pi)$, vertex part | 2.4 times larger | 5 to 6 times larger |
+| $\mathrm{Im}\,\Sigma(\mathbf k, i\omega_0)$ of `opendf` | 1.4 times smaller, hardly significant | 1.2 to 1.8 times larger |
+
+#### Smaller errors in less time
+
+- **Average several runs** with $G_4$ from the same bath. Give them as a list, and use a different `SEED` for each run:
+
+  ```ShellSession
+  opendf --lattice=square --kpts=32 --nbosonic=5 --input=a/sim.h5,b/sim.h5 --output=df.h5
+  ```
+
+- **Measure only the particle-hole channel** (`ctaux.FOURPOINT_CHANNELS = PH`), which is all `opendf` needs.
+- **Switch off the binning analysis of $G_4$** with `ctaux.FOURPOINT_BINNING = false`. In a test with `NOMEGA4 = 64` on 7 cores, this gave 2.2 times as many samples in the same time. The values of $G_4$ do not depend on this setting, and `opendf` reads only the values, so it is safe for `opendf`. It is not safe if you use the error bars of $G_4$ itself: they ignore the correlation between samples, and can be too small without a warning. Compare with a short run with binning first.
 
 ### Which parameters have to match
 
@@ -114,7 +135,7 @@ Each is stored as `<name>/data`, with the real and imaginary part in a last dime
 
 ## Options
 
-Options are given as `--name=value`, or as `name = value` in a parameter file (`opendf params.ini`). `opendf --help` lists all of them. An option that does not exist is an error.
+Options are given as `--name=value` (not `--name value`), or as `name = value` in a parameter file (`opendf params.ini`). `opendf --help` lists all of them. An option that does not exist is an error.
 
 | **Name** | **Default** | **Description** |
 | :------- | :---------- | :-------------- |
@@ -133,7 +154,6 @@ Options are given as `--name=value`, or as `name = value` in a parameter file (`
 | df_sc_mix | 1 | Mixing between iterations. Use 0.5 or less if they do not converge. |
 | resume | false | Continue from `/df` of the output file. |
 | save_susc | true | Save the susceptibilities. |
-| add_lattice_bubble | false | Add the bubble to the susceptibilities (see [Normalization](#normalization-of-the-susceptibilities)). |
 | allow_bs_divergence | false | Save the results even if the ladder diverges. |
 
 ## Output
@@ -147,8 +167,8 @@ The group `/df` of the output file contains:
 | `sigma_w0` | $\Sigma(\mathbf k, i\omega_0)$ |
 | `sigma_dmft` | the self-energy of the DMFT impurity |
 | `sigma_local`, `gloc` | averages of $\Sigma$ and $G$ over the momenta |
-| `spin_susc_W<Ω>_k`, `charge_susc_W<Ω>_k` | susceptibilities as a function of $\mathbf q$; the static ones are `spin_susc_W0.000000_k` and `charge_susc_W0.000000_k` |
-| `spin_susc_W<Ω>_r`, `charge_susc_W<Ω>_r` | the same as a function of the distance |
+| `spin_susc_full_W<Ω>_k`, `charge_susc_full_W<Ω>_k` | **susceptibilities** as a function of $\mathbf q$; the static ones are `spin_susc_full_W0.000000_k` and `charge_susc_full_W0.000000_k` |
+| `spin_susc_W<Ω>_k`, `charge_susc_W<Ω>_k` | only their vertex parts; also with `_r`, as a function of the distance |
 | `spin_eigenvalue_W<Ω>_k`, `charge_eigenvalue_W<Ω>_k` | leading eigenvalue of the ladder at each $\mathbf q$; 1 is an instability |
 | `delta_update` | hybridization function for a further DMFT step |
 | `gd`, `gd0`, `sigma_d` | dual Green's functions and self-energy |
@@ -188,20 +208,19 @@ Check these entries of `/df/status` before you use a result:
 
 ## Normalization of the susceptibilities
 
-With $m = n_\uparrow - n_\downarrow = 2S_z$ and $n = n_\uparrow + n_\downarrow$, at zero frequency and including the bubble:
+With $m = n_\uparrow - n_\downarrow = 2S_z$ and $n = n_\uparrow + n_\downarrow$, at zero frequency:
 
 | Stored | Is | To get |
 | :----- | :- | :----- |
-| `spin_susc` | $\int_0^\beta d\tau\, \langle S_z(\tau) S_z\rangle = \frac14 \int_0^\beta d\tau\, \langle m(\tau) m\rangle$ | multiply by 4 for $m = n_\uparrow - n_\downarrow$ |
-| `charge_susc` | $\frac12 \int_0^\beta d\tau\, \langle \delta n(\tau)\, \delta n\rangle$ | multiply by 2 for $n = n_\uparrow + n_\downarrow$ |
+| `spin_susc_full` | $\int_0^\beta d\tau\, \langle S_z(\tau) S_z\rangle = \frac14 \int_0^\beta d\tau\, \langle m(\tau) m\rangle$ | multiply by 4 for $m = n_\uparrow - n_\downarrow$ |
+| `charge_susc_full` | $\frac12 \int_0^\beta d\tau\, \langle \delta n(\tau)\, \delta n\rangle$ | multiply by 2 for $n = n_\uparrow + n_\downarrow$ |
 
-**By default the bubble is missing.** The stored values are only the vertex part, because the bubble converges slowly with the number of frequencies and is better summed separately. In units of $m$ or $n$, the bubble is
+They are the sum of two parts:
 
-$$\chi_0(\mathbf q, i\Omega) = -\frac{2T}{N}\sum_{\mathbf k, n} G(\mathbf k, i\omega_n)\, G(\mathbf k + \mathbf q, i\omega_n + i\Omega) .$$
+- **The bubble**, $-\frac{T}{2N}\sum_{\mathbf k, n} G(\mathbf k, i\omega_n)\, G(\mathbf k + \mathbf q, i\omega_n + i\Omega)$ for spin, summed over all Matsubara frequencies. It needs no extrapolation.
+- **The vertex part**, summed over the frequencies of the vertex only. Its error falls as about $1/$`NOMEGA4`. At $U/t=2$, $T/t=1/3$, half filling and $\mathbf q = (\pi,\pi)$, `NOMEGA4 = 10` gives a spin susceptibility that is 6% too small, and a charge susceptibility that is 6% too large. For precise values, use several `NOMEGA4` and extrapolate.
 
-The function `bubble` in `analyze.py` of [DMFT-10](../../../../tutorials/dmft/dmft10) computes it for $\Omega = 0$. `add_lattice_bubble=1` adds it too, but only over the few frequencies of the vertex.
-
-The vertex part also depends on the number of frequencies, with an error of about $1/$`NOMEGA4`. At $U/t=2$, $T/t=1/3$, half filling and $\mathbf q = (\pi,\pi)$, the DMFT value with `NOMEGA4 = 10` is 6% below the converged one. For precise values, use several `NOMEGA4` and extrapolate.
+`spin_susc` and `charge_susc`, without `full`, are the vertex parts alone, in the same units. They can be negative.
 
 ## Known limits
 
@@ -209,7 +228,14 @@ The vertex part also depends on the number of frequencies, with an error of abou
 - The frequency sums have no correction for the frequencies left out. Repeat the calculation with a larger `NOMEGA4` and `NOMEGA4_BOSE`.
 - Statistical errors of the Monte Carlo input are not propagated. Repeat the $G_4$ run with other seeds to see their effect.
 - The results were compared with DCA on clusters of up to 50 sites and with the original OpenDF program at one point: the square lattice at $U/t=2$, $T/t=1/3$ and half filling. There $\Sigma$ agrees with the largest cluster within about 3% at $(\pi,\pi)$. Other fillings, temperatures and $t'$ have not been compared.
-- The dual fermion susceptibilities have no independent reference value yet. At the same point they are about 1% above published dual fermion values, for a reason that is not known. Do not rely on them to better than 1%.
+- The susceptibilities were compared with exact results at the same point only, from determinant quantum Monte Carlo. The dual fermion values are extrapolated in `NOMEGA4`:
+
+  | Static susceptibility | Exact | Dual fermions |
+  | :-- | :-- | :-- |
+  | spin ($m$), $\mathbf q=(\pi,\pi)$ | 1.846(3) | 1.832 to 1.842 |
+  | spin ($m$), $\mathbf q=(0,0)$ | 0.5796(9) | 0.578 to 0.579 |
+  | charge ($n$), $\mathbf q=(\pi,\pi)$ | 0.3697(3) | 0.3720 to 0.3725 |
+  | charge ($n$), $\mathbf q=(0,0)$ | 0.2548(2) | 0.2566 to 0.2569 |
 
 ## Running on a cluster
 
@@ -218,24 +244,34 @@ The calculation has three stages with very different needs, so give each one its
 | Stage | Program | Resources | Reads | Passes on |
 | :---- | :------ | :-------- | :---- | :-------- |
 | 1. Converge DMFT | `dca` with `ctaux`, no $G_4$ | MPI | – | the bath, `bath.h5` |
-| 2a. One-particle run | one `dca` iteration, no $G_4$ | MPI | `bath.h5` | `one_particle/Greens_0.h5` |
-| 2b. Four-point runs | one `dca` iteration each, with $G_4$ | MPI, several independent jobs | `bath.h5` | `four_point_<i>/sim.h5` and `four_point_<i>/Greens_0.h5` |
-| 3. Dual fermions | `opendf` | see [Parallel runs](#parallel-runs) | the files of 2a and 2b | `df.h5` |
+| 2. Measure $G_4$ | one `dca` iteration each, with $G_4$ | MPI, several independent jobs | `bath.h5` | `four_point_<i>/sim.h5` and `four_point_<i>/Greens_0.h5` |
+| 3. Dual fermions | `opendf` | one core, or MPI | the files of stage 2 | `df.h5` |
+| optional: one-particle run | one `dca` iteration, no $G_4$ | MPI | `bath.h5` | `one_particle/Greens_0.h5`, for `ctaux_one_particle` |
 
-Stages 2a and 2b can run at the same time. Job scripts for Slurm are in `tutorials/dmft-10-opendf/cluster` of ALPS, and are shown in [DMFT-10](../../../../tutorials/dmft/dmft10#on-a-cluster).
+Job scripts for Slurm are in `tutorials/dmft-10-opendf/cluster` of ALPS, and are shown in [DMFT-10](../../../../tutorials/dmft/dmft10#on-a-cluster).
 
 ### Parallel runs
 
 - **`ctaux`** runs on many MPI ranks. Each rank is an independent simulation, so the error falls as one over the square root of the number of ranks. Only the thermalization is repeated on each rank.
 - **`dca`** itself runs on one core. Start it once, without `mpirun` or `srun`; it starts the solver with the command in `solver.SOLVER`, for example `srun ctaux` or `mpirun -np 16 ctaux`.
-- **`opendf`** runs on one core. Ask for one, and do not start it with `mpirun`. With $32\times32$ momenta, `NOMEGA4 = 10` and `NOMEGA4_BOSE = 4` it takes a few seconds and less than 100 MB.
+- **`opendf`** runs on one core or with MPI, with identical results: `mpirun -n 8 opendf params.ini`. ALPS must be built with `ALPS_ENABLE_MPI=ON`. The output then has the line `Running on 8 MPI processes`. Without MPI in ALPS, `mpirun` starts independent copies that all write the same file.
+
+Use MPI for `opendf` when the serial run takes more than about ten seconds, and at most one process per physical core. Every process holds all data. Wall time in seconds on 8 cores (AMD Ryzen 7 5800X), with `nbosonic = 5`:
+
+| Momenta, `NOMEGA4` | Serial | 2 processes | 4 | 8 | Memory per process |
+| :-- | --: | --: | --: | --: | --: |
+| $32\times32$, 10 | 0.84 | 0.79 | 0.63 | 0.55 | 36 MB |
+| $128\times128$, 10 | 11 | 6.2 | 3.6 | 2.4 | 87 MB |
+| $64\times64$, 32 | 63 | 32 | 17 | 9.2 | 71 MB |
+
+For many parameter sets, serial runs side by side use the cores better.
 
 Set `OMP_NUM_THREADS=1` and `OPENBLAS_NUM_THREADS=1`, or the linear algebra library may start many threads on each rank.
 
 ### After a stopped job
 
 - **Stage 1** continues from the last complete iteration, if every iteration writes its bath to a new file.
-- **Stages 2a and 2b:** `ctaux` writes its results only at the end, so a run that is killed is lost. Set `MAX_TIME` (in seconds) well below the time limit of the job, and prefer several shorter $G_4$ runs with different seeds to one long run.
+- **Stage 2:** `ctaux` writes its results only at the end, so a run that is killed is lost. Set `MAX_TIME` (in seconds) well below the time limit of the job, and prefer several shorter $G_4$ runs with different seeds to one long run.
 - **Stage 3:** `opendf` also writes only at the end. If it finished without convergence (`converged` is 0), run it again with `--resume=1` and the same output file, and it continues from there.
 
 {{< callout type="warning" >}}
@@ -271,6 +307,7 @@ Messages from `dca` and `ctaux` are in the file to which you sent the output of 
 | `... are not from the same run and iteration: G differs` | `sim.h5` belongs to the last iteration. Use the `Greens_<n>.h5` with the highest `n` from the same directory. If a run was started twice in one directory, old files may be left: use a new directory for each run. |
 | `t of the ctaux run and of the requested lattice differ` | Leave out `--t`, or give the value of the DMFT run. |
 | `tprime of the ctaux run and the next-nearest-neighbor hopping ... differ` | The DMFT run had `tprime` not 0: use `--lattice=square_nnn`. |
+| `tprime of the ctaux run and tp of the requested lattice differ` | Leave out `--tp`, or give the value of the DMFT run. |
 | `the second moment of the dispersion ... differ` | The DMFT run was for another lattice or dimension, or the bath is not from a lattice yet, as in the first iteration from `dca.INITIAL_G0 = ISOLATED`. |
 | `1/G0 of the one-particle and of the two-particle run differ by up to ...` | The two runs had different baths. Start both from the same bath file. Increase `ctaux_bath_tolerance` only if you have checked that the result does not change. |
 | `... have the same SEED or the same results: they are not independent` | Runs to be averaged need different values of `SEED`. |
@@ -291,7 +328,7 @@ Messages from `dca` and `ctaux` are in the file to which you sent the output of 
 | `The iterations cycle. Reducing the DF mixing to ...` | `opendf` helps itself. Only the final status counts. |
 | `Error: the ladder series diverges or was not summed` (exit code 2) | The system is at or beyond an instability of the DMFT solution, usually antiferromagnetism. Use a higher temperature or a smaller $U$. First make sure that the input is converged and not too noisy. `allow_bs_divergence=1` saves the numbers for inspection; they are not a solution. |
 | `Error: the self-energy is valid, but the susceptibilities ... are not` (exit code 2) | `--save_susc=0` saves the self-energy. |
-| a negative `charge_susc` | The stored value is only the vertex part. Add the bubble, see [Normalization](#normalization-of-the-susceptibilities). |
+| a negative `charge_susc` | This is only the vertex part. Use `charge_susc_full`. |
 
 ## Authors, license and references
 
