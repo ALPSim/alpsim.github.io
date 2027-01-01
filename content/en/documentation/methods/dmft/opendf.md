@@ -105,6 +105,7 @@ The result is in `df/df.h5`. The tutorial [DMFT-10](../../../../tutorials/dmft/d
 With the defaults, a calculation takes one hour and 50 minutes: more processes give smaller errors, not a shorter run. `dmft_sweeps` instead of `dmft_time` fixes the number of Monte Carlo sweeps, which makes the results reproducible. `vertex_time` or `vertex_sweeps` instead of `vertex_factor` sets the length of the vertex measurement directly.
 
 - **More DMFT iterations** are needed if the table still drifts, **a longer time** if it scatters.
+- **A larger `vertex_factor`** is needed if the dual fermion results change visibly with the `SEED`. The right value depends on the problem: low temperature needs more frequencies, and then each sample takes longer. To repeat only the vertex and the ladder, rename `vertex` and `df` and start again, for example with `opendf_run params.ini --vertex_factor=30`.
 - **A fixed density** instead of `MU`: set `sc.ADJUST_MU = true` and `sc.TARGET_DENSITY`, for example to `0.9`. The loop then needs more iterations. The summary shows the $\mu$ that was found.
 - **Other parameters** of `dca`, `ctaux` and `opendf` can be given too, for example `df_sc_mix = 0.5` if the dual fermion iterations do not converge. `ctaux.FOURPOINT_BINNING = false` gave 2.2 times as many samples in a test with `NOMEGA4 = 64`; it affects only the error bars of the vertex, which `opendf` does not use.
 
