@@ -28,7 +28,7 @@ The script contains no physics of its own. It passes files and parameters from o
 
 - the system is ordered: only the paramagnetic phase is treated;
 - the system is close to ordering: with very strong fluctuations the method breaks down, and `opendf` [refuses](#can-the-result-be-trusted) the result;
-- you need a controlled error: only a comparison with other methods shows how good the approximation is.
+- you need a [controlled error](#known-limits-and-accuracy).
 
 {{< callout type="info" >}}
 The programs are not in ALPS 3.1.0 or in the `pyalps` package. [Build the `master` branch from source](../../../../start/source) with the libraries Eigen, FFTW and NFFT and the CMake option `-DALPS_ENABLE_NFFT=ON`. Parallel runs need `-DALPS_ENABLE_MPI=ON`.
@@ -132,7 +132,7 @@ Any parameter can be replaced on the command line, as in `opendf_run params.ini 
 | `NOMEGA4_BOSE = 8` | 17 bosonic frequencies, $m=-8\ldots8$ | $\lvert\Omega_m\rvert \le 17\,t$ | $5\,t$ |
 | `kpts = 32` | $32\times32$ momenta, for DMFT and `opendf` alike | | |
 
-- **At low temperature, raise `NOMEGA4_BOSE` until $\mathrm{Re}\,\Sigma$ stops changing**, and check `NOMEGA4` in the same way. Their number is fixed, so the energy they cover falls with the temperature. At $U/t=2$, going from 8 to 12 changed $\mathrm{Re}\,\Sigma(\pi,\pi)$ by 0.3% at `BETA = 3`, but by 4% at `BETA = 10`. $\mathrm{Im}\,\Sigma$ at $(\pi,0)$ hardly depends on it.
+- **Low temperature needs more frequencies**, because the energy that a fixed number of them covers falls with the temperature. `NOMEGA4_BOSE` mainly affects $\mathrm{Re}\,\Sigma$.
 - **Cost:** with twice the `NOMEGA4`, step 2 takes about 4 times as long for the same number of sweeps, and `opendf` took 6.5 times as long in a test. Raising `NOMEGA4_BOSE` from 3 to 8 makes step 2 almost twice as long.
 - **Raise `kpts`** at low temperature and close to magnetic order, where the results vary sharply with momentum. It must be even; a multiple of 4 has $(\pi/2,\pi/2)$ on the mesh.
 - `N` and `NMATSUBARA`, the DMFT grids, are set from `BETA`, `U` and `t`.
@@ -210,15 +210,21 @@ print("spin susceptibility of n_up - n_dn at (pi, pi):", 4 * chi[pi, pi, 0])
 | `max_eigenvalue` | below 1 | At 1 the ladder stops converging. Close to 1, all errors are amplified. |
 | `dmft_mismatch` | below 1e-3 | How far the input is from a converged DMFT solution. Statistical noise contributes to it. |
 
-These entries do not tell whether the runs were long enough. Repeat the calculation in another directory with another `SEED` to see the statistical errors, which `opendf` does not calculate.
+These entries do not tell how accurate the result is, see [below](#known-limits-and-accuracy).
 
 **If the ladder does not converge**, `opendf_run` stops with exit code 2 (1 for all other errors), and only the status is saved, in `df.partial/df.h5`. Usually the DMFT solution is then unstable towards antiferromagnetism: use a higher temperature or a smaller $U$. Runs that are too short can also be the reason.
 
 ## Known limits and accuracy
 
 - One band, paramagnetic phase, local interaction only.
-- Only the frequencies given by `NOMEGA4` and `NOMEGA4_BOSE` are included, without a correction for the rest. With `NOMEGA4 = 10`, the spin susceptibility at $(\pi,\pi)$ is 6% too small, the charge susceptibility 6% too large. For precise values, extrapolate in $1/$`NOMEGA4`.
-- **The results have been compared with other methods at one point only:** the square lattice at $U/t=2$, $T/t=1/3$ and half filling. There $\Sigma$ agrees with DCA on 50 sites within about 3% at $(\pi,\pi)$. The static spin and charge susceptibilities at $(0,0)$ and $(\pi,\pi)$, extrapolated in `NOMEGA4`, agree within 1% with exact values from determinant quantum Monte Carlo.
+- Only the frequencies given by `NOMEGA4` and `NOMEGA4_BOSE` are included, without a correction for the rest.
+
+**The accuracy of a dual fermion result cannot be estimated cleanly**, and `opendf` gives no error bars. Vary the parameters and the quality of the DMFT input, each calculation in its own directory, and check that the results do not change:
+
+- **frequencies and momenta:** `NOMEGA4`, `NOMEGA4_BOSE`, `kpts`;
+- **DMFT input:** `dmft_time`, `dmft_iterations`, `vertex_factor`, and `SEED` for the statistical errors.
+
+Stable results do not show how good the dual fermion approximation itself is.
 
 ## How the programs work together
 
