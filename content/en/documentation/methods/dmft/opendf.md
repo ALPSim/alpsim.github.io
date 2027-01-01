@@ -66,7 +66,8 @@ DMFT: 10 iterations of 20 s on 4 processes, in dmft/
         ...
           9        -0.10303              0.00020
          10        -0.10325              0.00006
-  Settled: the bath (1/G0 at the ten lowest frequencies) changed by less than 0.02 t in each of the last two iterations.
+  Settled: in each of the last two iterations the bath (1/G0 at the ten lowest frequencies)
+  changed by less than 0.02 t, and Sigma(iw0) by less than 5 % or 0.005 t.
 
 Four-point measurement: one iteration of 240 s (12 x dmft_time) on 4 processes from the last bath, in vertex/
   done in 240 s
@@ -88,7 +89,7 @@ OpenDF: runs the ALPS code opendf, in df/
 
 Check four things:
 
-- **`Settled`:** the DMFT no longer changes from one iteration to the next. This does not test the statistical error: the numbers in the column `Im Sigma(iw0)` should scatter little in the last iterations.
+- **`Settled`:** the bath and $\Sigma$ changed little in the last two iterations. Near the Mott transition or with very short iterations this can happen by chance, so look at the table too: the last numbers should neither drift nor scatter much.
 - **`Dual fermion iterations: converged`.**
 - **`Ladder: converges`:** the contributions of repeated scattering add up to a finite result. This must be so, otherwise the numbers have no meaning. The eigenvalue in this line must be below 1.
 - There is no line with `Warning`.
@@ -115,7 +116,7 @@ The result is in `df/df.h5`. The tutorial [DMFT-10](../../../../tutorials/dmft/d
 | SEED | 1 | Random seed. |
 | processes | 1 | Number of MPI processes. |
 
-With the defaults, a calculation takes one hour and 50 minutes: more processes give smaller errors, not a shorter run. `dmft_sweeps` instead of `dmft_time` fixes the number of Monte Carlo sweeps, which makes the results reproducible. `vertex_time` or `vertex_sweeps` instead of `vertex_factor` sets the length of the vertex measurement directly.
+With the defaults, a calculation takes one hour and 50 minutes: more processes give smaller errors, not a shorter run. Started with `nohup opendf_run params.ini &`, it goes on after you log out. `dmft_sweeps` instead of `dmft_time` fixes the number of Monte Carlo sweeps, which makes the results reproducible. `vertex_time` or `vertex_sweeps` instead of `vertex_factor` sets the length of the vertex measurement directly.
 
 - **More `dmft_iterations`** are needed if the numbers in the DMFT table still drift in one direction, **a longer `dmft_time`** if they scatter.
 - **A larger `vertex_factor`** is needed if the dual fermion results change visibly with the `SEED`. The right value depends on the problem: low temperature needs more frequencies, and then each sample takes longer. To repeat only steps 2 and 3, rename `vertex` and `df` and start again, for example with `opendf_run params.ini --vertex_factor=30`.
@@ -134,7 +135,7 @@ Any parameter can be replaced on the command line, as in `opendf_run params.ini 
 
 - **Low temperature needs more frequencies**, because the energy that a fixed number of them covers falls with the temperature. `NOMEGA4_BOSE` mainly affects $\mathrm{Re}\,\Sigma$.
 - **Cost:** with twice the `NOMEGA4`, step 2 takes about 4 times as long for the same number of sweeps, and `opendf` took 6.5 times as long in a test. Raising `NOMEGA4_BOSE` from 3 to 8 makes step 2 almost twice as long.
-- **Raise `kpts`** at low temperature and close to magnetic order, where the results vary sharply with momentum. It must be even; a multiple of 4 has $(\pi/2,\pi/2)$ on the mesh.
+- **Raise `kpts`** close to magnetic order and at low temperature: use at least $5\,\beta t$ on the square lattice, $8\,\beta t$ for the chain. Below that, `dca` and `opendf`, which sum over $\mathbf k$ in different ways, can disagree, and `opendf_run` suggests a larger value. `kpts` must be even; a multiple of 4 has $(\pi/2,\pi/2)$ on the mesh.
 - `N` and `NMATSUBARA`, the DMFT grids, are set from `BETA`, `U` and `t`.
 
 ## Stages, restarts and clusters
@@ -208,7 +209,7 @@ print("spin susceptibility of n_up - n_dn at (pi, pi):", 4 * chi[pi, pi, 0])
 | `ladder_valid` | 1 | The ladder converges: the self-energy is a finite, meaningful sum. |
 | `susc_valid` | 1 | The same for the susceptibilities. |
 | `max_eigenvalue` | below 1 | At 1 the ladder stops converging. Close to 1, all errors are amplified. |
-| `dmft_mismatch` | below 1e-3 | How far the input is from a converged DMFT solution. Statistical noise contributes to it. |
+| `dmft_mismatch` | below 1e-3 | How far the input is from a converged DMFT solution. Statistical noise and a too small [`kpts`](#frequencies-and-momenta) contribute to it. |
 
 These entries do not tell how accurate the result is, see [below](#known-limits-and-accuracy).
 

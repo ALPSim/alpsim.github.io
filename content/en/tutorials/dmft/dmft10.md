@@ -90,10 +90,11 @@ DMFT: 6 iterations of 200000 sweeps, in dmft/
           4        -0.10536              0.00103
           5        -0.10395              0.00014
           6        -0.10428              0.00047
-  Settled: the bath (1/G0 at the ten lowest frequencies) changed by less than 0.02 t in each of the last two iterations.
+  Settled: in each of the last two iterations the bath (1/G0 at the ten lowest frequencies)
+  changed by less than 0.02 t, and Sigma(iw0) by less than 5 % or 0.005 t.
 ```
 
-The last column shows how much the DMFT bath still changes. It must fall until only statistical noise is left. Here this takes two or three iterations, but more at lower temperature or larger $U$. Step 2 measures the two-particle Green's function, and step 3 runs `opendf`:
+The last column shows how much the DMFT bath still changes. It must fall until only statistical noise is left. Here this takes two or three iterations, but more at lower temperature or larger $U$. `Settled` can also appear by chance, so always look at the table too. Step 2 measures the two-particle Green's function, and step 3 runs `opendf`:
 
 ```text
 Four-point measurement: one iteration of 1200000 sweeps (6 x dmft_sweeps) from the last bath, in vertex/
