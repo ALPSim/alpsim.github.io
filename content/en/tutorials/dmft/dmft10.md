@@ -6,66 +6,17 @@ toc: true
 
 ## Spatial correlations beyond DMFT with OpenDF
 
-The half-filled Hubbard model on the square lattice has strong antiferromagnetic fluctuations at low temperature, with the wave vector $\mathbf Q = (\pi,\pi)$. They scatter the electrons, and how strongly depends on the momentum: on the Fermi surface, the self-energy at the antinode $(\pi,0)$ becomes larger than at the node $(\pi/2,\pi/2)$. Single-site DMFT cannot show this, because its self-energy is the same for all momenta.
+The half-filled Hubbard model on the square lattice has strong antiferromagnetic fluctuations at low temperature, with the wave vector $\mathbf Q = (\pi,\pi)$. They scatter the electrons, and how strongly depends on the momentum: on the Fermi surface, the self-energy at the antinode $(\pi,0)$ becomes larger than at the node $(\pi/2,\pi/2)$. Single-site DMFT cannot show this: its self-energy is the same for all momenta.
 
-In this tutorial we start from a DMFT solution and add these fluctuations with the program `opendf`, which uses the ladder dual fermion approximation ([Rubtsov *et al.* (2008)](https://doi.org/10.1103/PhysRevB.77.033101), [Hafermann *et al.* (2009)](https://doi.org/10.1103/PhysRevLett.102.206401)). The results are the self-energy $\Sigma(\mathbf k, i\omega_0)$ along a path through the Brillouin zone, and the static spin susceptibility $\chi(\mathbf q)$. The parameters, $U/t=2$ and $T/t=1/3$, are mild enough that everything runs in five to ten minutes on one core.
+In this tutorial we add these fluctuations to a DMFT solution with the ladder dual fermion approximation ([Rubtsov *et al.* (2008)](https://doi.org/10.1103/PhysRevB.77.033101), [Hafermann *et al.* (2009)](https://doi.org/10.1103/PhysRevLett.102.206401)). One command, `opendf_run`, computes the self-energy $\Sigma(\mathbf k, i\omega_0)$ and the static spin susceptibility $\chi(\mathbf q)$ in about five minutes on one core.
 
 {{< callout type="info" >}}
-This tutorial needs the programs `dca`, `ctaux` and `opendf`. `ctaux` and `opendf` are so far only in the development version of ALPS: [build it from source](../../../start/source) with the additional CMake option `-DALPS_ENABLE_NFFT=ON`, and with the libraries FFTW and NFFT (`libfftw3-dev` and `libnfft3-dev` on Ubuntu). The plots need Python with `numpy`, `h5py` and `matplotlib`. The tutorial files are installed separately: `cmake --install <build directory> --component tutorials`. All options and output of `opendf` are described on its [reference page](../../../documentation/methods/dmft/opendf).
+The programs are not in ALPS 3.1.0. [Build the `master` branch from source](../../../start/source) with the additional CMake option `-DALPS_ENABLE_NFFT=ON` and the libraries FFTW and NFFT (`libfftw3-dev` and `libnfft3-dev` on Ubuntu). The tutorial files are installed with `cmake --install <build directory> --component tutorials`. The analysis needs Python with `numpy`, `h5py` and `matplotlib`.
 {{< /callout >}}
-
-### The shortest way
-
-This gives a first result in about five minutes. Change the first line to the directory where you installed ALPS, and copy the rest:
-
-```bash
-P=/path-to-alps-installation
-export PATH=$P/bin:$PATH
-library=--dca.LATTICE_LIBRARY=$P/share/alps/dca/cluster.xml
-mkdir dmft10 && cd dmft10 && mkdir dmft vertex
-cp $P/share/alps/tutorials/dmft-10-opendf/parm_* .
-
-(cd dmft && dca ../parm_dmft $library > dca.log) &&
-  cp dmft/G0_out.h5 bath.h5 &&
-  (cd vertex && dca ../parm_four_point $library > dca.log) &&
-  opendf --lattice=square --kpts=32 --input=vertex/sim.h5 --output=df.h5
-```
-
-The four commands at the end are the four steps of the calculation:
-
-1. **Converge DMFT.** `dca` runs six iterations with its solver `ctaux`.
-2. **Keep the bath** of the converged solution in a file of its own.
-3. **Measure the two-particle Green's function $G_4$** in one more iteration, which starts from this bath.
-4. **Run `opendf`** on the result of this iteration. It ends with a summary:
-
-```
-Dual fermion iterations: converged after 4, residual 2.89237e-08
-Ladder: converges, largest leading eigenvalue 0.365298
-Bosonic frequencies in the self-energy: 5 of the 5 non-negative ones of the vertex
-Self-energy at the lowest Matsubara frequency, mu = 0:
-  k = (0.500 pi, 0.500 pi): Re 0, Im -0.108491
-  k = (1.000 pi, 0.000 pi): Re 0, Im -0.1225
-Largest static susceptibility, with the lattice bubble:
-  spin_susc_full 0.433021 at q = (1.000 pi, 1.000 pi)
-  charge_susc_full 0.196775 at q = (1.000 pi, 1.000 pi)
-  (the susceptibility of n_up - n_dn is 4 times that of spin)
-Saved in df.h5: /df/sigma_lat and /df/glat (frequency, k), /df/spin_susc_full_W..._k and /df/charge_susc_full_W..._k (q), and what is valid in /df/status
-Time in s: input 0.01023, dual fermion iterations and ladder check 0.712143, susceptibilities 0.0580074, output 0.0514889
-```
-
-Three things to check, in this order:
-
-1. **The iterations converged, and the ladder converges.** The largest eigenvalue must be below 1.
-2. **There is no warning.** `opendf` warns, for example, if the input does not look like a converged DMFT solution.
-3. **The numbers.** Long runs give $\mathrm{Im}\,\Sigma = -0.1216(1)$ at $(\pi,0)$ and about $-0.1077$ at $(\pi/2,\pi/2)$. This short run should agree within about 0.005.
-
-`spin_susc_full` is the susceptibility of $S_z$; that of $n_\uparrow-n_\downarrow$ is four times larger.
-
-The rest of this page explains the model and the parameters, shows a second way to get the input, makes the plots, and shows how to run the steps on a cluster.
 
 ### Model
 
-We study the Hubbard model ([Hubbard (1963)](https://doi.org/10.1098/rspa.1963.0204)) on the square lattice,
+We study the Hubbard model on the square lattice,
 
 $$
 \begin{aligned}
@@ -74,603 +25,130 @@ $$
 \end{aligned}
 $$
 
-with the dispersion $\varepsilon_{\mathbf k} = -2t(\cos k_x + \cos k_y)$. With the interaction in this form, $\mu=0$ is half filling. The same model at $U/t=2$ was used to compare many methods, including dual fermions, by [Schäfer *et al.* (2021)](https://doi.org/10.1103/PhysRevX.11.011058).
+with the dispersion $\varepsilon_{\mathbf k} = -2t(\cos k_x + \cos k_y)$, at $U/t=2$ and $T/t=1/3$. With the interaction in this form, $\mu=0$ is half filling. [Schäfer *et al.* (2021)](https://doi.org/10.1103/PhysRevX.11.011058) compared many methods, including dual fermions, at this $U$.
 
-**How dual fermions work.** DMFT replaces the lattice by one interacting site in a bath, described by the hybridization function $\Delta(i\omega_n)$. The dual fermion method keeps this solution as the starting point. What DMFT leaves out is the difference $\varepsilon_{\mathbf k} - \Delta(i\omega_n)$ between the real hopping and the bath, and this is treated as a perturbation. In this expansion, the "bare interaction" is the full two-particle vertex $F$ of the DMFT impurity, which contains all local correlations. `opendf` sums the ladder diagrams in $F$, which describe spin and charge fluctuations with momentum $\mathbf q$, and repeats this until the dual Green's function no longer changes. The needed input is therefore
+DMFT replaces the lattice by one interacting site in a bath with the hybridization function $\Delta(i\omega_n)$. Dual fermions start from this solution and treat what it leaves out, the difference $\varepsilon_{\mathbf k} - \Delta(i\omega_n)$, as a perturbation. The interaction in this expansion is the full two-particle vertex of the DMFT impurity. The ladder diagrams in this vertex describe spin and charge fluctuations with momentum $\mathbf q$.
 
-- the Green's function $G$, the bath $\mathcal G_0$ and the self-energy $\Sigma$ of the impurity: one-particle quantities, which any DMFT run gives;
-- $G_4$ of the impurity, from which `opendf` computes $F$.
+### The parameter file
 
-### One or two runs for the input
+The file <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/params.ini" data-filename="params.ini" target="_blank" rel="noopener">`params.ini`</a> describes the whole calculation:
 
-`opendf` needs $G$, $\mathcal G_0$, $\Sigma$ and $G_4$ of the impurity. Measuring $G_4$ makes every sample of `ctaux` several times slower, so DMFT is converged without it. After that, there are two options:
-
-| | Everything from one run | $G$ and $\Sigma$ from a second run |
-| :-- | :---------------------- | :------------------------------ |
-| Runs from the converged bath | one, with $G_4$ | one with $G_4$, and one without |
-| Files for `opendf` | `vertex/sim.h5` and `vertex/Greens_0.h5` | also `one_particle/Greens_0.h5` |
-| Choose it for | **the susceptibilities**, and as the first choice | $G$ and $\Sigma$ of the impurity, and the dual fermion $\Sigma$ above the lowest frequency: as good or better |
-
-**Start with one run.** The errors of $G$ and $G_4$ then come from the same samples, and largely cancel in the susceptibilities. At equal computer time, two runs gave an error of the vertex part of the spin susceptibility at $(\pi,\pi)$ that was 2.4 times larger at $U/t=2$, and 5 to 6 times larger at $U/t=6$. Both options converge to the same values.
-
-**All runs have to start from the same bath.** `run.sh` therefore copies the bath of the converged loop to `bath.h5`.
-
-### Parameters
-
-The physical parameters and the sizes are the same in all runs:
-
-| Parameter | Meaning | Value |
-| :-------- | :------ | :---- |
-| `t`, `U` | hopping and on-site interaction | $1$, $2$ |
-| `BETA` | inverse temperature | $3$ |
-| `MU` | chemical potential ($0$ is half filling) | $0$ |
-| `N`, `NMATSUBARA` | imaginary times and Matsubara frequencies of $G$ | $256$, $128$ |
-| `dca.LATTICE`, `dca.SITES` | one site: DCA is then single-site DMFT | `Betts2D-1A`, $1$ |
-| `dca.LATTICE_LIBRARY` | cluster definition file installed with ALPS | `share/alps/dca/cluster.xml` |
-| `dca.L` | lattice momenta per direction in DMFT | $32$ |
-| `dca.G0_OMEGA_INPUT` | bath to start from; if the file does not exist, the noninteracting one is used and written to it | `G0_start.h5`, `../bath.h5` |
-| `dca.G0_OMEGA_OUTPUT` | bath for the next iteration | `G0_out.h5` |
-| `solver.SOLVER` | command that starts the solver | `ctaux` |
-| `solver.INFILE_H5GF`, `solver.OUTFILE_H5GF` | files that pass $\mathcal G_0$ and $G$ between `dca` and `ctaux` | `alps_solver_in.h5gf`, `alps_solver_out.h5gf` |
-| `ctaux.THERMALIZATION` | thermalization sweeps | $1000$ |
-| `ctaux.N_MEAS` | sweeps between measurements | $4$ |
-| `MAX_TIME` | upper limit of the time per iteration, in seconds | $600$ |
-
-These lines in `parm_four_point` switch on the measurement of $G_4$:
-
-| Parameter | Meaning | Value |
-| :-------- | :------ | :---- |
-| `ctaux.FOURPOINT_MEAS_TYPE` | measure $G_4$ | `MEAS_SPIN_CHANNEL_VERTEX` |
-| `ctaux.FOURPOINT_CHANNELS` | only the particle-hole channel, which is all `opendf` needs | `PH` |
-| `ctaux.NOMEGA4` | fermionic frequencies $n=-10\ldots9$ | $10$ |
-| `ctaux.NOMEGA4_BOSE` | bosonic frequencies $m=-4\ldots4$ | $4$ |
-
-The length of each run:
-
-| Run | Iterations | `ctaux.SWEEPS` | `SEED` |
-| :-- | :--------- | :------------- | :----- |
-| `dmft` | $6$ | $200\,000$ | $21$ |
-| `vertex` | $1$ | $1\,200\,000$ | $31$ |
-| `one_particle` (second option) | $1$ | $1\,200\,000$ | $22$ |
-
-`opendf` gets its parameters on the command line:
-
-| Option | Meaning | Value |
-| :----- | :------ | :---- |
-| `lattice` | the lattice of the DMFT run | `square` |
-| `kpts` | momenta in each direction, as `dca.L` | $32$ |
-| `nbosonic` | bosonic frequencies in the self-energy, $\lvert m\rvert<5$; not given, because the default is all that were measured, `NOMEGA4_BOSE`$+1$ | $5$ |
-| `input` | the `sim.h5` with $G_4$. `opendf` reads the bath from the last `Greens_<n>.h5` in the same directory | `vertex/sim.h5` |
-| `ctaux_one_particle` | second option only: the file with $G$, $\mathcal G_0$ and $\Sigma$ | `one_particle/Greens_0.h5` |
-| `output` | result | `df.h5` |
-
-### The parameter files
-
-<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/parm_dmft" data-filename="parm_dmft" target="_blank" rel="noopener">`parm_dmft`</a>, for the DMFT iterations and the second option:
-
-```
-BETA = 3
-MU = 0
+```ini
+lattice = square
 U = 2
 t = 1
-N = 256
-NMATSUBARA = 128
-dca.LATTICE = Betts2D-1A
-dca.LATTICE_LIBRARY = /path-to-alps-installation/share/alps/dca/cluster.xml
-dca.SITES = 1
-dca.L = 32
-dca.G0_OMEGA_INPUT = G0_start.h5
-dca.G0_OMEGA_OUTPUT = G0_out.h5
-sc.MAX_IT = 6
-solver.SOLVER = ctaux
-solver.INFILE_H5GF = alps_solver_in.h5gf
-solver.OUTFILE_H5GF = alps_solver_out.h5gf
-ctaux.SWEEPS = 200000
-ctaux.THERMALIZATION = 1000
-ctaux.N_MEAS = 4
-MAX_TIME = 600
+BETA = 3
+MU = 0                   # half filling
+kpts = 32
+
+dmft_iterations = 6
+dmft_sweeps = 200000     # per iteration. Sweeps instead of a time (dmft_time)
+                         # make the results reproducible
+vertex_factor = 6        # the four-point run is 6 times as long as a DMFT iteration
+NOMEGA4 = 10             # fermionic frequencies of the vertex
+NOMEGA4_BOSE = 4         # bosonic frequencies of the vertex
 SEED = 21
+
+processes = 1            # more are faster, not more precise: the sweeps are divided among them
 ```
 
-<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/parm_four_point" data-filename="parm_four_point" target="_blank" rel="noopener">`parm_four_point`</a>, for the iteration with $G_4$:
-
-```
-BETA = 3
-MU = 0
-U = 2
-t = 1
-N = 256
-NMATSUBARA = 128
-dca.LATTICE = Betts2D-1A
-dca.LATTICE_LIBRARY = /path-to-alps-installation/share/alps/dca/cluster.xml
-dca.SITES = 1
-dca.L = 32
-dca.G0_OMEGA_INPUT = ../bath.h5
-dca.G0_OMEGA_OUTPUT = G0_out.h5
-sc.MAX_IT = 1
-solver.SOLVER = ctaux
-solver.INFILE_H5GF = alps_solver_in.h5gf
-solver.OUTFILE_H5GF = alps_solver_out.h5gf
-ctaux.SWEEPS = 1200000
-ctaux.THERMALIZATION = 1000
-ctaux.N_MEAS = 4
-ctaux.FOURPOINT_MEAS_TYPE = MEAS_SPIN_CHANNEL_VERTEX
-ctaux.FOURPOINT_CHANNELS = PH
-ctaux.NOMEGA4 = 10
-ctaux.NOMEGA4_BOSE = 4
-MAX_TIME = 600
-SEED = 31
-```
-
-`run.sh` gives `dca` the path of the cluster library on the command line.
-
-### Lattice
-
-The lattice is the infinite square lattice, with the hopping $t$ on every bond and the interaction $U$ on every site. DMFT treats one site, marked `@`, exactly, and replaces the rest by a bath:
-
-```
-        o---t---o---t---o        o   : lattice site, on-site interaction U
-        |       |       |        @   : the impurity of DMFT, interaction U
-        t       t       t        - | : nearest-neighbor bond, hopping t
-        |       |       |
-        o---t---@---t---o
-        |       |       |
-        t       t       t
-        |       |       |
-        o---t---o---t---o
-```
-
-This lattice was chosen because its Fermi surface at half filling is a square, and the vector $\mathbf Q=(\pi,\pi)$ connects its opposite sides. This makes the antiferromagnetic fluctuations strong.
-
-For `dca`, the lattice is the one-site cluster `Betts2D-1A` of the cluster library `share/alps/dca/cluster.xml`, which uses the format of the [ALPS lattice library](../../../documentation/intro/latticehowtos). `opendf` has the lattice built in.
-
-### Method choice
-
-The two-particle Green's function has three frequencies, here $9\times20\times20$ values, and is the expensive part. This is why it is left out while DMFT converges. Its cost grows quickly with `NOMEGA4`. With many frequencies, `ctaux.FOURPOINT_BINNING = false` makes it faster: 2.2 times as many samples in a test with `NOMEGA4 = 64`, but only 10% here. The values of $G_4$ stay the same, and `opendf` uses only the values. The error bars of $G_4$ in `sim.h5` are then reliable only if successive samples are independent.
-
-`ctaux` is fast at this weak interaction: the average expansion order is only 2.8, and there is no sign problem on one site. `opendf` itself takes about one second.
-
-A DCA calculation that resolves the momentum dependence in the same way needs clusters of about 50 sites. Dual fermions are an approximation, though. At these parameters, $\Sigma$ agrees with DCA on 50 sites within about 3% at $(\pi,\pi)$. This comparison has not been made at other parameters.
+The vertex is measured at 20 fermionic frequencies, $n=-10\ldots9$, and the bosonic frequencies $m=-4\ldots4$. This is the expensive part, and the cost grows quickly with `NOMEGA4`: we use 10 instead of the default 64 to keep the run short.
 
 ### Running the simulation
 
-The files are in the directory `tutorials/dmft-10-opendf` of your ALPS installation (`share/alps/tutorials/dmft-10-opendf`), or can be downloaded: <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/parm_dmft" data-filename="parm_dmft" target="_blank" rel="noopener">`parm_dmft`</a>, <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/parm_four_point" data-filename="parm_four_point" target="_blank" rel="noopener">`parm_four_point`</a>, <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/run.sh" data-filename="run.sh" target="_blank" rel="noopener">`run.sh`</a>, <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/convergence.py" data-filename="convergence.py" target="_blank" rel="noopener">`convergence.py`</a> and <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/analyze.py" data-filename="analyze.py" target="_blank" rel="noopener">`analyze.py`</a>. To run the steps above, the second option and the analysis, start from an empty working directory:
+Start in an empty directory:
 
 ```bash
 export PATH=/path-to-alps-installation/bin:$PATH
-mkdir dmft10_run && cd dmft10_run
-sh /path-to-alps-installation/share/alps/tutorials/dmft-10-opendf/run.sh
+mkdir dmft10 && cd dmft10
+cp /path-to-alps-installation/share/alps/tutorials/dmft-10-opendf/* .
+opendf_run params.ini
 ```
 
-If ALPS was built with MPI, `NP=4 sh .../run.sh` runs the solver on four processes and takes about a quarter of the time. `SECOND_OPTION=no` leaves out the second option. The script:
+With `--processes=4` at the end of the last line, the Monte Carlo solver runs on four cores. This needs ALPS built with MPI.
 
-```sh
-#!/bin/sh
-# SPDX-License-Identifier: MIT
-#
-# DMFT-10: dual fermions with opendf, for the half-filled Hubbard model on the
-# square lattice at U/t = 2, T/t = 1/3.
-#
-# Usage: sh /path/to/dmft-10-opendf/run.sh, from an empty working directory.
-#
-# Runs the whole tutorial in the current directory, five to ten minutes on one
-# core, and then analyze.py. dca, ctaux and opendf must be on the PATH.
-# Environment variables:
-#   NP             MPI ranks of ctaux (default 1). More ranks make it faster, not
-#                  more precise: the total number of sweeps stays the same.
-#   SECOND_OPTION  no leaves out the last step, with G and Sigma from a run of
-#                  their own (default yes)
-# The cluster library is taken from <prefix>/share/alps/dca/cluster.xml next to
-# the dca on the PATH; set DCA_CLUSTER_LIBRARY to use another file.
-set -e
+`opendf_run` first converges DMFT, with the programs `dca` and `ctaux`:
 
-here=$(cd "$(dirname "$0")" && pwd)
-NP=${NP:-1}
+```text
+square lattice, U = 2, t = 1, BETA = 3, MU = 0
 
-stop() { echo "run.sh: $*" >&2; exit 1; }
-for program in dca ctaux opendf; do
-  command -v "$program" >/dev/null 2>&1 || stop "$program is not on the PATH"
-done
-library=${DCA_CLUSTER_LIBRARY:-$(dirname "$(command -v dca)")/../share/alps/dca/cluster.xml}
-[ -f "$library" ] || stop "no cluster library at $library; set DCA_CLUSTER_LIBRARY"
-
-# One thread per process: multithreaded BLAS would oversubscribe the cores.
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-
-# run_dca DIR PARAMETER_FILE SWEEPS [--NAME=value ...]: dca in DIR, which must be new
-run_dca() {
-  dir=$1; file=$2; sweeps=$3; shift 3
-  mkdir "$dir" || stop "start from an empty directory"
-  solver=ctaux; [ "$NP" -eq 1 ] || solver="mpirun -np $NP ctaux"
-  start=$(date +%s)
-  (cd "$dir" && dca "$here/$file" --dca.LATTICE_LIBRARY="$library" --solver.SOLVER="$solver" \
-      --ctaux.SWEEPS=$((sweeps / NP)) "$@" > dca.log 2>&1) || stop "dca failed, see $dir/dca.log"
-  echo "$dir: $(( $(date +%s) - start )) s"
-}
-
-# run_opendf OUTPUT [--NAME=value ...]
-run_opendf() {
-  out=$1; shift
-  opendf --lattice=square --kpts=32 --input=vertex/sim.h5 --output="$out" "$@" \
-      > "${out%.h5}.log" 2>&1 || stop "opendf failed, see ${out%.h5}.log"
-  echo "$out: finished"
-}
-
-# 1. Converge DMFT without the four-point measurement, and keep the bath.
-run_dca dmft parm_dmft 200000
-cp dmft/G0_out.h5 bath.h5
-
-# 2. One iteration from this bath with the four-point measurement: all of the input of opendf.
-run_dca vertex parm_four_point 1200000
-
-# 3. Dual fermions.
-run_opendf df.h5
-
-# Second option: G and Sigma from one more iteration from the same bath, without G4.
-if [ "${SECOND_OPTION:-yes}" != no ]; then
-  run_dca one_particle parm_dmft 1200000 --dca.G0_OMEGA_INPUT=../bath.h5 --sc.MAX_IT=1 --SEED=22
-  run_opendf df_two_runs.h5 --ctaux_one_particle=one_particle/Greens_0.h5
-fi
-
-python3 "$here/analyze.py"
+DMFT: 6 iterations of 200000 sweeps, in dmft/
+  iteration   Im Sigma(iw0)   change of the bath
+          1        -0.09961   
+          2        -0.10706              0.01907
+          3        -0.10571              0.00118
+          4        -0.10536              0.00103
+          5        -0.10395              0.00014
+          6        -0.10428              0.00047
+  Settled: the bath (1/G0 at the ten lowest frequencies) changed by less than 0.02 t in each of the last two iterations.
 ```
 
-It prints the time of each step:
+The change of the bath must fall until only statistical noise is left. Here this takes two or three iterations, but more at lower temperature or larger $U$. Then `opendf_run` measures the vertex of this solution, and `opendf` sums the ladder:
 
-```
-dmft: 107 s
-vertex: 126 s
-df.h5: finished
-one_particle: 90 s
-df_two_runs.h5: finished
-```
+```text
+Four-point measurement: one iteration of 1200000 sweeps (6 x dmft_sweeps) from the last bath, in vertex/
+  done in 194 s
 
-**Is DMFT converged?** `opendf` cannot tell for certain, so look at the iterations yourself. <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/convergence.py" data-filename="convergence.py" target="_blank" rel="noopener">`convergence.py`</a> prints the impurity self-energy and the change of the bath in each iteration:
+OpenDF, in df/
+  done in 1 s
 
-```bash
-python3 /path-to-alps-installation/share/alps/tutorials/dmft-10-opendf/convergence.py dmft/Greens_*.h5
-```
-
-```
-file                          Re Sigma   Im Sigma   change of 1/G0
-dmft/Greens_0.h5               0.00000   -0.09961
-dmft/Greens_1.h5               0.00000   -0.10706   0.01907
-dmft/Greens_2.h5               0.00000   -0.10571   0.00118
-dmft/Greens_3.h5               0.00000   -0.10536   0.00103
-dmft/Greens_4.h5               0.00000   -0.10395   0.00014
-dmft/Greens_5.h5               0.00000   -0.10428   0.00047
+  Dual fermion iterations: converged after 4, residual 2.83385e-08
+  Ladder: converges, largest leading eigenvalue 0.364301
+  Bosonic frequencies in the self-energy: 5 of the 5 non-negative ones of the vertex
+  Self-energy at the lowest Matsubara frequency, mu = 0:
+    k = (0.500 pi, 0.500 pi): Re 0, Im -0.107801
+    k = (1.000 pi, 0.000 pi): Re 0, Im -0.121725
+  Largest static susceptibility, with the lattice bubble:
+    spin_susc_full 0.432112 at q = (1.000 pi, 1.000 pi)
+    charge_susc_full 0.197007 at q = (1.000 pi, 1.000 pi)
+    (the susceptibility of n_up - n_dn is 4 times that of spin)
 ```
 
-The change of the bath must fall until it stays at the level of the statistical noise, and $\Sigma$ must scatter without a trend. This is reached here after two or three iterations. At lower temperature or larger $U$ it takes longer.
+Check that the iterations converged, that the ladder converges (its largest eigenvalue is below 1), and that there is no warning. The result is in `df/df.h5`.
+
+If you stop the run, start the same command again and it continues. On a cluster, use the job script <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/job.sh" data-filename="job.sh" target="_blank" rel="noopener">`job.sh`</a> ([details](../../../documentation/methods/dmft/opendf#on-a-cluster)).
 
 ### Output data and plots
 
-`opendf` writes everything to the group `/df` of `df.h5`. This tutorial uses:
+The script <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/analyze.py" data-filename="analyze.py" target="_blank" rel="noopener">`analyze.py`</a> checks the status of the result, prints the values at a few momenta and writes the figure `opendf.png`:
 
-| Path | Content |
-| :--- | :------ |
-| `df/status` | whether the result can be used |
-| `df/sigma_lat` | $\Sigma(\mathbf k, i\omega_n)$ |
-| `df/spin_susc_full_W0.000000_k` | static spin susceptibility |
-
-**The spin susceptibility needs a factor of 4.** `opendf` stores the response of $S_z = (n_\uparrow-n_\downarrow)/2$, and usually the one of $n_\uparrow - n_\downarrow$ is shown.
-
-<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/analyze.py" data-filename="analyze.py" target="_blank" rel="noopener">`analyze.py`</a>, which `run.sh` runs at the end, checks the status, prints the results and makes the figure:
-
-```python
-# SPDX-License-Identifier: MIT
-"""DMFT-10: analysis of the opendf results at U/t = 2, T/t = 1/3, half filling.
-
-Reads the results of run.sh in the current directory, df.h5 and, if it is there,
-df_two_runs.h5. Checks the status of opendf, prints the self-energy and the spin
-susceptibility at a few momenta, and plots both along (0,0) - (pi,0) - (pi,pi) -
-(0,0) to opendf.png.
-"""
-import os
-import sys
-import numpy as np
-import h5py
-
-RESULTS = [('one run', 'df.h5'), ('G from a second run', 'df_two_runs.h5')]
-
-
-def read(f, name):
-    """A complex array: the last dimension holds the real and the imaginary part."""
-    d = f[name + '/data'][()]
-    return d[..., 0] + 1j * d[..., 1]
-
-
-results = {}
-for name, path in RESULTS:
-    if not os.path.exists(path):
-        continue
-    with h5py.File(path, 'r') as f:
-        status = {key: value[()] for key, value in f['df/status'].items()}
-        print(f'Status of opendf, {name} ({path})')
-        print('  ' + '  '.join(f'{key} = {status[key]:.3g}' for key in
-              ('converged', 'ladder_valid', 'susc_valid', 'max_eigenvalue', 'dmft_mismatch')))
-        if not (status['converged'] and status['ladder_valid'] and status['susc_valid']):
-            sys.exit(f'analyze.py: {path} is not a converged result')
-        sigma, sigma_dmft = read(f, 'df/sigma_lat'), read(f, 'df/sigma_dmft')
-        w0 = len(sigma) // 2  # the first positive frequency
-        # opendf saves the response of Sz; n_up - n_dn = 2 Sz gives the factor 4
-        chi = 4 * read(f, 'df/spin_susc_full_W0.000000_k').real
-    results[name] = sigma[w0], sigma_dmft[w0], chi
-if not results:
-    sys.exit('analyze.py: no df.h5 found. Start it in the directory of run.sh.')
-
-nk = len(next(iter(results.values()))[0])
-h = nk // 2  # index of pi
-points = {'(0,0)': (0, 0), '(pi,0)': (h, 0), '(pi,pi)': (h, h), '(pi/2,pi/2)': (h // 2, h // 2)}
-print('\nSelf-energy at the lowest Matsubara frequency, and static spin susceptibility')
-print('             ' + ''.join(f'{name:>33s}' for name in results))
-print('  k or q     ' + '    Re Sigma  Im Sigma   chi_spin' * len(results))
-for label, p in points.items():
-    print(f'  {label:12s}' + ''.join(f'   {s[p].real:9.4f} {s[p].imag:9.4f}  {c[p]:9.4f}' for s, _, c in results.values()))
-print('  DMFT        ' + ''.join(f'   {s0.real:9.4f} {s0.imag:9.4f}           ' for _, s0, _ in results.values()))
-
-# --- Plot along the cut
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-cut = [(i, 0) for i in range(h)] + [(h, i) for i in range(h)] + [(h - i, h - i) for i in range(h + 1)]
-steps = [0] + [np.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(cut[1:], cut)]
-x = np.cumsum(steps)
-at = tuple(np.array(cut).T)
-fig, ax = plt.subplots(1, 3, figsize=(13, 3.9))
-style = {'one run': dict(color='#257de0', marker='o'),
-         'G from a second run': dict(color='#f47230', marker='s', mfc='none')}
-for name, (sigma, sigma_dmft, chi) in results.items():
-    for a, y, y0 in [(ax[0], sigma.real, sigma_dmft.real), (ax[1], sigma.imag, sigma_dmft.imag), (ax[2], chi, None)]:
-        a.plot(x, y[at], lw=1.5, ms=4, markevery=2, label='dual fermions, ' + name, **style[name])
-        if y0 is not None:
-            a.axhline(y0, color=style[name]['color'], lw=1, ls=':', label='DMFT, ' + name)
-ax[0].set_ylabel(r'Re $\Sigma(k, i\omega_0)\,/\,t$')
-ax[1].set_ylabel(r'Im $\Sigma(k, i\omega_0)\,/\,t$')
-ax[2].set_ylabel(r'$\chi_{\rm spin}(q, \Omega=0)\,t$')
-ax[0].legend(frameon=False, fontsize=8)
-ax[2].set_ylim(bottom=0)
-for a in ax:
-    a.set_xticks([x[0], x[h], x[2 * h], x[-1]], ['(0,0)', r'($\pi$,0)', r'($\pi$,$\pi$)', '(0,0)'])
-    a.set_xlim(x[0], x[-1])
-    a.grid(color='#e5e5e5', lw=0.8); a.set_axisbelow(True)
-    for s in ['top', 'right']: a.spines[s].set_visible(False)
-fig.suptitle(r'Square lattice, $U/t = 2$, $T/t = 1/3$, half filling', fontsize=11)
-fig.tight_layout()
-fig.savefig('opendf.png', dpi=150)
+```bash
+python3 analyze.py
 ```
 
-Its output for the runs above:
-
-```
-Status of opendf, one run (df.h5)
-  converged = 1  ladder_valid = 1  susc_valid = 1  max_eigenvalue = 0.365  dmft_mismatch = 1.71e-05
-Status of opendf, G from a second run (df_two_runs.h5)
-  converged = 1  ladder_valid = 1  susc_valid = 1  max_eigenvalue = 0.366  dmft_mismatch = 5.89e-06
+```text
+Status of opendf, df/df.h5
+  converged = 1  ladder_valid = 1  susc_valid = 1  max_eigenvalue = 0.364  dmft_mismatch = 5.89e-06
 
 Self-energy at the lowest Matsubara frequency, and static spin susceptibility
-                                       one run              G from a second run
-  k or q         Re Sigma  Im Sigma   chi_spin    Re Sigma  Im Sigma   chi_spin
-  (0,0)            -0.0335   -0.0918     0.5450     -0.0335   -0.0911     0.5453
-  (pi,0)            0.0000   -0.1225     0.5089      0.0000   -0.1219     0.5089
-  (pi,pi)           0.0335   -0.0918     1.7321      0.0335   -0.0911     1.7342
-  (pi/2,pi/2)       0.0000   -0.1085     0.6987      0.0000   -0.1078     0.6990
-  DMFT              0.0000   -0.1050                 0.0000   -0.1044
+                                      df/df.h5
+  k or q         Re Sigma  Im Sigma   chi_spin
+  (0,0)            -0.0333   -0.0912     0.5448
+  (pi,0)            0.0000   -0.1217     0.5085
+  (pi,pi)           0.0333   -0.0912     1.7284
+  (pi/2,pi/2)       0.0000   -0.1078     0.6982
+  DMFT              0.0000   -0.1044           
 ```
 
-![Self-energy at the lowest Matsubara frequency and static spin susceptibility along (0,0), (pi,0), (pi,pi), (0,0), with everything from one run and with G from a second run](/figs/dmft10_opendf.png)
+`chi_spin` is the susceptibility of $n_\uparrow - n_\downarrow$, four times the saved one of $S_z$.
 
-The dotted lines are DMFT, and the curves are dual fermions.
+![Real and imaginary part of the self-energy at the lowest Matsubara frequency, and static spin susceptibility, along (0,0), (pi,0), (pi,pi), (0,0)](/figs/dmft10_dual_fermions.png)
 
-- **Self-energy.** DMFT gives one value for all momenta. With dual fermions, $\lvert\mathrm{Im}\,\Sigma\rvert$ is about 13% larger at the antinode $(\pi,0)$ than at the node $(\pi/2,\pi/2)$. Away from the Fermi surface it is smaller than in DMFT. The real part is zero on the Fermi surface. Elsewhere it has the same sign as $\varepsilon_{\mathbf k}$, so it makes the band wider.
-- **Spin susceptibility.** It has a sharp maximum at $\mathbf Q=(\pi,\pi)$: antiferromagnetic fluctuations.
-- **Both options agree** within 1% for $\Sigma$ and 0.2% for $\chi$. Their difference gives an idea of the statistical error, which `opendf` does not calculate. To measure it, repeat the runs with other seeds.
+The dotted lines are DMFT, the curves dual fermions.
 
-**How accurate are the numbers?** At $(\pi,0)$, runs of 128 CPU minutes give $\mathrm{Im}\,\Sigma = -0.1216(1)$. The susceptibility has a larger, systematic error, because the vertex has only 10 positive frequencies:
+- **Self-energy.** DMFT gives one value for all momenta. With dual fermions, $\lvert\mathrm{Im}\,\Sigma\rvert$ is 13% larger at the antinode $(\pi,0)$ than at the node $(\pi/2,\pi/2)$. Away from the Fermi surface it is smaller than in DMFT. The real part has the same sign as $\varepsilon_{\mathbf k}$, so it makes the band wider.
+- **Spin susceptibility.** The sharp maximum at $\mathbf Q=(\pi,\pi)$ shows the antiferromagnetic fluctuations.
 
-| $\chi(\pi,\pi)$ | |
-| :-- | :-- |
-| this run, 10 frequencies | 1.73 |
-| dual fermions, extrapolated to all frequencies | 1.83 to 1.84 |
-| exact, from determinant quantum Monte Carlo | 1.846(3) |
-
-All iterations of one `dca` call use the same `SEED`. Their noise is then nearly the same, and the small changes in the last iterations do not show the statistical error, which is about ten times larger.
-
-### On a cluster
-
-For longer calculations, give each step its own job, with its own resources. The directory [`cluster`](https://github.com/ALPSim/ALPS/tree/master/tutorials/dmft-10-opendf/cluster) of the tutorial has scripts for the batch system Slurm:
-
-| Job | What it does | Resources | Needs | Gives |
-| :-- | :----------- | :-------- | :---- | :---- |
-| <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/cluster/job_loop.sh" data-filename="job_loop.sh" target="_blank" rel="noopener">`job_loop.sh`</a> | converges the bath, without $G_4$ | 16 cores | – | `bath.h5` |
-| <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/cluster/job_four_point.sh" data-filename="job_four_point.sh" target="_blank" rel="noopener">`job_four_point.sh`</a> | four independent iterations with $G_4$ | 4 × 16 cores | `bath.h5` | `four_point_<i>/` |
-| <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/cluster/job_opendf.sh" data-filename="job_opendf.sh" target="_blank" rel="noopener">`job_opendf.sh`</a> | averages the $G_4$ runs and runs `opendf` | 1 core | `four_point_<i>/` | `df.h5` |
-| <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/cluster/job_one_particle.sh" data-filename="job_one_particle.sh" target="_blank" rel="noopener">`job_one_particle.sh`</a> | second option: $G$ and $\Sigma$ from a run without $G_4$ | 16 cores | `bath.h5` | `one_particle/Greens_0.h5` |
-
-Copy them with the parameter files to a directory that all nodes can see. Put the path of ALPS and the modules of your cluster in <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/cluster/settings.sh" data-filename="settings.sh" target="_blank" rel="noopener">`settings.sh`</a>, adjust the times and numbers of cores at the top of each job, and submit all of them at once:
-
-```bash
-mkdir my_run && cd my_run
-cp /path-to-alps-installation/share/alps/tutorials/dmft-10-opendf/parm_* .
-cp /path-to-alps-installation/share/alps/tutorials/dmft-10-opendf/cluster/*.sh .
-# edit settings.sh, then
-sh submit.sh
-```
-
-<a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/cluster/submit.sh" data-filename="submit.sh" target="_blank" rel="noopener">`submit.sh`</a> makes each job wait for the ones it needs:
-
-```sh
-#!/bin/sh
-# SPDX-License-Identifier: MIT
-# Submits all stages; each waits for the ones it needs. After a stopped job, run
-# it again in the same directory: complete stages end at once.
-set -e
-loop=$(sbatch --parsable job_loop.sh)
-g4=$(sbatch --parsable --dependency=afterok:$loop job_four_point.sh)
-df=$(sbatch --parsable --dependency=afterok:$g4 job_opendf.sh)
-echo "loop $loop, four-point runs $g4, opendf $df"
-```
-
-The settings, and the function that runs one iteration from the converged bath:
-
-```sh
-# SPDX-License-Identifier: MIT
-# Read by all jobs. Edit this file for your cluster.
-
-# The modules ALPS was built with, for example:
-# module load gcc openmpi hdf5 openblas
-prefix=/path-to-alps-installation
-export PATH=$prefix/bin:$PATH
-library=$prefix/share/alps/dca/cluster.xml
-
-# How to start an MPI program on the cores of a job: srun or mpirun, as your cluster wants it.
-mpi=srun
-solver="$mpi ctaux"
-
-NITER=10                 # DMFT iterations
-
-# One thread per MPI rank.
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-
-stop() { echo "$0: $*" >&2; exit 1; }
-cd "${SLURM_SUBMIT_DIR:-.}" || exit 1
-work=$PWD
-for program in dca ctaux opendf; do
-  command -v $program > /dev/null || stop "$program is not on the PATH, see settings.sh"
-done
-[ -f "$library" ] || stop "no cluster library at $library, see settings.sh"
-
-# one_iteration DIR PARAMETER_FILE [--NAME=value ...]: one dca iteration from bath.h5.
-# DIR appears only when the iteration is complete; a second call then does nothing.
-one_iteration() {
-  dir=$1; file=$work/$2; shift 2
-  [ ! -d "$dir" ] || { echo "$dir is complete"; return 0; }
-  # Without this file dca would start from U = 0, with a warning only.
-  [ -s "$work/bath.h5" ] || stop "no bath.h5: run job_loop.sh first"
-  rm -rf "$dir.partial" && mkdir "$dir.partial" && cd "$dir.partial" || exit 1
-  dca "$file" --dca.LATTICE_LIBRARY="$library" --solver.SOLVER="$solver" \
-      --dca.G0_OMEGA_INPUT="$work/bath.h5" --sc.MAX_IT=1 "$@" > dca.log 2>&1 || stop "dca failed, see $dir.partial/dca.log"
-  ! grep -q "Input file could not be found" dca.log || stop "dca did not find bath.h5"
-  cd "$work" && mv "$dir.partial" "$dir"
-}
-```
-
-The first stage:
-
-```bash
-#!/bin/bash
-# SPDX-License-Identifier: MIT
-# Stage 1: converge the DMFT bath, without the four-point measurement.
-#SBATCH --job-name=df-loop
-#SBATCH --ntasks=16
-#SBATCH --cpus-per-task=1
-#SBATCH --mem-per-cpu=1G
-#SBATCH --time=00:30:00
-#SBATCH --output=%x-%j.out
-. "${SLURM_SUBMIT_DIR:-.}/settings.sh"
-
-# Iteration i reads G0_<i>.h5 and writes G0_<i+1>.h5. G0_<i+1>.h5 gets its name
-# only when the iteration is complete, so a job that was stopped continues with
-# the iteration it was in. G0_0.h5 is the noninteracting bath, made by dca.
-mkdir -p loop && cd loop || exit 1
-i=0
-while [ -s G0_$((i + 1)).h5 ]; do i=$((i + 1)); done
-while [ $i -lt "$NITER" ]; do
-  dca "$work/parm_dmft" --dca.LATTICE_LIBRARY="$library" --solver.SOLVER="$solver" \
-      --dca.G0_OMEGA_INPUT=G0_$i.h5 --dca.G0_OMEGA_OUTPUT=G0_new.h5 --sc.MAX_IT=1 \
-      --ctaux.SWEEPS=100000 --MAX_TIME=120 --SEED=$((100 + i)) > dca_$i.log 2>&1 || stop "dca failed, see loop/dca_$i.log"
-  mv Greens_0.h5 Greens_it$i.h5 && mv G0_new.h5 G0_$((i + 1)).h5 || exit 1
-  i=$((i + 1))
-done
-cp G0_$i.h5 ../bath.tmp && mv ../bath.tmp ../bath.h5
-```
-
-The runs that start from `bath.h5`, and measure $G_4$:
-
-```bash
-#!/bin/bash
-# SPDX-License-Identifier: MIT
-# Stage 2: iterations from the converged bath with the four-point measurement. The
-# tasks of the array are independent runs, which opendf averages.
-#SBATCH --job-name=df-g4
-#SBATCH --array=1-4
-#SBATCH --ntasks=16
-#SBATCH --cpus-per-task=1
-#SBATCH --mem-per-cpu=1G
-#SBATCH --time=01:00:00
-#SBATCH --output=%x-%A_%a.out
-. "${SLURM_SUBMIT_DIR:-.}/settings.sh"
-
-n=${SLURM_ARRAY_TASK_ID:-1}
-one_iteration four_point_$n parm_four_point --ctaux.SWEEPS=1000000000 --MAX_TIME=3000 --SEED=$((300 + n))
-```
-
-And the last stage:
-
-```bash
-#!/bin/bash
-# SPDX-License-Identifier: MIT
-# Stage 3: opendf. One core is enough here. For fine k-meshes or many frequencies
-# use more, with ALPS built with MPI: each process needs the whole memory.
-# Usage: job_opendf.sh [RESULT] [--NAME=value ...]; RESULT is df.h5 by default.
-#SBATCH --job-name=df
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
-#SBATCH --mem-per-cpu=2G
-#SBATCH --time=00:30:00
-#SBATCH --output=%x-%j.out
-. "${SLURM_SUBMIT_DIR:-.}/settings.sh"
-
-out=${1:-df.h5}; shift
-# All complete four-point runs, as a list.
-sims=
-for dir in four_point_*[0-9]; do
-  [ -d "$dir" ] || stop "no complete four-point run"
-  sims=$sims,$dir/sim.h5
-done
-echo "four-point runs: ${sims#,}"
-$mpi opendf --lattice=square --kpts=32 --input="${sims#,}" --output="$out" "$@"
-```
-
-**`opendf` on many cores.** Here it takes about a second, and one core is enough. MPI pays off when the serial run takes more than about ten seconds, with a fine $k$-mesh or many frequencies. Then increase `--ntasks` in `job_opendf.sh`. The [reference page](../../../documentation/methods/dmft/opendf#parallel-runs) has measured times.
-
-**The second option** is not part of `submit.sh`. When `bath.h5` exists and the $G_4$ runs are complete, submit it by hand:
-
-```sh
-g=$(sbatch --parsable job_one_particle.sh)
-sbatch --dependency=afterok:$g job_opendf.sh df_two_runs.h5 --ctaux_one_particle=one_particle/Greens_0.h5
-```
-
-**If a job stops,** for example at its time limit, run `sh submit.sh` again in the same directory. First cancel the jobs that still wait for the stopped one (`scancel`). The loop continues with the iteration in which it was stopped. The other stages run again if they were not complete, and end at once if they were.
-
-- `ctaux` writes its results only at the end. Keep `MAX_TIME` well below the time limit of the job, or the run is lost.
-- To change a parameter, use a new directory. Otherwise the complete stages keep their old results.
-- For smaller errors, add $G_4$ runs later: submit `job_four_point.sh` with `--array=5-8`, and then `job_opendf.sh` again. It takes all complete runs.
-
-{{< callout type="warning" >}}
-These scripts were tested without a batch system: the jobs were run one after the other on one computer, with a stand-in for `sbatch` and `srun`, including a stopped and a repeated job. They have not been run under Slurm yet.
-{{< /callout >}}
-
-### If something goes wrong
-
-The messages you are most likely to meet:
-
-| Message | What to do |
-| :------ | :--------- |
-| `cluster library: /path-to-alps-installation/... could not be opened.` | Give the real path with `--dca.LATTICE_LIBRARY=...`, as above. |
-| `ctaux: not found`, then `System error code 32512` | `ctaux` is not on the `PATH`, or was not built (`-DALPS_ENABLE_NFFT=ON`). |
-| `System error code 256 encountered when executing command` | `ctaux` stopped. The reason is a few lines above, after `ctaux: error`. |
-| `no observable G4_... in sim.h5: was ctaux run with ctaux.FOURPOINT_MEAS_TYPE = ...?` | The run did not measure $G_4$. Use `parm_four_point`, and check the spelling: `dca` and `ctaux` ignore parameters they do not know. |
-| `start from an empty directory` | `run.sh` found results of an earlier run. Use a new directory. |
-
-The [reference page](../../../documentation/methods/dmft/opendf#troubleshooting) has the complete list.
+**How accurate are the numbers?** Much longer runs give $\mathrm{Im}\,\Sigma(\pi,0) = -0.1216(1)$. The susceptibility has a larger, systematic error, because the vertex has only 10 positive frequencies: we find $\chi(\pi,\pi) = 1.73$, dual fermions extrapolated to all frequencies give 1.83 to 1.84, and the exact value, from determinant quantum Monte Carlo, is 1.846(3).
 
 ### Summary and outlook
 
-Starting from a DMFT solution, dual fermions give a self-energy that depends on the momentum: at $U/t=2$ and $T/t=1/3$, $\lvert\mathrm{Im}\,\Sigma\rvert$ is larger at $(\pi,0)$ than at $(\pi/2,\pi/2)$, and both differ from the DMFT value. The spin susceptibility has its maximum at $(\pi,\pi)$.
+Dual fermions turn a DMFT solution into a self-energy that depends on the momentum. To go on, use a new directory for each calculation, and compare results with `python3 analyze.py A/df/df.h5 B/df/df.h5`.
 
-1. Run `opendf` with `--nbosonic=1`, which keeps only the static fluctuations. Which changes more, the real or the imaginary part of $\Sigma$?
-2. Lower the temperature to $T/t=0.25$ (`BETA = 4`). How do the largest eigenvalue of the ladder and the difference between $(\pi,0)$ and $(\pi/2,\pi/2)$ change?
-3. The vertex part of the susceptibility misses the frequencies outside the box of `NOMEGA4`. Measure with `NOMEGA4` of 6, 8 and 10, plot $\chi(\pi,\pi)$ against $1/$`NOMEGA4` and extrapolate. Long runs give 1.83 to 1.84, and the exact value is 1.846(3).
-4. Repeat the run `vertex` with three other seeds, and run `opendf` on each. How large is the statistical error of $\Sigma(\pi,0)$ and of $\chi(\pi,\pi)$? How do both change with the second option?
-5. Add a next-nearest-neighbor hopping with `tprime = -0.25` and use `--lattice=square_nnn`. Where is $\lvert\mathrm{Im}\,\Sigma\rvert$ largest now? `MU = 0` is no longer half filling.
+1. Lower the temperature to $T/t=0.25$ with `--BETA=4`. How do the largest eigenvalue of the ladder and the difference between $(\pi,0)$ and $(\pi/2,\pi/2)$ change?
+2. Repeat the calculation with three other values of `--SEED`. How large are the statistical errors of $\Sigma(\pi,0)$ and $\chi(\pi,\pi)$, which `opendf` does not calculate?
+3. Use `--NOMEGA4` of 6, 8 and 10, plot $\chi(\pi,\pi)$ against $1/$`NOMEGA4` and extrapolate. How close do you get to the exact value?
+4. Keep only the static fluctuations: rename `df` and run `opendf_run params.ini --stage=df --nbosonic=1`. Which changes more, the real or the imaginary part of $\Sigma$?
+5. Add a next-nearest-neighbor hopping with `--lattice=square_nnn --tp=-0.25`. Where is $\lvert\mathrm{Im}\,\Sigma\rvert$ largest now? `MU = 0` is no longer half filling.
+
+The [reference page](../../../documentation/methods/dmft/opendf) describes the parameters, the output and the limits.

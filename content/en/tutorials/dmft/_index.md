@@ -33,7 +33,7 @@ ALPS provides three solvers for the DMFT impurity problem, all applied here to t
 
 ## Beyond Single-Site DMFT
 
-- [DMFT-10 Dual fermions](dmft10) — starts from a DMFT solution on the square lattice and computes the momentum-dependent self-energy and the spin susceptibility with OpenDF, and shows how to run the steps on a cluster.
+- [DMFT-10 Dual fermions](dmft10) — computes the momentum-dependent self-energy and the spin susceptibility of the Hubbard model on the square lattice with OpenDF, from one parameter file.
 
 ## Putting It Together
 

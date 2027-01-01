@@ -409,6 +409,7 @@
       "name": "opendf",
       "sources": [
         "src/apps/dmft/opendf/README.md",
+        "src/apps/dmft/opendf/scripts/opendf_run",
         "src/apps/dmft/opendf/prog/*.cpp",
         "src/apps/dmft/opendf/src/ctaux_input.cpp"
       ],
