@@ -43,7 +43,7 @@ lattice = square
 U = 2
 BETA = 3
 
-dmft_time = 20
+MAX_TIME = 20
 processes = 4
 ```
 
@@ -58,32 +58,32 @@ It prints:
 ```text
 square lattice, U = 2, t = 1, BETA = 3, MU = 0
 
-DMFT: 10 iterations of 20 s on 4 processes, in dmft/
-  iteration   Im Sigma(iw0)   change of the bath
-          1        -0.10110   
-          2        -0.10419              0.01854
-          3        -0.10192              0.00063
+DMFT: 10 iterations of 20 s on each of 4 processes, in dmft/
+  iteration   Im Sigma(iw0)   change of the bath        sweeps
+          1        -0.10109                           ~1019760
+          2        -0.10418              0.01863      ~1041488
+          3        -0.10201              0.00049      ~1029696
         ...
-          9        -0.10303              0.00020
-         10        -0.10325              0.00006
+          9        -0.10293              0.00020      ~1073760
+         10        -0.10365              0.00015      ~1017136
   Settled: in each of the last two iterations the bath (1/G0 at the ten lowest frequencies)
   changed by less than 0.02 t, and Sigma(iw0) by less than 5 % or 0.005 t.
 
-Four-point measurement: one iteration of 240 s (12 x dmft_time) on 4 processes from the last bath, in vertex/
-  done in 240 s
+Four-point measurement: one iteration of 240 s (12 x MAX_TIME) on each of 4 processes from the last bath, in vertex/
+  done in 240 s, ~309744 sweeps
 
 OpenDF: runs the ALPS code opendf, in df/
   done in 55 s
 
-  Dual fermion iterations: converged after 3, residual 6.79061e-08
-  Ladder: converges, largest leading eigenvalue 0.363926
+  Dual fermion iterations: converged after 3, residual 6.65844e-08
+  Ladder: converges, largest leading eigenvalue 0.362319
   Bosonic frequencies in the self-energy: 9 of the 9 non-negative ones of the vertex
   Self-energy at the lowest Matsubara frequency, mu = 0:
-    k = (0.500 pi, 0.500 pi): Re 0, Im -0.107414
-    k = (1.000 pi, 0.000 pi): Re 0, Im -0.121308
+    k = (0.500 pi, 0.500 pi): Re 0, Im -0.105858
+    k = (1.000 pi, 0.000 pi): Re 0, Im -0.119632
   Largest static susceptibility, with the lattice bubble:
-    spin_susc_full 0.454454 at q = (1.000 pi, 1.000 pi)
-    charge_susc_full 0.187744 at q = (1.000 pi, 1.000 pi)
+    spin_susc_full 0.452874 at q = (1.000 pi, 1.000 pi)
+    charge_susc_full 0.187863 at q = (1.000 pi, 1.000 pi)
     (the susceptibility of n_up - n_dn is 4 times that of spin)
 ```
 
@@ -106,24 +106,33 @@ The result is in `df/df.h5`. The tutorial [DMFT-10](../../../../tutorials/dmft/d
 | U | required | On-site interaction. |
 | BETA | required | Inverse temperature. |
 | MU | 0 | Chemical potential. 0 is half filling for $t'=0$. |
-| t, tp | 1, none | Nearest-neighbor hopping $t$, and $t'$ for `square_nnn`, with the sign convention of [`dca`](../dca#the-dca-program). |
+| t, tprime | 1, none | Nearest-neighbor hopping $t$, and $t'$ for `square_nnn`, with the sign convention of [`dca`](../dca#the-dca-program). |
 | kpts | 32 | Number of momenta in each direction, see [below](#frequencies-and-momenta). |
-| dmft_iterations | 10 | Number of DMFT iterations. |
-| dmft_time | 300 | Seconds per DMFT iteration. |
+| MAX_IT | 10 | Number of DMFT iterations. |
+| MAX_TIME | 300 | Seconds per DMFT iteration. |
+| SWEEPS | none | Monte Carlo sweeps of each MPI process per DMFT iteration, see [below](#time-and-sweeps). |
 | vertex_factor | 12 | Length of step 2, the measurement for the vertex, in units of one DMFT iteration. |
 | NOMEGA4 | 64 | Positive fermionic frequencies of the vertex, see [below](#frequencies-and-momenta). |
 | NOMEGA4_BOSE | 8 | Positive bosonic frequencies of the vertex. |
 | SEED | 1 | Random seed. |
-| processes | 1 | Number of MPI processes. |
+| processes | 1 | MPI processes: passed to `mpirun -n` for `ctaux`, and for the DF loop of `opendf`. Needs ALPS built with MPI. |
 
-With the defaults, a calculation takes one hour and 50 minutes: more processes give smaller errors, not a shorter run. Started with `nohup opendf_run params.ini &`, it goes on after you log out. `dmft_sweeps` instead of `dmft_time` fixes the number of Monte Carlo sweeps, which makes the results reproducible. `vertex_time` or `vertex_sweeps` instead of `vertex_factor` sets the length of the vertex measurement directly.
+Names shared with the programs `dmft`, `dca` and `ctaux` mean the same, and the prefixed forms `sc.MAX_IT`, `ctaux.SWEEPS`, `ctaux.NOMEGA4`, `ctaux.NOMEGA4_BOSE` and `dca.L` (= `kpts`) are accepted too. `opendf` on its own calls $t'$ `tp`.
 
-- **More `dmft_iterations`** are needed if the numbers in the DMFT table still drift in one direction, **a longer `dmft_time`** if they scatter.
-- **A larger `vertex_factor`** is needed if the dual fermion results change visibly with the `SEED`. The right value depends on the problem: low temperature needs more frequencies, and then each sample takes longer. To repeat only steps 2 and 3, rename `vertex` and `df` and start again, for example with `opendf_run params.ini --vertex_factor=30`.
+With the defaults, a calculation takes one hour and 50 minutes. Started with `nohup opendf_run params.ini &`, it goes on after you log out.
+
+- **A larger `MAX_IT`** is needed if the numbers in the DMFT table still drift in one direction, **a longer `MAX_TIME`** if they scatter.
+- **A larger `vertex_factor`** is needed if the dual fermion results change visibly with the `SEED`. Low temperature needs more frequencies, and then each sweep takes longer. To repeat only steps 2 and 3, rename `vertex` and `df` and start again, for example with `opendf_run params.ini --vertex_factor=30`.
 - **A fixed density** instead of `MU`: set `sc.ADJUST_MU = true` and `sc.TARGET_DENSITY`, for example to `0.9`. The loop then needs more iterations. The summary shows the $\mu$ that was found.
 - **Other parameters** of `dca`, `ctaux` and `opendf` can be given too, for example `df_sc_mix = 0.5` if the dual fermion iterations do not converge. `opendf_run` sets `ctaux.FOURPOINT_BINNING = false`, which makes step 2 faster; the error bars of the two-particle Green's function are then not reliable. `opendf` does not use them. Set it to `true` if you need them.
 
 Any parameter can be replaced on the command line, as in `opendf_run params.ini --U=3`.
+
+### Time and sweeps
+
+Normally you set the time, `MAX_TIME`; more processes then do more sweeps. If `SWEEPS` is given too, an iteration ends at the first limit that is reached. With `SWEEPS` alone, without `MAX_TIME` in the file, the results are reproducible; with a time limit, they differ from run to run within the statistical errors. `vertex_factor` multiplies both limits for step 2; `vertex_time` and `vertex_sweeps` set them directly.
+
+The output shows the sweeps done by all processes together (`~`: an estimate). Their speed depends on `BETA` and `U`. At $U/t=2$ and `BETA = 3`, one core (Ryzen 7 5800X) does about 12,700 sweeps per second in step 1. In step 2 it does 9,000 to 10,000 with `NOMEGA4 = 10` and `NOMEGA4_BOSE = 4`, but only about 340 with the defaults 64 and 8: **there a sweep takes about 35 times as long, which is why step 2 needs the longer time set by `vertex_factor`.**
 
 ### Frequencies and momenta
 
@@ -151,7 +160,7 @@ mv df df_all
 opendf_run params.ini --stage=df --nbosonic=1
 ```
 
-Likewise, rename `vertex` and `df` to continue the DMFT loop with a larger `dmft_iterations`.
+Likewise, rename `vertex` and `df` to continue the DMFT loop with a larger `MAX_IT`.
 
 ### On a cluster
 
@@ -161,7 +170,7 @@ ALPS must be built with MPI. Call `opendf_run` once, without `mpirun` or `srun`;
 opendf_run params.ini --processes="$SLURM_NTASKS" --launcher=srun
 ```
 
-The Slurm script <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/job.sh" data-filename="job.sh" target="_blank" rel="noopener">`job.sh`</a> runs everything in one job, or one job per stage. It was tested with a stand-in for `srun`, not yet under Slurm. The job must have more time than (`dmft_iterations` + `vertex_factor`) × `dmft_time`.
+The Slurm script <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/job.sh" data-filename="job.sh" target="_blank" rel="noopener">`job.sh`</a> runs everything in one job, or one job per stage. It was tested with a stand-in for `srun`, not yet under Slurm. The job must have more time than (`MAX_IT` + `vertex_factor`) × `MAX_TIME`.
 
 **How `opendf` uses the processes.** It divides the pairs of a bosonic frequency and a momentum $\mathbf q$, where momenta related by symmetry count once: 153 for $32\times32$ on the square lattice. So you can use more processes than bosonic frequencies, and a larger `NOMEGA4_BOSE` gives more work that divides well. Start-up and file access are not divided, and every process holds all data. With $64\times64$ momenta, `NOMEGA4 = 32` and `NOMEGA4_BOSE = 4`, `opendf` took 63 s on one core, 17 s on four and 9.2 s on eight.
 
@@ -223,7 +232,7 @@ These entries do not tell how accurate the result is, see [below](#known-limits-
 **The accuracy of a dual fermion result cannot be estimated cleanly**, and `opendf` gives no error bars. Vary the parameters and the quality of the DMFT input, each calculation in its own directory, and check that the results do not change:
 
 - **frequencies and momenta:** `NOMEGA4`, `NOMEGA4_BOSE`, `kpts`;
-- **DMFT input:** `dmft_time`, `dmft_iterations`, `vertex_factor`, and `SEED` for the statistical errors.
+- **DMFT input:** `MAX_TIME`, `MAX_IT`, `vertex_factor`, and `SEED` for the statistical errors.
 
 Stable results do not show how good the dual fermion approximation itself is.
 

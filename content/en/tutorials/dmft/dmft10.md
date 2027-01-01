@@ -51,18 +51,20 @@ BETA = 3
 MU = 0                   # half filling
 kpts = 32
 
-dmft_iterations = 6
-# With a number of sweeps instead of a time (dmft_time), the results are reproducible.
-dmft_sweeps = 200000     # per iteration
-vertex_factor = 6        # the four-point run is 6 times as long as a DMFT iteration
+MAX_IT = 6               # DMFT iterations
+MAX_TIME = 18            # seconds per DMFT iteration
+vertex_factor = 8        # the four-point run is 8 times as long: 144 seconds
 NOMEGA4 = 10             # fermionic frequencies of the vertex
 NOMEGA4_BOSE = 4         # bosonic frequencies of the vertex
 SEED = 21
 
-processes = 1            # more are faster, not more precise: the sweeps are divided among them
+# MPI processes: passed to mpirun -n for ctaux, and for the DF loop of opendf; needs ALPS built with MPI
+processes = 1
 ```
 
-`NOMEGA4` and `NOMEGA4_BOSE` say at how many frequencies step 2 measures: here 20 fermionic ($n=-10\ldots9$) and 9 bosonic ones ($m=-4\ldots4$). This is the expensive step, and its cost grows quickly with `NOMEGA4`: we use 10 instead of the default 64 to keep the run short.
+`NOMEGA4` and `NOMEGA4_BOSE` say at how many frequencies step 2 measures: here 20 fermionic ($n=-10\ldots9$) and 9 bosonic ones ($m=-4\ldots4$). The cost of a Monte Carlo sweep in this step grows quickly with `NOMEGA4`: we use 10 instead of the default 64 to keep the run short.
+
+`MAX_TIME` fixes the time, not the number of sweeps, so your numbers will differ slightly from those below. With `SWEEPS` instead of `MAX_TIME`, the results are reproducible ([details](../../../documentation/methods/dmft/opendf#time-and-sweeps)).
 
 ### Running the simulation
 
@@ -75,43 +77,43 @@ cp /path-to-alps-installation/share/alps/tutorials/dmft-10-opendf/* .
 opendf_run params.ini
 ```
 
-With `--processes=4` at the end of the last line, the Monte Carlo solver runs on four cores. This needs ALPS built with MPI.
+With `--processes=4` at the end of the last line, the programs run on four cores.
 
 Step 1 converges DMFT:
 
 ```text
 square lattice, U = 2, t = 1, BETA = 3, MU = 0
 
-DMFT: 6 iterations of 200000 sweeps, in dmft/
-  iteration   Im Sigma(iw0)   change of the bath
-          1        -0.09961   
-          2        -0.10706              0.01907
-          3        -0.10571              0.00118
-          4        -0.10536              0.00103
-          5        -0.10395              0.00014
-          6        -0.10428              0.00047
+DMFT: 6 iterations of 18 s, in dmft/
+  iteration   Im Sigma(iw0)   change of the bath        sweeps
+          1        -0.10065                             236800
+          2        -0.10466              0.01924        237384
+          3        -0.10627              0.00084        233192
+          4        -0.10499              0.00063        236796
+          5        -0.10503              0.00040        231208
+          6        -0.10407              0.00025        239192
   Settled: in each of the last two iterations the bath (1/G0 at the ten lowest frequencies)
   changed by less than 0.02 t, and Sigma(iw0) by less than 5 % or 0.005 t.
 ```
 
-The last column shows how much the DMFT bath still changes. It must fall until only statistical noise is left. Here this takes two or three iterations, but more at lower temperature or larger $U$. `Settled` can also appear by chance, so always look at the table too. Step 2 measures the two-particle Green's function, and step 3 runs `opendf`:
+The column `change of the bath` must fall until only statistical noise is left. Here this takes two or three iterations, but more at lower temperature or larger $U$. `Settled` can also appear by chance, so always look at the table too. Step 2 measures the two-particle Green's function, and step 3 runs `opendf`:
 
 ```text
-Four-point measurement: one iteration of 1200000 sweeps (6 x dmft_sweeps) from the last bath, in vertex/
-  done in 120 s
+Four-point measurement: one iteration of 144 s (8 x MAX_TIME) from the last bath, in vertex/
+  done in 144 s, 1452376 sweeps
 
 OpenDF: runs the ALPS code opendf, in df/
   done in 1 s
 
-  Dual fermion iterations: converged after 4, residual 2.83385e-08
-  Ladder: converges, largest leading eigenvalue 0.364301
+  Dual fermion iterations: converged after 4, residual 2.85704e-08
+  Ladder: converges, largest leading eigenvalue 0.364616
   Bosonic frequencies in the self-energy: 5 of the 5 non-negative ones of the vertex
   Self-energy at the lowest Matsubara frequency, mu = 0:
-    k = (0.500 pi, 0.500 pi): Re 0, Im -0.107801
-    k = (1.000 pi, 0.000 pi): Re 0, Im -0.121725
+    k = (0.500 pi, 0.500 pi): Re 0, Im -0.10788
+    k = (1.000 pi, 0.000 pi): Re 0, Im -0.121825
   Largest static susceptibility, with the lattice bubble:
-    spin_susc_full 0.432112 at q = (1.000 pi, 1.000 pi)
-    charge_susc_full 0.197007 at q = (1.000 pi, 1.000 pi)
+    spin_susc_full 0.432303 at q = (1.000 pi, 1.000 pi)
+    charge_susc_full 0.197075 at q = (1.000 pi, 1.000 pi)
     (the susceptibility of n_up - n_dn is 4 times that of spin)
 ```
 
@@ -129,15 +131,15 @@ python3 analyze.py
 
 ```text
 Status of opendf, df/df.h5
-  converged = 1  ladder_valid = 1  susc_valid = 1  max_eigenvalue = 0.364  dmft_mismatch = 5.89e-06
+  converged = 1  ladder_valid = 1  susc_valid = 1  max_eigenvalue = 0.365  dmft_mismatch = 3.49e-05
 
 Self-energy at the lowest Matsubara frequency, and static spin susceptibility
                                       df/df.h5
   k or q         Re Sigma  Im Sigma   chi_spin
-  (0,0)            -0.0333   -0.0912     0.5448
-  (pi,0)            0.0000   -0.1217     0.5085
-  (pi,pi)           0.0333   -0.0912     1.7284
-  (pi/2,pi/2)       0.0000   -0.1078     0.6982
+  (0,0)            -0.0333   -0.0913     0.5448
+  (pi,0)            0.0000   -0.1218     0.5085
+  (pi,pi)           0.0333   -0.0913     1.7292
+  (pi/2,pi/2)       0.0000   -0.1079     0.6982
   DMFT              0.0000   -0.1044           
 ```
 
@@ -158,6 +160,6 @@ Dual fermions turn a DMFT solution into a self-energy that depends on the moment
 2. Repeat the calculation with three other values of `--SEED`. How large are the statistical errors of $\Sigma(\pi,0)$ and $\chi(\pi,\pi)$, which `opendf` does not calculate?
 3. Use `--NOMEGA4` of 6, 8 and 10, and plot $\chi(\pi,\pi)$ against $1/$`NOMEGA4`. How much does it still change, and what do you get by extrapolating to $1/$`NOMEGA4`$\,=0$?
 4. Keep only the static fluctuations: rename `df` and run `opendf_run params.ini --stage=df --nbosonic=1`. Which changes more, the real or the imaginary part of $\Sigma$?
-5. Add a next-nearest-neighbor hopping with `--lattice=square_nnn --tp=-0.25`. Where is $\lvert\mathrm{Im}\,\Sigma\rvert$ largest now? `MU = 0` is no longer half filling.
+5. Add a next-nearest-neighbor hopping with `--lattice=square_nnn --tprime=-0.25`. Where is $\lvert\mathrm{Im}\,\Sigma\rvert$ largest now? `MU = 0` is no longer half filling.
 
 The [reference page](../../../documentation/methods/dmft/opendf) describes the parameters, the output and the limits.
