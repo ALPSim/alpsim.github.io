@@ -105,14 +105,14 @@ Four-point measurement: one iteration of 144 s (8 x MAX_TIME) from the last bath
 OpenDF: runs the ALPS code opendf, in df/
   done in 1 s
 
-  Dual fermion iterations: converged after 4, residual 2.85704e-08
+  Dual fermion iterations: converged after 14, residual 5.57588e-08
   Ladder: converges, largest leading eigenvalue 0.364616
   Bosonic frequencies in the self-energy: 5 of the 5 non-negative ones of the vertex
   Self-energy at the lowest Matsubara frequency, mu = 0:
-    k = (0.500 pi, 0.500 pi): Re 0, Im -0.10788
-    k = (1.000 pi, 0.000 pi): Re 0, Im -0.121825
+    k = (0.500 pi, 0.500 pi): Re 0, Im -0.107879
+    k = (1.000 pi, 0.000 pi): Re 0, Im -0.121824
   Largest static susceptibility, with the lattice bubble:
-    spin_susc_full 0.432303 at q = (1.000 pi, 1.000 pi)
+    spin_susc_full 0.432304 at q = (1.000 pi, 1.000 pi)
     charge_susc_full 0.197075 at q = (1.000 pi, 1.000 pi)
     (the susceptibility of n_up - n_dn is 4 times that of spin)
 ```

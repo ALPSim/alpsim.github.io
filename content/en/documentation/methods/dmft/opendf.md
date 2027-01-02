@@ -73,17 +73,17 @@ Four-point measurement: one iteration of 240 s (12 x MAX_TIME) on each of 4 proc
   done in 240 s, ~309744 sweeps
 
 OpenDF: runs the ALPS code opendf, in df/
-  done in 55 s
+  done in 102 s
 
-  Dual fermion iterations: converged after 3, residual 6.65844e-08
-  Ladder: converges, largest leading eigenvalue 0.362319
+  Dual fermion iterations: converged after 11, residual 6.46973e-08
+  Ladder: converges, largest leading eigenvalue 0.362321
   Bosonic frequencies in the self-energy: 9 of the 9 non-negative ones of the vertex
   Self-energy at the lowest Matsubara frequency, mu = 0:
-    k = (0.500 pi, 0.500 pi): Re 0, Im -0.105858
-    k = (1.000 pi, 0.000 pi): Re 0, Im -0.119632
+    k = (0.500 pi, 0.500 pi): Re 0, Im -0.105853
+    k = (1.000 pi, 0.000 pi): Re 0, Im -0.119621
   Largest static susceptibility, with the lattice bubble:
-    spin_susc_full 0.452874 at q = (1.000 pi, 1.000 pi)
-    charge_susc_full 0.187863 at q = (1.000 pi, 1.000 pi)
+    spin_susc_full 0.452879 at q = (1.000 pi, 1.000 pi)
+    charge_susc_full 0.187865 at q = (1.000 pi, 1.000 pi)
     (the susceptibility of n_up - n_dn is 4 times that of spin)
 ```
 
@@ -92,7 +92,7 @@ Check four things:
 - **`Settled`:** the bath and $\Sigma$ changed little in the last two iterations. Near the Mott transition or with very short iterations this can happen by chance, so look at the table too: the last numbers should neither drift nor scatter much.
 - **`Dual fermion iterations: converged`.**
 - **`Ladder: converges`:** the contributions of repeated scattering add up to a finite result. This must be so, otherwise the numbers have no meaning. The eigenvalue in this line must be below 1.
-- There is no line with `Warning`.
+- There is no line with `Warning`. Only one about the ladder in an early iteration [can be harmless](#can-the-result-be-trusted).
 
 The result is in `df/df.h5`. The tutorial [DMFT-10](../../../../tutorials/dmft/dmft10) goes through a complete example with plots.
 
@@ -114,17 +114,20 @@ The result is in `df/df.h5`. The tutorial [DMFT-10](../../../../tutorials/dmft/d
 | vertex_factor | 12 | Length of step 2, the measurement for the vertex, in units of one DMFT iteration. |
 | NOMEGA4 | 64 | Positive fermionic frequencies of the vertex, see [below](#frequencies-and-momenta). |
 | NOMEGA4_BOSE | 8 | Positive bosonic frequencies of the vertex. |
+| df_sc_mix | 0.5 | Mixing of the dual fermion iterations at the start: the share of the new Green's function in each iteration, above 0 and at most 1. |
+| update_df_mixing | true | `opendf` reduces this mixing by itself if the iterations cycle. `false` keeps it fixed. |
 | SEED | 1 | Random seed. |
 | processes | 1 | MPI processes: passed to `mpirun -n` for `ctaux`, and for the DF loop of `opendf`. Needs ALPS built with MPI. |
 
 Names shared with the programs `dmft`, `dca` and `ctaux` mean the same, and the prefixed forms `sc.MAX_IT`, `ctaux.SWEEPS`, `ctaux.NOMEGA4`, `ctaux.NOMEGA4_BOSE` and `dca.L` (= `kpts`) are accepted too. `opendf` on its own calls $t'$ `tp`.
 
-With the defaults, a calculation takes one hour and 50 minutes. Started with `nohup opendf_run params.ini &`, it goes on after you log out.
+With the defaults, a calculation takes almost two hours. Started with `nohup opendf_run params.ini &`, it goes on after you log out.
 
 - **A larger `MAX_IT`** is needed if the numbers in the DMFT table still drift in one direction, **a longer `MAX_TIME`** if they scatter.
 - **A larger `vertex_factor`** is needed if the dual fermion results change visibly with the `SEED`. Low temperature needs more frequencies, and then each sweep takes longer. To repeat only steps 2 and 3, rename `vertex` and `df` and start again, for example with `opendf_run params.ini --vertex_factor=30`.
 - **A fixed density** instead of `MU`: set `sc.ADJUST_MU = true` and `sc.TARGET_DENSITY`, for example to `0.9`. The loop then needs more iterations. The summary shows the $\mu$ that was found.
-- **Other parameters** of `dca`, `ctaux` and `opendf` can be given too, for example `df_sc_mix = 0.5` if the dual fermion iterations do not converge. `opendf_run` sets `ctaux.FOURPOINT_BINNING = false`, which makes step 2 faster; the error bars of the two-particle Green's function are then not reliable. `opendf` does not use them. Set it to `true` if you need them.
+- **Other parameters** of `dca`, `ctaux` and `opendf` can be given too, for example `df_sc_iter`, the largest number of dual fermion iterations. `opendf_run` sets `ctaux.FOURPOINT_BINNING = false`, which makes step 2 faster; the error bars of the two-particle Green's function are then not reliable. `opendf` does not use them. Set it to `true` if you need them.
+- **Mixing:** set `df_sc_mix` in `params.ini`, or on the command line. At low temperature the dual fermion iterations may cycle or pass through a diverging ladder before they converge. `opendf` then reduces the mixing by itself. If it still takes long, try `df_sc_mix = 0.2`. At high temperature `df_sc_mix = 1` is faster and gives the same result. To repeat only this step, rename `df` and run `opendf_run params.ini --stage=df --df_sc_mix=0.2`.
 
 Any parameter can be replaced on the command line, as in `opendf_run params.ini --U=3`.
 
@@ -132,7 +135,7 @@ Any parameter can be replaced on the command line, as in `opendf_run params.ini 
 
 Normally you set the time, `MAX_TIME`; more processes then do more sweeps. If `SWEEPS` is given too, an iteration ends at the first limit that is reached. With `SWEEPS` alone, without `MAX_TIME` in the file, the results are reproducible; with a time limit, they differ from run to run within the statistical errors. `vertex_factor` multiplies both limits for step 2; `vertex_time` and `vertex_sweeps` set them directly.
 
-The output shows the sweeps done by all processes together (`~`: an estimate). Their speed depends on `BETA` and `U`. At $U/t=2$ and `BETA = 3`, one core (Ryzen 7 5800X) does about 12,700 sweeps per second in step 1. In step 2 it does 9,000 to 10,000 with `NOMEGA4 = 10` and `NOMEGA4_BOSE = 4`, but only about 340 with the defaults 64 and 8: **there a sweep takes about 35 times as long, which is why step 2 needs the longer time set by `vertex_factor`.**
+The output shows the sweeps done by all processes together (`~`: an estimate). Their speed depends on `BETA` and `U`. At $U/t=2$ and `BETA = 3`, one core (Ryzen 7 5800X) does about 12,700 sweeps per second in step 1. In step 2 it does 9,000 to 10,000 with `NOMEGA4 = 10` and `NOMEGA4_BOSE = 4`, but only about 340 with the defaults 64 and 8: **there a sweep takes about 35 times as long as in step 1, which is why step 2 needs the longer time set by `vertex_factor`.**
 
 ### Frequencies and momenta
 
@@ -144,7 +147,7 @@ The output shows the sweeps done by all processes together (`~`: an estimate). T
 
 - **Low temperature needs more frequencies**, because the energy that a fixed number of them covers falls with the temperature. `NOMEGA4_BOSE` mainly affects $\mathrm{Re}\,\Sigma$.
 - **Cost:** with twice the `NOMEGA4`, step 2 takes about 4 times as long for the same number of sweeps, and `opendf` took 6.5 times as long in a test. Raising `NOMEGA4_BOSE` from 3 to 8 makes step 2 almost twice as long.
-- **Raise `kpts`** close to magnetic order and at low temperature: use at least $5\,\beta t$ on the square lattice, $8\,\beta t$ for the chain. Below that, `dca` and `opendf`, which sum over $\mathbf k$ in different ways, can disagree, and `opendf_run` suggests a larger value. `kpts` must be even; a multiple of 4 has $(\pi/2,\pi/2)$ on the mesh.
+- **Raise `kpts`** close to magnetic order and at low temperature: use at least $5\,\beta t$ on the square lattice, $8\,\beta t$ for the chain. Below that, `dca` and `opendf`, which sum over $\mathbf k$ in different ways, can disagree, and `opendf_run` suggests a larger value. `kpts` must be even; a multiple of 4 has $(\pi/2,\pi/2)$ on the mesh. At $U/t=2$, $\beta t=14$ and half filling, $\mathrm{Im}\,\Sigma(i\omega_0)$ at $(\pi/2,\pi/2)$ is $-0.061\,t$ with `kpts = 32` and $-0.052\,t$ with 80. A mesh that is too coarse can even make a metallic self-energy look insulating.
 - `N` and `NMATSUBARA`, the DMFT grids, are set from `BETA`, `U` and `t`.
 
 ## Stages, restarts and clusters
@@ -172,7 +175,7 @@ opendf_run params.ini --processes="$SLURM_NTASKS" --launcher=srun
 
 The Slurm script <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/job.sh" data-filename="job.sh" target="_blank" rel="noopener">`job.sh`</a> runs everything in one job, or one job per stage. It was tested with a stand-in for `srun`, not yet under Slurm. The job must have more time than (`MAX_IT` + `vertex_factor`) × `MAX_TIME`.
 
-**How `opendf` uses the processes.** It divides the pairs of a bosonic frequency and a momentum $\mathbf q$, where momenta related by symmetry count once: 153 for $32\times32$ on the square lattice. So you can use more processes than bosonic frequencies, and a larger `NOMEGA4_BOSE` gives more work that divides well. Start-up and file access are not divided, and every process holds all data. With $64\times64$ momenta, `NOMEGA4 = 32` and `NOMEGA4_BOSE = 4`, `opendf` took 63 s on one core, 17 s on four and 9.2 s on eight.
+**How `opendf` uses the processes.** It divides the pairs of a bosonic frequency and a momentum $\mathbf q$, where momenta related by symmetry count once: 153 for $32\times32$ on the square lattice. So you can use more processes than bosonic frequencies, and a larger `NOMEGA4_BOSE` gives more work that divides well. Start-up and file access are not divided, and every process holds all data. With $64\times64$ momenta, `NOMEGA4 = 32` and `NOMEGA4_BOSE = 4`, `opendf` took 63 s on one core, 17 s on four and 9.2 s on eight (measured with `df_sc_mix = 1`; the default 0.5 needs more iterations at this temperature).
 
 ## Results
 
@@ -214,7 +217,7 @@ print("spin susceptibility of n_up - n_dn at (pi, pi):", 4 * chi[pi, pi, 0])
 
 | Entry of `/df/status` | Good value | Meaning |
 | :---- | :--------- | :------ |
-| `converged` | 1 | The dual fermion iterations converged. If not, the results are saved with a warning; do not use them. |
+| `converged` | 1 | The dual fermion iterations converged. If not, do not use the results, even if they were saved with a warning. |
 | `ladder_valid` | 1 | The ladder converges: the self-energy is a finite, meaningful sum. |
 | `susc_valid` | 1 | The same for the susceptibilities. |
 | `max_eigenvalue` | below 1 | At 1 the ladder stops converging. Close to 1, all errors are amplified. |
@@ -223,6 +226,10 @@ print("spin susceptibility of n_up - n_dn at (pi, pi):", 4 * chi[pi, pi, 0])
 These entries do not tell how accurate the result is, see [below](#known-limits-and-accuracy).
 
 **If the ladder does not converge**, `opendf_run` stops with exit code 2 (1 for all other errors), and only the status is saved, in `df.partial/df.h5`. Usually the DMFT solution is then unstable towards antiferromagnetism: use a higher temperature or a smaller $U$. Runs that are too short can also be the reason.
+
+**A warning that the ladder diverges in an early iteration** is harmless if the final result is valid (`ladder_valid` is 1). Where `opendf` detects this during the iterations, it continues with a ladder series cut off after 100 steps, which usually leads back to a solution with a convergent ladder. A result that still depends on the cut-off series is refused, also if the run stopped before it converged. To save such a run, set `allow_bs_divergence = 1`.
+
+After such a warning, repeat the calculation with another `df_sc_mix`. It should give the same solution: `ladder_valid` checks neither that the solution is unique nor that it is causal. `opendf` warns if $\mathrm{Im}\,G(\mathbf k, i\omega) > 0$ at some $\omega > 0$.
 
 ## Known limits and accuracy
 

@@ -1,348 +1,277 @@
 ---
 title: 对偶费米子（OpenDF）
 linkTitle: OpenDF
-description: "opendf 程序：用梯形对偶费米子近似计算 Hubbard 模型依赖于动量的自能和极化率。"
+description: "用 opendf_run 从一个参数文件出发，以对偶费米子方法计算 Hubbard 模型依赖于动量的自能和极化率。"
 math: true
 weight: 30
 ---
 
-`opendf` 在 Hubbard 模型的单格点 DMFT 解中加入动量依赖。DMFT 给出的自能 $\Sigma(i\omega_n)$ 对所有动量都相同。`opendf` 以这个解和 DMFT 杂质的两粒子顶角为出发点，计算 $\Sigma(\mathbf k, i\omega_n)$、$G(\mathbf k, i\omega_n)$，以及静态和动态的自旋与电荷极化率（susceptibility）$\chi(\mathbf q, i\Omega_m)$，动量网格例如为 $32\times32$。
+对偶费米子方法在 Hubbard 模型的单格点 DMFT 解中加入动量依赖。DMFT 给出的自能 $\Sigma(i\omega_n)$ 对所有动量都相同。ALPS 程序 `opendf` 从 DMFT 解出发，计算 $\Sigma(\mathbf k, i\omega_n)$、$G(\mathbf k, i\omega_n)$，以及自旋磁化率和电荷极化率 $\chi(\mathbf q, i\Omega_m)$。
 
-所用方法是梯形对偶费米子近似（ladder dual fermion approximation）。格点与 DMFT 杂质之间的差别用新的（“对偶”）费米子表示，它们通过杂质的完整顶角相互作用。这些费米子的梯形图描述粒子-空穴对的反复散射，自旋和电荷涨落正是这样形成并反过来影响电子的。
+DMFT 忽略的部分由新的（“对偶”）费米子描述。它们通过**顶角**（vertex）相互作用：顶角是 DMFT 杂质上两个电子之间的有效相互作用，由杂质的两粒子格林函数算出。`opendf` 使用梯形近似：它包含两个粒子的反复散射，自旋和电荷涨落正是这样形成的；更复杂的过程则被忽略。
 
-**适用情形**
+**`opendf_run` 是 ALPS 附带的脚本，它根据一个参数文件替您运行 ALPS 的各个程序**，分为三步：
+
+1. 程序 `dca` 用求解器 `ctaux` 收敛 DMFT（目录 `dmft/`）。
+2. 用同样的程序再做一次较长的迭代，测量两粒子格林函数（`vertex/`）。
+3. 然后，`opendf_run` 对这一结果运行 ALPS 的 `opendf` 程序（`df/`）。
+
+脚本本身不包含任何物理计算。它把文件和参数从一个程序传给下一个程序，并保存在这三个目录中。
+
+**适合使用对偶费米子的情形**
 
 - 您需要 DMFT 之外的空间关联，且其范围超出 [DCA](../dca) 团簇所能容纳的大小；
-- 您需要随动量平滑变化的函数，而 DCA 在每个小块中只给出一个值；
-- 自旋或电荷涨落明显，但 DMFT 仍是合理的出发点。
+- 您需要随动量平滑变化的函数，而 DCA 在每个动量小块中只给出一个值；
+- DMFT 是合理的出发点。
 
-**不适用情形**
+**不适合使用的情形**
 
-- 体系有序：`opendf` 只处理顺磁相；
-- 涨落过强，使梯形级数发散。此时 `opendf` 会停止（见[状态与退出码](#状态与退出码)）；
-- 您需要可控的误差：对偶费米子是一种近似，只有与其他方法比较（例如逐渐增大团簇的 DCA），才能知道它在您的参数下有多准确。
+- 体系有序：这里只处理顺磁相；
+- 体系接近有序：涨落很强时该方法失效，`opendf` 会[拒绝](#结果可信吗)这样的结果；
+- 您需要[可控的误差](#已知限制与准确性)。
 
 {{< callout type="info" >}}
-ALPS 3.1.0 不包含 `opendf`。[从源码](../../../../start/source)构建 ALPS 应用程序时，若 CMake 找到 Eigen 和 FFTW，就会一并构建它；它不属于 `pyalps` 包。提供顶角的求解器 `ctaux` 需要 CMake 选项 `ALPS_ENABLE_NFFT=ON` 和 NFFT 库。并行运行需要 `ALPS_ENABLE_MPI=ON`。
+ALPS 3.1.0 和 `pyalps` 包都不包含这些程序。请[从源码构建 `master` 分支](../../../../start/source)，需要 Eigen、FFTW 和 NFFT 库以及 CMake 选项 `-DALPS_ENABLE_NFFT=ON`。并行运行需要 `-DALPS_ENABLE_MPI=ON`。
 {{< /callout >}}
 
-## 最快得到结果的途径
+## 运行计算
 
-从零开始得到 $\Sigma(\mathbf k, i\omega_n)$ 需要三步：
+在空目录中写一个参数文件 `params.ini`。只有前三行是必需的：
 
-1. **收敛 DMFT**：用单格点的 [`dca`](../dca) 和求解器 `ctaux`，不测量计算量很大的两粒子格林函数 $G_4$。保存一份收敛后的库。
-2. **测量 $G_4$**：在单独的目录中，从这个库出发再做一次迭代（`dca.G0_OMEGA_INPUT`、`sc.MAX_IT = 1`）。参数文件中的以下几行打开该测量：
+```ini
+lattice = square
+U = 2
+BETA = 3
 
-   ```ini
-   ctaux.FOURPOINT_MEAS_TYPE = MEAS_SPIN_CHANNEL_VERTEX
-   ctaux.FOURPOINT_CHANNELS = PH
-   ctaux.NOMEGA4 = 10
-   ctaux.NOMEGA4_BOSE = 4
-   ```
-
-3. 对这次迭代的结果**运行 `opendf`**：
-
-   ```ShellSession
-   opendf --lattice=square --kpts=32 --input=vertex/sim.h5 --output=df.h5
-   ```
-
-程序最后打印一份摘要：迭代和梯形级数是否收敛、两个动量处的自能，以及最大的静态极化率。全部结果保存在 `df.h5` 的 `/df` 组中。教程 [DMFT-10](../../../../tutorials/dmft/dmft10) 给出完整的文件和命令，只需运行几分钟。
-
-若想不做蒙特卡罗计算就试用程序，可以用孤立 Hubbard 原子的精确解作为输入：
-
-```ShellSession
-opendf_atomic --U=4 --beta=1 --nbosonic=3 --output=atomic.h5
-opendf --lattice=square --input=atomic.h5 --inp_section=atomic --output=df_atomic.h5
+MAX_TIME = 20
+processes = 4
 ```
 
-此时出现关于 DMFT 格点格林函数的警告是正常的：孤立原子不是该格子的 DMFT 解。对于其他格子，请把维数和跃迁告诉 `opendf_atomic`：`cubic1d` 用 `--dim=1`，`--t` 与 `opendf` 中相同。默认值 `--dim=2` 对应 `square`。如果两者不一致，极化率甚至可能为负。
+其余几行使它成为一次初步的试算，在四个核上约需九分钟。用下面的命令启动：
 
-## 输入
+```ShellSession
+opendf_run params.ini
+```
 
-### 来自 `dca` 和 `ctaux`
+它会打印：
 
-`opendf` 直接读取单格点 `dca` 计算的文件，无需任何转换。需要两个文件，第三个可选：
+```text
+square lattice, U = 2, t = 1, BETA = 3, MU = 0
 
-| 选项 | 文件 | 由谁写出 |
-| :----- | :--- | :--------- |
-| `input` | `sim.h5` | `ctaux`，在测量 $G_4$ 的那次迭代中 |
-| `ctaux_greens` | 同一次迭代的 `Greens_<n>.h5`。只有当它不是 `sim.h5` 所在目录中的最后一个时才需要给出 | `dca` |
-| `ctaux_one_particle`（可选） | 不含 $G_4$ 的更长计算的 `Greens_<n>.h5` | `dca` |
+DMFT: 10 iterations of 20 s on each of 4 processes, in dmft/
+  iteration   Im Sigma(iw0)   change of the bath        sweeps
+          1        -0.10109                           ~1019760
+          2        -0.10418              0.01863      ~1041488
+          3        -0.10201              0.00049      ~1029696
+        ...
+          9        -0.10293              0.00020      ~1073760
+         10        -0.10365              0.00015      ~1017136
+  Settled: in each of the last two iterations the bath (1/G0 at the ten lowest frequencies)
+  changed by less than 0.02 t, and Sigma(iw0) by less than 5 % or 0.005 t.
 
-`sim.h5` 在每次迭代中都会被覆盖，因此它属于最后一次迭代。各文件提供：
+Four-point measurement: one iteration of 240 s (12 x MAX_TIME) on each of 4 processes from the last bath, in vertex/
+  done in 240 s, ~309744 sweeps
 
-| 物理量 | 来自一次计算 | 使用 `ctaux_one_particle` 时 |
-| :------- | :-------- | :------------------------ |
-| 杂质的 $G$ 和 $\Sigma$ | `input` | `ctaux_one_particle` |
-| 库 $G_0$，以及由它得到的 $\Delta$ 和 $\mu$ | `ctaux_greens` | `ctaux_one_particle` |
-| $G_4$，以及把它转换为顶角所用的 $G$ | `input` | `input` |
+OpenDF: runs the ALPS code opendf, in df/
+  done in 102 s
 
-#### 一次还是两次计算
+  Dual fermion iterations: converged after 11, residual 6.46973e-08
+  Ladder: converges, largest leading eigenvalue 0.362321
+  Bosonic frequencies in the self-energy: 9 of the 9 non-negative ones of the vertex
+  Self-energy at the lowest Matsubara frequency, mu = 0:
+    k = (0.500 pi, 0.500 pi): Re 0, Im -0.105853
+    k = (1.000 pi, 0.000 pi): Re 0, Im -0.119621
+  Largest static susceptibility, with the lattice bubble:
+    spin_susc_full 0.452879 at q = (1.000 pi, 1.000 pi)
+    charge_susc_full 0.187865 at q = (1.000 pi, 1.000 pi)
+    (the susceptibility of n_up - n_dn is 4 times that of spin)
+```
 
-测量 $G_4$ 会使 `ctaux` 每个样本的耗时增加到 1.7 至 5.5 倍，因此收敛 DMFT 时不要测量它。
+请检查四点：
 
-**首选：一次计算。** 从收敛的库出发，做一次测量 $G_4$ 的迭代，所有量都取自这次迭代。这样 $G$ 和 $G_4$ 的误差来自相同的样本，在极化率中大部分相互抵消。
+- **`Settled`**：在最后两次迭代中，热库和 $\Sigma$ 变化很小。在 Mott 转变附近，或迭代时间很短时，这也可能是偶然，所以还要看上面的表：最后几个数值既不应持续漂移，也不应有明显的起伏。
+- **`Dual fermion iterations: converged`。**
+- **`Ladder: converges`**：反复散射的各项贡献之和是有限的。这一点必须满足，否则数值没有意义。该行中的本征值必须小于 1。
+- 没有含 `Warning` 的行。只有一种例外：关于早期迭代中梯形级数的警告[可能是无害的](#结果可信吗)。
 
-**第二种选择：两次计算。** 通过 `ctaux_one_particle`，从另一次不测量 $G_4$ 的计算中取 $G$、$G_0$ 和 $\Sigma$。对于杂质的 $G$ 和 $\Sigma$，以及最低频率以上的对偶费米子自能，这种做法同样好或更好。两次计算必须从同一个库出发，或从相差很小的库出发（`ctaux_bath_tolerance`），并使用不同的随机数种子。
+结果在 `df/df.h5` 中。教程 [DMFT-10](../../../../tutorials/dmft/dmft10) 完整讲解一个带图的例子。
 
-两种做法收敛到相同的值。在半满、$T/t = 1/3$ 时，总时间相同的情况下，实测的两次计算的误差与一次计算的误差之比为：
+## 参数
 
-| | $U/t=2$，`NOMEGA4 = 10` | $U/t=6$，`NOMEGA4 = 32` |
-| :-- | :-- | :-- |
-| $(\pi,\pi)$ 处的自旋极化率，顶角部分 | 2.4 倍 | 5 到 6 倍 |
-| `opendf` 的 $\mathrm{Im}\,\Sigma(\mathbf k, i\omega_0)$ | 1/1.4，几乎不显著 | 1.2 到 1.8 倍 |
-
-#### 用更少的时间得到更小的误差
-
-- 对从同一个库出发的**多次 $G_4$ 计算取平均**。以列表形式给出这些文件，并为每次计算使用不同的 `SEED`：
-
-  ```ShellSession
-  opendf --lattice=square --kpts=32 --input=a/sim.h5,b/sim.h5 --output=df.h5
-  ```
-
-- **只测量粒子-空穴道**（`ctaux.FOURPOINT_CHANNELS = PH`），`opendf` 只需要它。
-- 用 `ctaux.FOURPOINT_BINNING = false` **关闭 $G_4$ 的分箱分析**。在 7 个核上以 `NOMEGA4 = 64` 所做的测试中，相同时间内的样本数增加到 2.2 倍。$G_4$ 的值不依赖于这一设置，而 `opendf` 只读取这些值，所以对 `opendf` 来说是安全的。但如果您要使用 $G_4$ 本身的误差棒，就不安全：它们忽略样本之间的关联，可能偏小而没有任何警告。请先与一次带分箱分析的短计算比较。
-
-### 哪些参数必须一致
-
-| `dca` 参数文件中 | `opendf` 中 |
-| :-------------------------- | :---------- |
-| `dca.SITES = 1`，例如 `dca.LATTICE = Betts2D-1A` | –（拒绝更大的团簇） |
-| `t` | 从文件读取 |
-| `tprime = 0` | `lattice=square` |
-| `tprime` 不为 0 | `lattice=square_nnn`；`tp` 从文件读取 |
-| 一维或三维的单格点团簇 | `lattice=cubic1d` 或 `cubic3d`（`ctaux` 只在一维和二维中测量 $G_4$） |
-| `ctaux.NOMEGA4` | 费米子频率：$n = -$`NOMEGA4` $\ldots$ `NOMEGA4`$-1$ |
-| `ctaux.NOMEGA4_BOSE` | `nbosonic`：默认值和最大值都是 `NOMEGA4_BOSE`$+1$ |
-| `NMATSUBARA` 至少为 `NOMEGA4` + `NOMEGA4_BOSE` | – |
-| `BETA`、`U`、`MU` | 从文件读取；不要给出 `mu` |
-
-`kpts` 也取 `dca.L` 的值。请选择偶数，使 $(\pi,\pi)$ 位于网格上；若需要 $(\pi/2,\pi/2)$，则选 4 的倍数。网格过粗会表现为较大的 `dmft_mismatch`。在低温下，请检查更细的网格是否给出相同的结果。
-
-`opendf` 会检查各文件与格子是否相互匹配，若不匹配则停止。它无法判断 DMFT 是否收敛，也无法判断计算是否足够长。
-
-### 来自其他求解器
-
-`opendf` 也可以读取 HDF5 文件中的一个组（`inp_section`，默认 `dmft`）：
-
-| 数据集 | 内容 |
-| :------ | :------ |
-| `gw0`、`gw1` | 自旋向上和向下的杂质格林函数 $g(i\omega)$；两者必须相等 |
-| `delta0`、`delta1` | 杂化函数 $\Delta(i\omega)$ |
-| `F00`、`F01` | 去掉外腿的完整杂质顶角 $F(\Omega, \nu, \nu')$，分别对应 $\uparrow\uparrow\uparrow\uparrow$ 和 $\uparrow\uparrow\downarrow\downarrow$ |
-
-每个量保存为 `<name>/data` 和 `<name>/grids/<i>/values`。前者的最后一维大小为 2，存放实部和虚部，并带有属性 `__complex__`；后者是松原频率。费米子频率必须对称，$n=-N\ldots N-1$。在最低阶 $F_{\uparrow\downarrow} = -U$，各外腿携带 $(\nu, \nu+\Omega, \nu'+\Omega, \nu')$。可以用 `opendf_atomic` 写出的文件作为对照的例子。该文件不包含化学势：**若化学势不为 0，请给出 `--mu`**，否则保存的自能会相差一个常数。
-
-## 选项
-
-选项写作 `--name=value`（不能写作 `--name value`），或在参数文件中写作 `name = value`（`opendf params.ini`）。`opendf --help` 列出全部选项。给出不存在的选项会报错。
+`opendf_run --help` 列出全部参数。通常需要改动的是以下这些：
 
 | **名称** | **默认值** | **说明** |
 | :------- | :---------- | :-------------- |
-| lattice | 必需 | `square`（= `cubic2d`）、`square_nnn`（$t'$ 在两条对角线上）、`triangular`（$t'$ 在一条对角线上）、`cubic1d`、`cubic3d`、`cubic4d`。 |
-| t | `ctaux` 计算的值，或 1 | 最近邻跃迁。 |
-| tp | `ctaux` 计算的值，否则必需 | `square_nnn` 和 `triangular` 的跃迁 $t'$。`tp` 等于 `t` 时为各向同性三角格子。 |
-| mu | `ctaux` 计算的值，或 0 | DMFT 计算的化学势。只有[来自其他求解器](#来自其他求解器)的输入才需要给出。 |
-| kpts | 16 | 每个方向上的动量数。 |
-| nbosonic | 顶角的全部频率 | 自能中玻色子频率的数目：$\lvert m\rvert <$ `nbosonic`。对于 `ctaux` 输入，默认值为 `NOMEGA4_BOSE` + 1。设为 1 时只保留 $\Omega = 0$。 |
-| input, inp_section | `output.h5`, `dmft` | 见[输入](#输入)。 |
-| input_format | 自动识别 | `ctaux` 或 `opendf`。 |
-| ctaux_greens, ctaux_one_particle | `sim.h5` 旁边的最后一个文件，无 | 见[输入](#输入)。 |
-| ctaux_bath_tolerance | 0.01 | 使用 `ctaux_one_particle` 时，两次计算的库之间允许的最大差别。 |
-| output | `output.h5` | 输出文件。其中的 `/df` 组会被替换。 |
-| df_sc_cutoff | 1e-7 | 对偶格林函数的残差低于此值时，迭代停止。 |
-| df_sc_iter | 1000 | 最大迭代次数。设为 0 时得到 DMFT 的结果：DMFT 自能，以及用 DMFT 顶角计算的极化率。这样的计算会被报告为未收敛。 |
-| df_sc_mix | 1 | 相邻迭代之间的混合。若不收敛，请使用 0.5 或更小的值。 |
-| resume | false | 从输出文件的 `/df` 继续计算。 |
-| save_susc | true | 保存极化率。 |
-| allow_bs_divergence | false | 即使梯形级数发散也保存结果。 |
+| lattice | 必需 | `square`、`square_nnn`（两条对角线上都有 $t'$）或 `cubic1d`。 |
+| U | 必需 | 在位相互作用。 |
+| BETA | 必需 | 逆温度。 |
+| MU | 0 | 化学势。$t'=0$ 时，0 对应半满。 |
+| t, tprime | 1, 无 | 最近邻跃迁 $t$，以及 `square_nnn` 的 $t'$；符号约定与 [`dca`](../dca#dca-程序) 相同。 |
+| kpts | 32 | 每个方向上的动量数，见[下文](#频率与动量)。 |
+| MAX_IT | 10 | DMFT 迭代次数。 |
+| MAX_TIME | 300 | 每次 DMFT 迭代的秒数。 |
+| SWEEPS | 无 | 每次 DMFT 迭代中每个 MPI 进程的蒙特卡洛扫描数，见[下文](#时间与扫描数)。 |
+| vertex_factor | 12 | 第 2 步（为得到顶角所做的测量）的长度，以一次 DMFT 迭代为单位。 |
+| NOMEGA4 | 64 | 顶角的正费米子频率数，见[下文](#频率与动量)。 |
+| NOMEGA4_BOSE | 8 | 顶角的正玻色子频率数。 |
+| df_sc_mix | 0.5 | 对偶费米子迭代开始时的混合系数：每次迭代中新格林函数所占的比例，大于 0 且不超过 1。 |
+| update_df_mixing | true | 若迭代周期性振荡而不收敛，`opendf` 会自行减小这一混合系数。设为 `false` 则保持不变。 |
+| SEED | 1 | 随机数种子。 |
+| processes | 1 | MPI 进程数：传给 `mpirun -n`，用于 `ctaux` 和 `opendf` 的 DF 循环。需要在构建 ALPS 时启用 MPI。 |
 
-## 输出
+与程序 `dmft`、`dca` 和 `ctaux` 同名的参数含义相同，也可以使用带前缀的写法 `sc.MAX_IT`、`ctaux.SWEEPS`、`ctaux.NOMEGA4`、`ctaux.NOMEGA4_BOSE` 和 `dca.L`（= `kpts`）。单独运行 `opendf` 时，$t'$ 称为 `tp`。
 
-输出文件的 `/df` 组包含：
+使用默认值时，一次计算需要将近两个小时。用 `nohup opendf_run params.ini &` 启动，则在您退出登录后仍会继续运行。
+
+- 如果 DMFT 表中的数值仍朝一个方向漂移，就需要**更大的 `MAX_IT`**；如果数值上下起伏，则需要**更长的 `MAX_TIME`**。
+- 如果对偶费米子的结果随 `SEED` 有明显变化，就需要**更大的 `vertex_factor`**。低温下需要更多频率，每次扫描也就更耗时。若只需重复第 2 步和第 3 步，请先重命名 `vertex` 和 `df` 后再次启动，例如 `opendf_run params.ini --vertex_factor=30`。
+- **固定密度**，而不固定 `MU`：设置 `sc.ADJUST_MU = true` 和 `sc.TARGET_DENSITY`（例如 `0.9`）。此时循环需要更多次迭代。最后的摘要会给出所得的 $\mu$。
+- 也可以给出 `dca`、`ctaux` 和 `opendf` 的**其他参数**，例如对偶费米子迭代的最大次数 `df_sc_iter`。`opendf_run` 设置 `ctaux.FOURPOINT_BINNING = false`，使第 2 步更快；但这样得到的两粒子格林函数误差棒不可靠。`opendf` 并不使用这些误差棒。如果您需要误差棒，请把该参数设为 `true`。
+- **混合**：在 `params.ini` 中或在命令行上设置 `df_sc_mix`。在低温下，对偶费米子迭代在收敛之前可能周期性振荡，或经过梯形级数发散的阶段。这时 `opendf` 会自行减小混合系数。如果仍然很慢，请尝试 `df_sc_mix = 0.2`。在高温下，`df_sc_mix = 1` 更快，结果相同。若只需重复这一步，请先重命名 `df`，再运行 `opendf_run params.ini --stage=df --df_sc_mix=0.2`。
+
+任何参数都可以在命令行上改写，例如 `opendf_run params.ini --U=3`。
+
+### 时间与扫描数
+
+通常设置时间 `MAX_TIME`；进程越多，完成的扫描就越多。如果同时给出 `SWEEPS`，则先达到哪个上限，迭代就在哪里结束。如果只给出 `SWEEPS`，文件中没有 `MAX_TIME`，结果可以重现；有时间上限时，各次运行的结果会在统计误差范围内有所不同。对第 2 步，`vertex_factor` 同时乘在这两个上限上；`vertex_time` 和 `vertex_sweeps` 则直接设定它们。
+
+输出给出所有进程合计完成的扫描数（`~` 表示估计值）。速度取决于 `BETA` 和 `U`。在 $U/t=2$、`BETA = 3` 时，一个核（Ryzen 7 5800X）在第 1 步中每秒约完成 12,700 次扫描。在第 2 步中，`NOMEGA4 = 10`、`NOMEGA4_BOSE = 4` 时每秒为 9,000 到 10,000 次，而使用默认值 64 和 8 时只有约 340 次：**这时每次扫描的耗时约为第 1 步的 35 倍，因此第 2 步需要由 `vertex_factor` 设定的更长时间。**
+
+### 频率与动量
+
+| 网格 | 默认值 | 覆盖范围，`BETA = 3` 时 | `BETA = 10` 时 |
+| :--- | :------ | :-------------------- | :------------- |
+| `NOMEGA4 = 64` | 128 个费米子频率，$n=-64\ldots63$ | $\lvert\omega_n\rvert \le 133\,t$ | $40\,t$ |
+| `NOMEGA4_BOSE = 8` | 17 个玻色子频率，$m=-8\ldots8$ | $\lvert\Omega_m\rvert \le 17\,t$ | $5\,t$ |
+| `kpts = 32` | $32\times32$ 个动量，DMFT 与 `opendf` 相同 | | |
+
+- **低温下需要更多频率**，因为固定数目的频率所覆盖的能量范围随温度降低而缩小。`NOMEGA4_BOSE` 主要影响 $\mathrm{Re}\,\Sigma$。
+- **代价**：`NOMEGA4` 加倍时，在扫描数相同的情况下，第 2 步的耗时约为原来的 4 倍；在一次测试中，`opendf` 的耗时为原来的 6.5 倍。`NOMEGA4_BOSE` 从 3 增加到 8，第 2 步的耗时几乎加倍。
+- 在磁有序附近和低温下，请**增大 `kpts`**：正方格子至少取 $5\,\beta t$，一维链至少取 $8\,\beta t$。低于此值时，`dca` 和 `opendf` 的结果可能不一致，因为两者对 $\mathbf k$ 求和的方式不同；`opendf_run` 会建议一个更大的值。`kpts` 必须是偶数；取 4 的倍数时，$(\pi/2,\pi/2)$ 位于网格上。在 $U/t=2$、$\beta t=14$、半满时，$(\pi/2,\pi/2)$ 处的 $\mathrm{Im}\,\Sigma(i\omega_0)$ 在 `kpts = 32` 时为 $-0.061\,t$，取 80 时为 $-0.052\,t$。网格过粗甚至会使金属性的自能看起来像绝缘体的自能。
+- DMFT 的网格 `N` 和 `NMATSUBARA` 由 `BETA`、`U` 和 `t` 自动设定。
+
+## 分阶段运行、重新启动与集群
+
+**每次只运行一个阶段**。`--stage=dmft`、`--stage=vertex` 和 `--stage=df` 分别只运行第 1、2、3 步。结果在同名的目录中。`--dry-run` 显示将要执行的操作。
+
+**中断之后**，再次运行同一条命令即可。已完成的阶段和 DMFT 迭代会保留；被中断的那一个会从头开始，因为求解器只在结束时保存结果。
+
+**每组参数请使用一个新目录**。如果某个目录是用其他参数计算的，`opendf_run` 会停止并指出差别。若只需重复最后几步，请先重命名相应的目录。下面的命令只保留静态涨落，再次运行 `opendf`：
+
+```ShellSession
+mv df df_all
+opendf_run params.ini --stage=df --nbosonic=1
+```
+
+同样，重命名 `vertex` 和 `df` 之后，可以用更大的 `MAX_IT` 继续 DMFT 循环。
+
+### 在集群上运行
+
+构建 ALPS 时必须启用 MPI。只调用一次 `opendf_run`，不要加 `mpirun` 或 `srun`；它会自行启动并行程序：
+
+```ShellSession
+opendf_run params.ini --processes="$SLURM_NTASKS" --launcher=srun
+```
+
+Slurm 脚本 <a class="alps-download" href="https://raw.githubusercontent.com/ALPSim/ALPS/master/tutorials/dmft-10-opendf/job.sh" data-filename="job.sh" target="_blank" rel="noopener">`job.sh`</a> 可以在一个作业中运行全部步骤，也可以每个阶段提交一个作业。它是用 `srun` 的替代程序测试的，尚未在 Slurm 下运行过。作业的时间限制必须大于 (`MAX_IT` + `vertex_factor`) × `MAX_TIME`。
+
+**`opendf` 如何使用各个进程**。它把玻色子频率与动量 $\mathbf q$ 的各个组合分配给各进程，其中由对称性联系的动量只算一次：在正方格子上，$32\times32$ 网格有 153 个不等价的动量。因此进程数可以多于玻色子频率数，而更大的 `NOMEGA4_BOSE` 会增加可以有效并行的工作量。启动和文件读写不能并行，每个进程的内存中都有全部数据。在 $64\times64$ 个动量、`NOMEGA4 = 32`、`NOMEGA4_BOSE = 4` 时，`opendf` 在一个核上用了 63 s，四个核上 17 s，八个核上 9.2 s（以 `df_sc_mix = 1` 测得；在这一温度下，默认值 0.5 需要更多次迭代）。
+
+## 结果
+
+所有结果都在 `df/df.h5` 的 `/df` 组中。最常用的是：
 
 | **路径** | **内容** |
 | :------- | :---------- |
-| `status/` | 计算是否成功？见下文。 |
-| `sigma_lat`、`glat` | 格点的 $\Sigma(\mathbf k, i\omega_n)$ 和 $G(\mathbf k, i\omega_n)$ |
-| `sigma_w0` | $\Sigma(\mathbf k, i\omega_0)$ |
-| `sigma_dmft` | DMFT 杂质的自能 |
-| `sigma_local`、`gloc` | $\Sigma$ 和 $G$ 对动量的平均 |
-| `spin_susc_full_W<Ω>_k`、`charge_susc_full_W<Ω>_k` | 作为 $\mathbf q$ 的函数的**极化率**；静态的是 `spin_susc_full_W0.000000_k` 和 `charge_susc_full_W0.000000_k` |
-| `spin_susc_W<Ω>_k`、`charge_susc_W<Ω>_k` | 仅含其顶角部分；以 `_r` 结尾的是距离的函数 |
-| `spin_eigenvalue_W<Ω>_k`、`charge_eigenvalue_W<Ω>_k` | 每个 $\mathbf q$ 处梯形级数的最大本征值；等于 1 时出现不稳定性 |
-| `delta_update` | 供下一步 DMFT 使用的杂化函数 |
-| `gd`、`gd0`、`sigma_d` | 对偶格林函数和对偶自能 |
-| `parameters/`、`input_sources/` | 全部选项，以及读取过的文件 |
+| `status/` | 哪些结果有效，见[下文](#结果可信吗) |
+| `sigma_lat`, `glat` | $\Sigma(\mathbf k, i\omega_n)$ 和 $G(\mathbf k, i\omega_n)$ |
+| `sigma_dmft` | DMFT 的 $\Sigma(i\omega_n)$ |
+| `spin_susc_full_W<Ω>_k`, `charge_susc_full_W<Ω>_k` | 作为 $\mathbf q$ 的函数的极化率；静态极化率的名称中为 `W0.000000` |
+| `spin_eigenvalue_W<Ω>_k`, `charge_eigenvalue_W<Ω>_k` | 体系有多接近波矢为 $\mathbf q$ 的有序态；等于 1 时失稳 |
 
-每个函数都有 `data`（最后一维为实部和虚部）和 `grids/<i>/values`（第 `i` 维的频率或动量）。动量从 0 到 $2\pi$。下面的代码读取 $\mathbf k=(\pi,0)$ 处最低正频率的 $\Sigma$：
+其余各项列在 [README](https://github.com/ALPSim/ALPS/blob/master/src/apps/dmft/opendf/README.md#output) 中。不要使用不带 `full` 的 `spin_susc` 和 `charge_susc`：它们只是极化率的一部分，可能为负。
+
+每个函数都有 `data` 和 `grids/<i>/values`：前者的最后一维为实部和虚部，后者是第 `i` 维的频率或动量。动量从 0 到 $2\pi$：
 
 ```python
 import h5py
 
-with h5py.File("df.h5", "r") as f:
-    d = f["df/sigma_lat/data"][()]      # (frequency, kx, ky, 2)
-sigma = d[..., 0] + 1j * d[..., 1]
-n0 = sigma.shape[0] // 2                # the first positive frequency
-pi = sigma.shape[1] // 2                # the index of k = pi
-print(sigma[n0, pi, 0])
+with h5py.File("df/df.h5", "r") as f:
+    status = {name: value[()] for name, value in f["df/status"].items()}
+    sigma = f["df/sigma_lat/data"][()]  # (frequency, kx, ky, re/im)
+    chi = f["df/spin_susc_full_W0.000000_k/data"][()]  # (qx, qy, re/im)
+
+assert status["converged"] and status["ladder_valid"] and status["susc_valid"]
+w0 = sigma.shape[0] // 2    # the first positive frequency
+pi = sigma.shape[1] // 2    # the index of k = pi
+print("Im Sigma at (pi, 0):", sigma[w0, pi, 0, 1])
+print("spin susceptibility of n_up - n_dn at (pi, pi):", 4 * chi[pi, pi, 0])
 ```
 
-### 状态与退出码
+### 极化率的归一化
 
-| 退出码 | 含义 |
-| :-------- | :------ |
-| 0 | 结果已保存。**迭代未收敛时也是如此**：见 `converged`。 |
-| 1 | 选项或输入文件有误，消息会指出是哪一个。没有进行计算。 |
-| 2 | 梯形级数发散，或无法检查。只保存了 `/df/status`。 |
+- `spin_susc_full` 是 $\int_0^\beta d\tau\, \langle S_z(\tau) S_z\rangle$。**乘以 4** 即得 $m = n_\uparrow - n_\downarrow = 2S_z$ 的极化率。
+- `charge_susc_full` 是 $\frac12 \int_0^\beta d\tau\, \langle \delta n(\tau)\, \delta n\rangle$。**乘以 2** 即得 $n = n_\uparrow + n_\downarrow$ 的极化率。
 
-使用结果之前，请检查 `/df/status` 中的以下条目：
+### 结果可信吗？
 
-| 条目 | 正常值 | 含义 |
+| `/df/status` 中的条目 | 正常值 | 含义 |
 | :---- | :--------- | :------ |
-| `converged` | 1 | 对偶费米子迭代达到了 `df_sc_cutoff`。 |
-| `ladder_valid` | 1 | 对自能中的所有频率，梯形级数都收敛。 |
-| `susc_valid` | 1 | 对顶角的所有玻色子频率同样成立，极化率会用到这些频率。 |
-| `max_eigenvalue` | 小于 1 | 梯形级数的最大本征值。接近 1 时，体系临近不稳定性，所有误差都会被放大。 |
-| `dmft_mismatch` | 小于 1e-3 | 输入与该格子上收敛的 DMFT 解相差多少。统计噪声也会有贡献。 |
-| `nbosonic` | 与所设相同，或顶角的全部频率 | 实际使用的玻色子频率数。 |
+| `converged` | 1 | 对偶费米子迭代已收敛。若未收敛，即使结果已保存并附有警告，也不要使用。 |
+| `ladder_valid` | 1 | 梯形级数收敛：自能的级数和有限且有意义。 |
+| `susc_valid` | 1 | 同上，但针对极化率。 |
+| `max_eigenvalue` | 小于 1 | 达到 1 时，梯形级数不再收敛。接近 1 时，所有误差都会被放大。 |
+| `dmft_mismatch` | 小于 1e-3 | 输入与收敛的 DMFT 解相差多少。统计噪声和过小的 [`kpts`](#频率与动量) 都会使它增大。 |
 
-## 极化率的归一化
+这些条目并不说明结果有多准确，见[下文](#已知限制与准确性)。
 
-记 $m = n_\uparrow - n_\downarrow = 2S_z$，$n = n_\uparrow + n_\downarrow$。在零频率处：
+**如果梯形级数不收敛**，`opendf_run` 以退出码 2 停止（其他所有错误均为 1），并且只把状态保存在 `df.partial/df.h5` 中。这通常说明 DMFT 解对反铁磁序不稳定：请使用更高的温度或更小的 $U$。运行时间过短也可能是原因。
 
-| 保存的量 | 含义 | 换算 |
-| :----- | :- | :----- |
-| `spin_susc_full` | $\int_0^\beta d\tau\, \langle S_z(\tau) S_z\rangle = \frac14 \int_0^\beta d\tau\, \langle m(\tau) m\rangle$ | 乘以 4 得到 $m = n_\uparrow - n_\downarrow$ 的极化率 |
-| `charge_susc_full` | $\frac12 \int_0^\beta d\tau\, \langle \delta n(\tau)\, \delta n\rangle$ | 乘以 2 得到 $n = n_\uparrow + n_\downarrow$ 的极化率 |
+**关于早期迭代中梯形级数发散的警告**，只要最终结果有效（`ladder_valid` 为 1），就是无害的。`opendf` 在迭代过程中发现发散时，会改用迭代 100 次后截断的梯形级数继续计算，这样通常能使迭代回到梯形级数收敛的解。如果结果仍依赖于截断的级数，就会被拒绝；计算在收敛之前停止时也是如此。若要保存这样的结果，请设置 `allow_bs_divergence = 1`。
 
-它们是两部分之和：
+出现这种警告后，请用另一个 `df_sc_mix` 重复计算。它应当给出相同的解：`ladder_valid` 既不检查解是否唯一，也不检查解是否满足因果性。如果在某个 $\omega > 0$ 处 $\mathrm{Im}\,G(\mathbf k, i\omega) > 0$，`opendf` 会给出警告。
 
-- **气泡项**：自旋道为 $-\frac{T}{2N}\sum_{\mathbf k, n} G(\mathbf k, i\omega_n)\, G(\mathbf k + \mathbf q, i\omega_n + i\Omega)$，对所有松原频率求和，不需要外推。
-- **顶角部分**：只对顶角的频率求和，误差大致按 $1/$`NOMEGA4` 减小。在 $U/t=2$、$T/t=1/3$、半满和 $\mathbf q = (\pi,\pi)$ 处，`NOMEGA4 = 10` 给出的自旋极化率偏小 6%，电荷极化率偏大 6%。若需要精确的值，请使用几个不同的 `NOMEGA4` 并外推。
+## 已知限制与准确性
 
-不带 `full` 的 `spin_susc` 和 `charge_susc` 仅为顶角部分，单位相同，可能为负。
+- 只适用于单带、顺磁相和局域相互作用。
+- 只包含 `NOMEGA4` 和 `NOMEGA4_BOSE` 给定的频率，对其余频率不作修正。
 
-## 已知限制
+**对偶费米子结果的准确性没有可靠的估计方法**，`opendf` 也不给出误差棒。请改变参数和 DMFT 输入的质量，每次计算使用各自的目录，并检查结果是否保持不变：
 
-- 只适用于单带、顺磁相和局域相互作用 $U$。
-- 频率求和对被舍去的频率没有修正。请用更大的 `NOMEGA4` 和 `NOMEGA4_BOSE` 重复计算。
-- 不传递蒙特卡罗输入的统计误差。请用其他随机数种子重复 $G_4$ 计算，以了解其影响。
-- 结果只在一个参数点上与最多 50 个格点的 DCA 以及原来的 OpenDF 程序比较过：正方格子，$U/t=2$、$T/t=1/3$、半满。在 $(\pi,\pi)$ 处，$\Sigma$ 与最大团簇的结果相差约 3% 以内。其他填充、温度和 $t'$ 尚未比较过。
-- 极化率也只在同一点上与行列式量子蒙特卡罗的精确结果比较过。对偶费米子的值已对 `NOMEGA4` 外推：
+- **频率与动量**：`NOMEGA4`、`NOMEGA4_BOSE`、`kpts`；
+- **DMFT 输入**：`MAX_TIME`、`MAX_IT`、`vertex_factor`，以及用于了解统计误差的 `SEED`。
 
-  | 静态极化率 | 精确值 | 对偶费米子 |
-  | :-- | :-- | :-- |
-  | 自旋（$m$），$\mathbf q=(\pi,\pi)$ | 1.846(3) | 1.832 到 1.842 |
-  | 自旋（$m$），$\mathbf q=(0,0)$ | 0.5796(9) | 0.578 到 0.579 |
-  | 电荷（$n$），$\mathbf q=(\pi,\pi)$ | 0.3697(3) | 0.3720 到 0.3725 |
-  | 电荷（$n$），$\mathbf q=(0,0)$ | 0.2548(2) | 0.2566 到 0.2569 |
+结果稳定并不能说明对偶费米子近似本身有多好。
 
-## 在集群上运行
+## 各程序如何协作
 
-计算分为三个阶段，所需资源差别很大，因此请为每个阶段单独提交作业：
+三个程序以及它们之间交换的文件：
 
-| 阶段 | 程序 | 资源 | 读取 | 传给后续阶段 |
-| :---- | :------ | :-------- | :---- | :-------- |
-| 1. 收敛 DMFT | `dca` 和 `ctaux`，不测量 $G_4$ | MPI | – | 库 `bath.h5` |
-| 2. 测量 $G_4$ | 每个作业一次 `dca` 迭代，测量 $G_4$ | MPI，多个独立作业 | `bath.h5` | `four_point_<i>/sim.h5` 和 `four_point_<i>/Greens_0.h5` |
-| 3. 对偶费米子 | `opendf` | 一个核，或 MPI | 阶段 2 的文件 | `df.h5` |
-| 可选：单粒子计算 | 一次 `dca` 迭代，不测量 $G_4$ | MPI | `bath.h5` | `one_particle/Greens_0.h5`，用于 `ctaux_one_particle` |
+| 程序 | 任务 | 读取 | 写出 |
+| :------ | :--- | :---- | :----- |
+| [`dca`](../dca) | DMFT 循环（单格点的 DCA）；每次迭代中启动 `ctaux` | 上一次迭代的 `G0_next.h5` | 供下一次迭代使用的热库 `G0_next.h5`；`Greens_0.h5` 中的 $G$、$\mathcal G_0$ 和 $\Sigma$ |
+| `ctaux` | 用蒙特卡洛方法求解杂质问题；在第 2 步中还测量两粒子格林函数 $G_4$ | 来自 `dca` 的 $\mathcal G_0$ | `sim.h5` |
+| `opendf` | 由 $G$ 和 $G_4$ 计算顶角，再计算对偶费米子的结果 | `vertex/sim.h5`, `vertex/Greens_0.h5` | `df/df.h5` |
 
-Slurm 作业脚本位于 ALPS 的 `tutorials/dmft-10-opendf/cluster` 中，[DMFT-10](../../../../tutorials/dmft/dmft10#在集群上运行) 中列出了其内容。
+收敛 DMFT 时不测量 $G_4$，因为测量它会使每个蒙特卡洛样本的耗时增加到数倍。
 
-### 并行运行
+**手动继续计算**。每个目录都保存着参数文件（`dca.ini` 或 `opendf.ini`）、命令（`command.sh`）和日志。把这些文件复制到与原目录并列的新目录中，加以修改，然后在那里运行 `sh command.sh`。下面的例子用另一个随机数种子再次测量 $G_4$，并对两次计算取平均：
 
-- **`ctaux`** 可在许多 MPI 进程上运行。每个进程是一次独立的模拟，因此误差按进程数平方根的倒数减小。只有热化需要在每个进程上重复。
-- **`dca`** 本身在一个核上运行。只启动一次，不要用 `mpirun` 或 `srun`；它用 `solver.SOLVER` 中的命令启动求解器，例如 `srun ctaux` 或 `mpirun -np 16 ctaux`。
-- **`opendf`** 可在一个核上运行，也可使用 MPI，结果完全相同：`mpirun -n 8 opendf params.ini`。ALPS 必须以 `ALPS_ENABLE_MPI=ON` 构建，此时输出中有一行 `Running on 8 MPI processes`。若 ALPS 没有 MPI 支持，`mpirun` 会启动多个互相独立的副本，并都写入同一个文件。
+```ShellSession
+mkdir vertex2
+cp vertex/dca.ini vertex/command.sh vertex2/
+sed -i 's/^SEED = .*/SEED = 101/' vertex2/dca.ini
+(cd vertex2 && sh command.sh)
+opendf --lattice=square --kpts=32 --input=vertex/sim.h5,vertex2/sim.h5 --output=df2.h5
+```
 
-当 `opendf` 的串行运行超过约十秒时，才值得使用 MPI；每个物理核最多一个进程。每个进程都保存全部数据。下表是在 8 个核（AMD Ryzen 7 5800X）上、`nbosonic = 5` 时的运行时间（秒）：
+`opendf_run` 从同一次计算中取 $G$、$\Sigma$ 和 $G_4$，这对极化率最有利。手动运行时，$G$ 和 $\Sigma$ 可以来自另一次计算。`opendf` 还能读取由其他杂质求解器提供的输入数据，此时可用的格子更多：三角格子，以及三维和四维立方格子。见 [README](https://github.com/ALPSim/ALPS/blob/master/src/apps/dmft/opendf/README.md)。
 
-| 动量数，`NOMEGA4` | 串行 | 2 个进程 | 4 | 8 | 每个进程的内存 |
-| :-- | --: | --: | --: | --: | --: |
-| $32\times32$, 10 | 0.84 | 0.79 | 0.63 | 0.55 | 36 MB |
-| $128\times128$, 10 | 11 | 6.2 | 3.6 | 2.4 | 87 MB |
-| $64\times64$, 32 | 63 | 32 | 17 | 9.2 | 71 MB |
+## 参考文献
 
-若有许多组参数，同时运行多个串行计算能更好地利用各个核。
+OpenDF 由 Andrey E. Antipov 编写，James LeBlanc、Yang Yu 和 GitHub 用户 kpwh23 参与了贡献（[CQMP/opendf](https://github.com/CQMP/opendf)）。Tobias Wolf 将它并入 ALPS，并修正了部分数值计算，因此其结果与原程序略有不同。
 
-请设置 `OMP_NUM_THREADS=1` 和 `OPENBLAS_NUM_THREADS=1`，否则线性代数库可能在每个进程上启动许多线程。
-
-### 作业中断之后
-
-- **阶段 1** 从最后一次完整的迭代继续，前提是每次迭代都把库写入新的文件。
-- **阶段 2：** `ctaux` 只在结束时写出结果，因此被强行终止的计算会全部丢失。请把 `MAX_TIME`（单位为秒）设得明显小于作业的时间限制；与其做一次很长的计算，不如用不同的随机数种子做几次较短的 $G_4$ 计算。
-- **阶段 3：** `opendf` 也只在结束时写出结果。若它结束时没有收敛（`converged` 为 0），请用 `--resume=1` 和同一个输出文件再次运行，它会从那里继续。
-
-{{< callout type="warning" >}}
-**在阶段 2 的每个作业之前，请检查库文件是否存在。** 如果 `dca` 找不到 `dca.G0_OMEGA_INPUT`，它不会停止，而是打印一条警告，从无相互作用的库开始，并把这个库写入缺失文件的路径，下一个作业就会读到它。
-{{< /callout >}}
-
-## 故障排除
-
-`dca` 和 `ctaux` 的消息在您重定向 `dca` 输出的文件中。求解器通常在最后一行**上方**几行处说明出错的原因。
-
-### `dca` 和 `ctaux`
-
-| 消息 | 含义与处理方法 |
-| :------ | :--------------------- |
-| `cluster library: ... could not be opened.` | `dca.LATTICE_LIBRARY` 不是 `cluster.xml` 的路径。该文件位于安装目录的 `share/alps/dca` 中。 |
-| `the graph: Betts2D-1A unit cell volume is not :4` | `dca.SITES` 与 `dca.LATTICE` 不符。用于 `opendf` 时请设为 `Betts2D-1A` 和 1。 |
-| `ctaux: not found`，随后 `System error code 32512` | `ctaux` 不在 `PATH` 中，或没有构建。它需要 `-DALPS_ENABLE_NFFT=ON`。 |
-| `System error code 256 encountered when executing command` | 求解器停止了。原因在上方几行处，位于 `ctaux: error` 之后。 |
-| `Key 'solver.INFILE_H5GF': Attempt to read uninitialized value` | `ctaux` 要求参数文件中有 `solver.INFILE_H5GF` 和 `solver.OUTFILE_H5GF`，例如 `alps_solver_in.h5gf` 和 `alps_solver_out.h5gf`。 |
-| `the two-particle measurement needs NMATSUBARA >= NOMEGA4 + NOMEGA4_BOSE` | 增大 `NMATSUBARA`。 |
-| `WARNING: Input file could not be found, computing initial solution.` | `dca` 没有找到 `dca.G0_OMEGA_INPUT`，于是从无相互作用的库开始。只有在新计算的第一次迭代中这才是正确的。否则请改正路径，并**删除 `dca` 刚刚写在那里的文件**。 |
-| `The G0 in ... was computed for another BETA, NMATSUBARA, cluster or FLAVORS.` | 库文件属于另一个计算。请使用新的目录。`dca` 不会发现 `U` 或 `MU` 的不同。 |
-| 没有消息，但某个设置不起作用 | `dca` 和 `ctaux` 会忽略它们不认识的参数。请与 `dca --help` 和 `ctaux --help` 的输出核对拼写。 |
-| `Authorization required, but no authorization protocol specified` | 无害。MPI 库在寻找显示器。`export HWLOC_COMPONENTS=-gl` 可以消除它。 |
-
-### `opendf` 的输入
-
-| 消息 | 含义与处理方法 |
-| :------ | :--------------------- |
-| `Error: No file ...` | `input`、`ctaux_greens` 或 `ctaux_one_particle` 中的路径有误。 |
-| `no observable G4_... in sim.h5: was ctaux run with ctaux.FOURPOINT_MEAS_TYPE = ...?` | 该计算没有测量 $G_4$。请把[最快途径](#最快得到结果的途径)中的四行加入其参数文件，重新计算。 |
-| `No Greens_<iteration>.h5 of dca next to sim.h5` | 文件被移走了，或 `sc.WRITE_ITERATIONS` 已关闭。请用 `ctaux_greens` 指定它。 |
-| `... are not from the same run and iteration: G differs` | `sim.h5` 属于最后一次迭代。请使用同一目录中 `n` 最大的 `Greens_<n>.h5`。如果在同一目录中启动过两次计算，可能留有旧文件：请为每次计算使用新的目录。 |
-| `t of the ctaux run and of the requested lattice differ` | 去掉 `--t`，或给出 DMFT 计算的值。 |
-| `tprime of the ctaux run and the next-nearest-neighbor hopping ... differ` | DMFT 计算的 `tprime` 不为 0：请使用 `--lattice=square_nnn`。 |
-| `tprime of the ctaux run and tp of the requested lattice differ` | 去掉 `--tp`，或给出 DMFT 计算的值。 |
-| `the second moment of the dispersion ... differ` | DMFT 计算用的是另一种格子或维数，或者库还不是来自该格子，例如从 `dca.INITIAL_G0 = ISOLATED` 开始的第一次迭代。 |
-| `1/G0 of the one-particle and of the two-particle run differ by up to ...` | 两次计算的库不同。请让两者从同一个库文件开始。只有在确认结果不变之后，才可增大 `ctaux_bath_tolerance`。 |
-| `mu = ... is not the chemical potential of the ctaux run, ...` | 去掉 `--mu`。 |
-| `ctaux_greens needs input_format=ctaux, but the input is read in the opendf layout` | `ctaux_...` 选项只用于 `ctaux` 的 `sim.h5`。请去掉它们，或改正 `input`。 |
-| `inp_section is for the opendf layout, but the input is from ctaux` | 去掉 `--inp_section`。 |
-| `ctaux_bath_tolerance needs ctaux_one_particle` | 只有一个库。请去掉 `--ctaux_bath_tolerance`。 |
-| `sim.h5: no average Sign. Is the run complete?` | `ctaux` 计算被中断，或仍在运行。 |
-| `... have the same SEED or the same results: they are not independent` | 要取平均的各次计算需要不同的 `SEED`。 |
-| `nbosonic = 9 needs the vertex at the bosonic frequencies m = -8 ... 8, but it is given for m = -4 ... 4` | 去掉 `--nbosonic`，或最多使用 `NOMEGA4_BOSE` + 1。 |
-| `lattice=triangular needs the hopping tp` | 加上 `--tp=...`。 |
-| `No group /dmft in ...` | 消息会说明缺少什么：请给出 `ctaux` 计算的 `sim.h5`，或用 `inp_section` 给出组名。 |
-| `The following arguments are supplied, but never referenced` | 选项拼写有误。 |
-| `Write --lattice=square, with = between the name and the value` | 选项必须写成 `--name=value`，不能有空格。 |
-| `... must be a finite number`、`... must be at least ...`、`... must not be negative`、`... must be positive` | 改正该选项的值。 |
-| `Cannot write output=...` | 消息末尾给出原因：目录不存在、没有权限、输出是一个目录，文件已存在但不是 HDF5 文件，或另一个计算仍在写入该文件。可以使用已有的 HDF5 文件：只有其中的 `/df` 组会被替换。 |
-| `section must have a name`（来自 `opendf_atomic`） | 去掉 `--section`，或给出一个名称。 |
-
-### `opendf` 的结果
-
-| 消息 | 含义与处理方法 |
-| :------ | :--------------------- |
-| `Warning: the local part of the DMFT lattice Green's function differs from the impurity Green's function by up to ...` | 输入不是该格子上收敛的 DMFT 解，或噪声较大。请做更多 DMFT 迭代，检查计算是否从正确的库开始，以及 `kpts` 是否不小于 `dca.L`。若接近界限 0.001，更长的计算可能就足够了。如果输入与 DMFT 解相差很远，极化率甚至可能为负。 |
-| `Warning: the dual fermion iterations did NOT converge` | 结果已保存，但请不要使用。请用 `--resume=1`、更大的 `--df_sc_iter` 或更小的 `--df_sc_mix`（例如 0.5）继续计算。 |
-| `The iterations cycle. Reducing the DF mixing to ...` | `opendf` 会自行调整。只有最终的状态才重要。 |
-| `Warning: in DF iteration ... the ladder series diverges or was not summed at ...` | 只出现一次。迭代会继续，之后的某次迭代可能回到不稳定点以下。若没有回到，结果最后会被拒绝。在不稳定性附近，这可能需要很多次迭代：请用 `--df_sc_iter` 加以限制。 |
-| `Error: the ladder series diverges or was not summed`（退出码 2） | 体系处于或越过了 DMFT 解的不稳定性，通常是反铁磁性。请使用更高的温度或更小的 $U$。首先请确认输入已收敛且噪声不太大。`allow_bs_divergence=1` 会保存数值以供检查，但它们不是解。 |
-| `Error: the self-energy is valid, but the susceptibilities ... are not`（退出码 2） | `--save_susc=0` 可以保存自能。 |
-| `charge_susc` 为负 | 这只是顶角部分。请使用 `charge_susc_full`。 |
-
-## 作者、许可证与参考文献
-
-OpenDF 由 Andrey E. Antipov 编写，James LeBlanc、Yang Yu 和 GitHub 用户 kpwh23 参与了贡献（[CQMP/opendf](https://github.com/CQMP/opendf)）。Tobias Wolf 用 Eigen 和 FFTW 库重写了它，将它并入 ALPS，加入了对 `dca` 和 `ctaux` 输出的读取，并修正了部分数值计算。对 ALPS 的这一贡献采用 MIT 许可证。其结果与原程序略有不同；[README](https://github.com/ALPSim/ALPS/blob/master/src/apps/dmft/opendf/README.md) 列出了各项改动。
-
-发表用 `opendf` 得到的结果时，请引用[论文](../../../pubs/papers/)页面上的 ALPS 发布论文、[实现论文与算法论文](../../../pubs/refs/#opendf)页面上为 `opendf` 列出的论文，以及所用杂质求解器的论文。`opendf --citations` 会打印这些论文，`opendf --bibtex` 以 BibTeX 格式给出。
+发表用 `opendf_run` 得到的结果时，请引用[论文](../../../pubs/papers/)页面上的 ALPS 发布论文，以及 `vertex/dca.log` 和 `df/opendf.log` 开头列出的论文。
 
 - A. N. Rubtsov, M. I. Katsnelson and A. I. Lichtenstein, Dual fermion approach to nonlocal correlations in the Hubbard model, [Phys. Rev. B 77, 033101 (2008)](https://doi.org/10.1103/PhysRevB.77.033101).
 - H. Hafermann, G. Li, A. N. Rubtsov, M. I. Katsnelson, A. I. Lichtenstein and H. Monien, Efficient perturbation theory for quantum lattice models, [Phys. Rev. Lett. 102, 206401 (2009)](https://doi.org/10.1103/PhysRevLett.102.206401).
