@@ -11,3 +11,7 @@ The dynamical cluster approximation (DCA) extends dynamical mean field theory fr
 ## Solvers and Benchmarks
 
 - [DCA-01 CT-AUX](dca01) — introduces the continuous-time auxiliary-field solver (CT-AUX) and the DCA self-consistency on the $2\times2$ plaquette, and reproduces the cluster Green's functions, expansion orders and sign problem of the original CT-AUX paper.
+
+## Phase transitions
+
+- [DCA-02 Néel transition in 3D](dca02) — computes the staggered magnetization of the half-filled 3D Hubbard model on an 18-site DCA cluster in the antiferromagnetic double cell, locates the Néel temperature and shows the critical slowing down of the DCA loop near it.

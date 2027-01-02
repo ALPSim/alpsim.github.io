@@ -567,6 +567,15 @@
       ]
     },
     {
+      "name": "tutorial dca-02",
+      "sources": [
+        "tutorials/dca-02-afm3d/**"
+      ],
+      "pages": [
+        "tutorials/dca/dca02.md"
+      ]
+    },
+    {
       "name": "ct-hyb-segment",
       "sources": [
         "src/apps/dmft/qmc/ct-hyb-segment/*.cpp",
