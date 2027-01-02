@@ -25,4 +25,10 @@ weight: 4
     link="dca"
     icon=""
   >}}
+  {{< hextra/feature-card
+    title="OpenDF"
+    subtitle="Dual Fermions: Momentum-Dependent Corrections to DMFT"
+    link="opendf"
+    icon=""
+  >}}
 {{< /hextra/feature-grid >}}

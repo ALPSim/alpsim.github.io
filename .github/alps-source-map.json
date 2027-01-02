@@ -406,6 +406,27 @@
       ]
     },
     {
+      "name": "opendf",
+      "sources": [
+        "src/apps/dmft/opendf/README.md",
+        "src/apps/dmft/opendf/scripts/opendf_run",
+        "src/apps/dmft/opendf/prog/*.cpp",
+        "src/apps/dmft/opendf/src/ctaux_input.cpp"
+      ],
+      "pages": [
+        "documentation/methods/dmft/opendf.md"
+      ]
+    },
+    {
+      "name": "tutorial dmft-10",
+      "sources": [
+        "tutorials/dmft-10-opendf/**"
+      ],
+      "pages": [
+        "tutorials/dmft/dmft10.md"
+      ]
+    },
+    {
       "name": "Alea library",
       "sources": [
         "src/alps/alea/include/**",

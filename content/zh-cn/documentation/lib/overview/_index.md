@@ -64,7 +64,8 @@ ALPS 源码树（[ALPSim/ALPS](https://github.com/ALPSim/ALPS)）分为五层构
 | `diag/fulldiag`, `diag/sparsediag` | [`fulldiag`](../../methods/ed/fulldiag), [`sparsediag`](../../methods/ed/sparsediag) | scheduler |
 | `dmrg` | [`dmrg`](../../methods/dmrg/dmrg) | scheduler |
 | `dmft/qmc` | [`dmft`](../../methods/dmft/dmft), `hirschfye`, `hybridization`, `interaction`, `ct-hyb-segment` | 自有驱动；scheduler；mcbase |
-| `dmft/ctaux`, `dmft/dca` | `ctaux`, `dca` | mcbase；自有驱动 |
+| `dmft/ctaux`, `dmft/dca` | `ctaux`, [`dca`](../../methods/dmft/dca) | mcbase；自有驱动 |
+| `dmft/opendf` | [`opendf_run`, `opendf`](../../methods/dmft/opendf), `opendf_atomic` | 无 |
 | `maxent` | `maxent` | 自有驱动 |
 
 有几个程序带有对应的 `*_evaluate` 程序，用于从输出文件重新计算结果：`spinmc_evaluate`、`worm_evaluate`、`qwl_evaluate` 和 `fulldiag_evaluate`。

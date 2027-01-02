@@ -31,6 +31,10 @@ ALPS provides three solvers for the DMFT impurity problem, all applied here to t
 
 - [DMFT-08 Setting a particular lattice](dmft08) — shows how to move beyond the default semicircular Bethe-lattice density of states to a general lattice, including square, cubic, and hexagonal geometries and two-dimensional dispersions evaluated by Hilbert-transformed k-space integration.
 
+## Beyond Single-Site DMFT
+
+- [DMFT-10 Dual fermions](dmft10) — computes the momentum-dependent self-energy and the spin susceptibility of the Hubbard model on the square lattice with OpenDF, from one parameter file.
+
 ## Putting It Together
 
 - [DMFT-09 Néel transition in single site DMFT](dmft09) — a combined example that reproduces the antiferromagnetic Néel transition with all three impurity solvers side by side, so their results can be compared directly.

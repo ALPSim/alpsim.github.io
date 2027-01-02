@@ -90,6 +90,7 @@ layers:
           - {name: ct-hyb-segment, kind: mcbase}
           - {name: ctaux, kind: mcbase, note: {en: after 3.1.0, ja: 3.1.0 以降, zh-cn: 3.1.0 之后}}
           - {name: dca, kind: driver}
+          - {name: opendf, kind: driver, note: {en: after 3.1.0, ja: 3.1.0 以降, zh-cn: 3.1.0 之后}}
       - title: {en: "Analytic continuation", ja: "解析接続", zh-cn: "解析延拓"}
         path: maxent/
         items:

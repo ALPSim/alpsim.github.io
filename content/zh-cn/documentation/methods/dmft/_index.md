@@ -25,4 +25,10 @@ weight: 4
     link="dca"
     icon=""
   >}}
+  {{< hextra/feature-card
+    title="OpenDF"
+    subtitle="对偶费米子：对 DMFT 的动量依赖修正"
+    link="opendf"
+    icon=""
+  >}}
 {{< /hextra/feature-grid >}}
