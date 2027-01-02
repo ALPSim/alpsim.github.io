@@ -217,13 +217,13 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 
 | 行号   | 处理内容 |
 | :------ | :--------- |
-| 5–9     | 变量声明与初始化 |
-| 10–25   | 数组元素初始化 |
-| 26–49   | 主循环 |
-| 27–36   | 计算 |
-| 38      | 热化检查 |
-| 39–48   | 保存结果 |
-| 50–60   | 结果输出 |
+| 6–16    | 变量声明与初始化 |
+| 17–32   | 数组元素初始化 |
+| 33–55   | 主循环 |
+| 34–42   | 计算 |
+| 44      | 热化检查 |
+| 45–54   | 保存结果 |
+| 56–66   | 结果输出 |
 
 ### 移植 Fortran 代码
 
@@ -236,26 +236,43 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 - 移植前：
 
   ```fortran
-   5         IMPLICIT REAL*8(A-H,O-Z)
-   6         DIMENSION IS(20,20),IP(20),IM(20),P(-4:4),A(4)
-   7   C PARAMETERS
-   8         DATA TEMP/2.5/, L/10/, MCS/1000/, INT/1000/
-   9         DATA IX/1234567/, V0/.465661288D-9/
+   6         IMPLICIT REAL*8(A-H,O-Z)
+   7         DIMENSION IS(20,20),IP(20),IM(20),P(-4:4),A(4)
+   8         INTEGER*2 XSEED(3)
+   9         INTERFACE
+  10         REAL*8 FUNCTION ERAND48(X) BIND(C, NAME='erand48')
+  11         INTEGER*2 X(3)
+  12         END FUNCTION
+  13         END INTERFACE
+  14   C PARAMETERS
+  15         DATA TEMP/2.5/, L/10/, MCS/1000/, INT/1000/
+  16         DATA XSEED/13070, 1234, 0/
   ```
 
 - 移植后：
 
   ```fortran
   module ising_mod
+    use, intrinsic :: iso_c_binding, only: c_short, c_double
     implicit none
-    real, parameter :: V0 = .465661288D-9
 
+    ! Random numbers in [0,1) from the C library. The 48 bits of XSEED are the
+    ! state of the generator: each thread has its own, and checkpoints keep it.
+    interface
+       function erand48(xsubi) bind(C, name="erand48")
+         import :: c_short, c_double
+         integer(c_short), intent(inout) :: xsubi(3)
+         real(c_double) :: erand48
+       end function erand48
+    end interface
+
+    integer(c_short) :: XSEED(3)
     integer, allocatable, dimension(:) :: IP, IM
     integer, allocatable, dimension(:,:) :: IS
     real*8, allocatable, dimension(:) :: P
-    integer :: K, MCS, INT, L, IX
+    integer :: K, MCS, INT, L
     real :: TEMP
-    !$omp threadprivate (K, MCS, INT, TEMP, IP, IM, P, IS, IX, L)
+    !$omp threadprivate (K, MCS, INT, TEMP, IP, IM, P, IS, XSEED, L)
   end module ising_mod
   ```
 
@@ -268,22 +285,22 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 - 移植前：
 
   ```fortran
-  10   C TABLES
-  11         DO 10 I=-4,4
-  12         W=EXP(FLOAT(I)/TEMP)
-  13    10   P(I)=W/(W+1/W)
-  14         DO 11 I=1,L
-  15         IP(I)=I+1
-  16    11   IM(I)=I-1
-  17         IP(L)=1
-  18         IM(1)=L
-  19   C INITIAL CONFIGURATION
-  20         DO 20 I=1,L
-  21         DO 20 J=1,L
-  22    20   IS(I,J)=1
-  23   C ACCUMULATION DATA RESET
-  24         DO 21 I=1,4
-  25    21   A(I)=0.0
+  17   C TABLES
+  18         DO 10 I=-4,4
+  19         W=EXP(FLOAT(I)/TEMP)
+  20    10   P(I)=W/(W+1/W)
+  21         DO 11 I=1,L
+  22         IP(I)=I+1
+  23    11   IM(I)=I-1
+  24         IP(L)=1
+  25         IM(1)=L
+  26   C INITIAL CONFIGURATION
+  27         DO 20 I=1,L
+  28         DO 20 J=1,L
+  29    20   IS(I,J)=1
+  30   C ACCUMULATION DATA RESET
+  31         DO 21 I=1,4
+  32    21   A(I)=0.0
   ```
 
 - 移植后（`alps_init`）：
@@ -296,12 +313,15 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
     integer :: caller(2)
     integer :: id, i, j
     integer :: omp_get_thread_num
-    real*8 :: W
+    integer :: BITS(3)
+    real*8 :: W, SEED
 
     call alps_get_parameter(TEMP, "TEMPERATURE", ALPS_REAL, caller)
     call alps_get_parameter(L, "L", ALPS_INT, caller)
     call alps_get_parameter(MCS, "MCS", ALPS_INT, caller)
     call alps_get_parameter(INT, "INT", ALPS_INT, caller)
+    ! ALPS gives each run its own seed below 2**32, too large for an integer
+    call alps_get_parameter(SEED, "WORKER_SEED", ALPS_DOUBLE_PRECISION, caller)
 
     id = omp_get_thread_num()
     write(*, *) "----- alps_init(", id, ") -----"
@@ -309,6 +329,7 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
     write(*, *) "   MCS = ", MCS
     write(*, *) "   INT = ", INT
     write(*, *) "   L = ", L
+    write(*, *) "   SEED = ", SEED
 
     allocate( IP(L) )
     allocate( IM(L) )
@@ -316,7 +337,13 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
     allocate( IS(L, L) )
 
     K = 0
-    IX = 1234567
+
+    ! the state that srand48(SEED) sets: three numbers of 16 bits, stored as signed
+    BITS(1) = 13070
+    BITS(2) = mod(SEED, 65536.D0)
+    BITS(3) = SEED / 65536.D0
+    where (BITS > 32767) BITS = BITS - 65536
+    XSEED = BITS
 
     do i = -4, 4
        W = exp(float(i)/TEMP)
@@ -341,7 +368,7 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
   end subroutine alps_init
   ```
 
-`alps_get_parameter` 调用取代了硬编码的 `DATA` 语句，数组设置部分保持不变。`write` 语句打印 OpenMP 线程编号和参数，作为诊断信息。
+`alps_get_parameter` 调用取代了硬编码的 `DATA` 语句，数组设置部分保持不变。`write` 语句打印 OpenMP 线程编号和参数，作为诊断信息。`WORKER_SEED` 是 ALPS 分配给每次运行的种子。它由参数文件中的 `SEED` 决定；如果没有设置 `SEED`，每次启动程序时它都会不同。
 
 - 移植后（`alps_init_observables`）：
 
@@ -367,30 +394,29 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 - 移植前：
 
   ```fortran
-  26   C SIMULATION
-  27         DO 30 K=1,MCS+INT
-  28         KIJ=0
-  29         DO 31 I=1,L
-  30         DO 31 J=1,L
-  31         M=IS(IP(I),J)+IS(I,IP(J))+IS(IM(I),J)+IS(I,IM(J))
-  32         KIJ=KIJ+1
-  33         IS(I,J)=-1
-  34         IX=IAND(IX*5*11,2147483647)
-  35         IF(P(M).GT.V0*IX) IS(I,J)=1
-  36    31   CONTINUE
-  37   C DATA
-  38         IF(K.LE.INT) GOTO 30
-  39         EN=0
-  40         MG=0
-  41         DO 40 I=1,L
-  42         DO 40 J=1,L
-  43         EN=EN+IS(I,J)*(IS(IP(I),J)+IS(I,IP(J)))
-  44    40   MG=MG+IS(I,J)
-  45         A(1)=A(1)+EN
-  46         A(2)=A(2)+EN**2
-  47         A(3)=A(3)+MG
-  48         A(4)=A(4)+MG**2
-  49    30   CONTINUE
+  33   C SIMULATION
+  34         DO 30 K=1,MCS+INT
+  35         KIJ=0
+  36         DO 31 I=1,L
+  37         DO 31 J=1,L
+  38         M=IS(IP(I),J)+IS(I,IP(J))+IS(IM(I),J)+IS(I,IM(J))
+  39         KIJ=KIJ+1
+  40         IS(I,J)=-1
+  41         IF(P(M).GT.ERAND48(XSEED)) IS(I,J)=1
+  42    31   CONTINUE
+  43   C DATA
+  44         IF(K.LE.INT) GOTO 30
+  45         EN=0
+  46         MG=0
+  47         DO 40 I=1,L
+  48         DO 40 J=1,L
+  49         EN=EN+IS(I,J)*(IS(IP(I),J)+IS(I,IP(J)))
+  50    40   MG=MG+IS(I,J)
+  51         A(1)=A(1)+EN
+  52         A(2)=A(2)+EN**2
+  53         A(3)=A(3)+MG
+  54         A(4)=A(4)+MG**2
+  55    30   CONTINUE
   ```
 
 - 移植后（`alps_run`）：
@@ -410,11 +436,11 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
           M = IS(IP(i), j) + IS(i, IP(j)) + IS(IM(i), j) + IS(i, IM(j))
           IS(i, j) = -1
 
-          IX = IAND(IX * 5 * 11, 2147483647)
-          if(P(M).gt.V0*IX) IS(i, j) = 1
+          if(P(M).gt.erand48(XSEED)) IS(i, j) = 1
        end do
     end do
 
+    ! EN is the sum of s_i * s_j over the bonds: minus the energy for J = 1
     EN = 0.0D0
     MG = 0.0D0
     do i = 1, L
@@ -433,6 +459,8 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
   ```
 
 内层循环与原始代码相同。外层的 `DO 30 K=1,MCS+INT` 循环消失了，改由 `K = K + 1` 计数调用次数。`alps_accumulate_observable` 记录结果，取代了 `A(1)`–`A(4)` 中的求和。
+
+随机数由 C 库函数 `erand48` 生成。与 `drand48` 不同，它的状态保存在程序自己的变量 `XSEED` 中，因此每个线程都有自己的随机数序列，`alps_save` 也可以保存该状态。`Energy` 是所有键上 $s_i s_j$ 之和，即 $J = 1$ 时能量的相反数。
 
 - 移植后（`alps_progress`）：
 
@@ -458,7 +486,7 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 - 移植前：
 
   ```fortran
-  38         IF(K.LE.INT) GOTO 30
+  44         IF(K.LE.INT) GOTO 30
   ```
 
 - 移植后（`alps_is_thermalized`）：
@@ -488,17 +516,17 @@ target_link_libraries(ising PRIVATE ALPS::fortran OpenMP::OpenMP_Fortran)
 - 移植前：
 
   ```fortran
-  50   C STATISTICS
-  51         DO 50 I=1,4
-  52    50   A(I)=A(I)/MCS
-  53         C=(A(2)-A(1)**2)/L**2/TEMP**2
-  54         X=(A(4)-A(3)**2)/L**2/TEMP
-  55         ENG=A(1)/L**2
-  56         AMG=A(3)/L**2
-  57         WRITE(6,100) TEMP,L,ENG,C,AMG,X
-  58    100  FORMAT(' TEMP=',F10.5,' SIZE=',I5,
-  59        * /' ENG =',F10.5,' C   =',F10.5,
-  60        * /' MAG =',F10.5,' X   =',F10.5)
+  56   C STATISTICS
+  57         DO 50 I=1,4
+  58    50   A(I)=A(I)/MCS
+  59         C=(A(2)-A(1)**2)/L**2/TEMP**2
+  60         X=(A(4)-A(3)**2)/L**2/TEMP
+  61         ENG=A(1)/L**2
+  62         AMG=A(3)/L**2
+  63         WRITE(6,100) TEMP,L,ENG,C,AMG,X
+  64    100  FORMAT(' TEMP=',F10.5,' SIZE=',I5,
+  65        * /' ENG =',F10.5,' C   =',F10.5,
+  66        * /' MAG =',F10.5,' X   =',F10.5)
   ```
 
 - 移植后：无需代码。调度器会将 `Energy` 和 `Magnetization` 可观测量写入 ALPS 结果文件（参见[运行移植后的程序](#运行移植后的程序)）。
@@ -542,9 +570,11 @@ subroutine alps_save(caller)
   implicit none
   include "alps/fortran/alps_fortran.h"
   integer caller(2)
+  integer :: BITS(3)
 
   call alps_dump(K, 1, ALPS_INT, caller)
-  call alps_dump(IX, 1, ALPS_INT, caller)
+  BITS = XSEED
+  call alps_dump(BITS, 3, ALPS_INT, caller)
 
   call alps_dump(IS, L * L, ALPS_INT, caller)
 
@@ -558,9 +588,11 @@ subroutine alps_load(caller)
   implicit none
   include "alps/fortran/alps_fortran.h"
   integer :: caller(2)
+  integer :: BITS(3)
 
   call alps_restore(K, 1, ALPS_INT, caller)
-  call alps_restore(IX, 1, ALPS_INT, caller)
+  call alps_restore(BITS, 3, ALPS_INT, caller)
+  XSEED = BITS
 
   call alps_restore(IS, L * L, ALPS_INT, caller)
 
@@ -568,7 +600,7 @@ subroutine alps_load(caller)
 end subroutine alps_load
 ```
 
-只保存恢复计算所需的变量（`K`、`IX`、`IS`），并按相同顺序恢复。重启时，ALPS 会在 `alps_load` 之前调用 `alps_init`，因此数组已经分配好了。
+只保存恢复计算所需的变量（`K`、`XSEED`、`IS`），并按相同顺序恢复。重启时，ALPS 会在 `alps_load` 之前调用 `alps_init`，因此数组已经分配好了。
 
 #### 多线程支持
 
@@ -607,6 +639,7 @@ ALGORITHM = "ising"
     MCS =         1000
     INT =         1000
     L =           10
+    SEED =    462229897.00000000
 ```
 
 所有任务完成后，带有误差棒的 `Energy` 和 `Magnetization` 可观测量位于结果文件 `ising_params.task*.out.h5` 中。
