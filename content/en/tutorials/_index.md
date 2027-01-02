@@ -33,6 +33,11 @@ The series introduces the algorithm and its convergence, then demonstrates how t
 Tutorials for the DMFT self-consistency loop and its quantum impurity solvers.
 After an introduction to the method, individual tutorials cover the CT-HYB and CT-INT continuous-time QMC solvers, the Hirsch-Fye solver, the Mott metal-insulator transition, the orbitally selective Mott transition, finite-temperature extrapolation, custom lattice geometries, and the antiferromagnetic Néel transition.
 
+## [Dynamical Cluster Approximation (DCA)](dca)
+
+Tutorials for cluster extensions of DMFT with the DCA self-consistency loop and the CT-AUX cluster impurity solver.
+They start from the $2\times2$ plaquette, reproducing the cluster Green's functions, expansion orders and sign problem of the original CT-AUX paper.
+
 ## [Custom Lattices and Models](lm)
 
 Tutorials for defining custom lattice geometries and model Hamiltonians using the ALPS XML format.

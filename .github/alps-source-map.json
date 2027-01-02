@@ -558,6 +558,15 @@
       ]
     },
     {
+      "name": "tutorial dca-01",
+      "sources": [
+        "tutorials/dca-01-ctaux/**"
+      ],
+      "pages": [
+        "tutorials/dca/dca01.md"
+      ]
+    },
+    {
       "name": "ct-hyb-segment",
       "sources": [
         "src/apps/dmft/qmc/ct-hyb-segment/*.cpp",
@@ -901,6 +910,7 @@
     "start/sidebar-quickstart.md": "sidebar heading, not rendered",
     "start/ai.md": "about using the website with AI assistants; it does not describe ALPS code",
     "tutorials/_index.md": "section index",
+    "tutorials/dca/_index.md": "section index: a short overview that links to the mapped pages below it",
     "tutorials/dmft/_index.md": "section index",
     "tutorials/dmrg/_index.md": "section index",
     "tutorials/dmrg/dmrg01.md": "has no tutorial directory in ALPS; changes to the program are reported through its method page",
